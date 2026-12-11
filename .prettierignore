@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+**/dist
+**/storybook-static
+apps/portal/public/mockServiceWorker.js
+docs
+*.pdf
+*.html
+!apps/portal/index.html

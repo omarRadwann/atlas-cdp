@@ -1,0 +1,33 @@
+// WHAT   The shared TypeScript settings for every package in Atlas.
+// TOPIC  TypeScript: strict compiler options.
+// WHY    One place for the rules, so every package is checked the same way.
+// HOW    Each package's tsconfig.json "extends" this file and only adds what is special to it.
+//        noUncheckedIndexedAccess: array[i] has type T | undefined, so we must check it.
+//        exactOptionalPropertyTypes: "x?: string" does not accept an explicit undefined.
+// TRADE-OFF  Stricter flags mean more checks in code; we accept that for safer code.
+// SAY IT "Strict mode plus noUncheckedIndexedAccess removes a whole class of undefined bugs."
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "useUnknownInCatchVariables": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "types": []
+  }
+}

@@ -1,0 +1,11 @@
+// WHAT   TypeScript settings for the mock back end (runs in the browser and in Node tests).
+// TOPIC  TypeScript: project configuration.
+// HOW    Uses the DOM library (Request, Response, WebSocket) and Vite types (import.meta.glob),
+//        plus Node types for the Node test server entry.
+{
+  "extends": "../config/tsconfig.react.json",
+  "compilerOptions": {
+    "types": ["vite/client", "node"]
+  },
+  "include": ["src", "vitest.config.ts"]
+}

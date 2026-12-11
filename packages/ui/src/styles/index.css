@@ -1,0 +1,8 @@
+/*
+ * WHAT   The design system stylesheet: tokens + Tailwind theme mapping.
+ * TOPIC  Tailwind CSS v4 setup.
+ * HOW    Apps import Tailwind first, then this file, and add `@source` for this package
+ *        (workspace packages are behind node_modules symlinks, which Tailwind skips).
+ */
+@import './tokens.css';
+@import './theme.css';

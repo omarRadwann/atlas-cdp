@@ -1,0 +1,13 @@
+// WHAT   Shared TypeScript settings for packages that use React and the browser.
+// TOPIC  TypeScript: project configuration for React.
+// WHY    The UI package and the portal app need DOM types and JSX; the domain package must not.
+// HOW    Extends the base file and adds the DOM library, the JSX transform and Vite client types.
+// SAY IT "The domain package cannot even see DOM types, so it stays pure by construction."
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["vite/client"]
+  }
+}

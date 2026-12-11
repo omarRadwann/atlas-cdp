@@ -1,0 +1,108 @@
+{
+  "app": {
+    "name": "Atlas CDP",
+    "tagline": "A study project: a customer data platform front end."
+  },
+  "mock": {
+    "badge": "Mock data, served in your browser",
+    "explain": "There is no real back end. A mock server (MSW) runs inside this page and all data is invented."
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "products": "Products"
+  },
+  "roles": {
+    "admin": "Admin",
+    "marketer": "Marketer",
+    "analyst": "Analyst",
+    "viewer": "Viewer"
+  },
+  "roleDescriptions": {
+    "admin": "Everything, including feature flags and personal data.",
+    "marketer": "Customers, segments and campaigns. No personal data.",
+    "analyst": "Customers with personal data, pipelines and dashboards.",
+    "viewer": "Read-only: customers, segments and dashboards."
+  },
+  "signIn": {
+    "title": "Sign in to Atlas",
+    "intro": "Choose a role. Each role sees different products and data.",
+    "roleLabel": "Role",
+    "submit": "Sign in",
+    "noPassword": "No password: this is a demo and every account is invented."
+  },
+  "home": {
+    "title": "Welcome, {{name}}",
+    "intro": "Pick a product. Each one teaches a topic from a senior React and TypeScript job.",
+    "open": "Open {{name}}"
+  },
+  "shell": {
+    "skipToContent": "Skip to content",
+    "openMenu": "Open menu",
+    "commandPalette": "Command palette",
+    "signOut": "Sign out",
+    "role": "Role",
+    "language": "Language",
+    "theme": "Theme",
+    "brandColor": "Brand colour",
+    "devPanel": "Developer panel",
+    "loading": "Loading page",
+    "product": "Product"
+  },
+  "theme": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "connection": {
+    "label": "Live connection: {{status}}",
+    "idle": "Not connected",
+    "connecting": "Connecting",
+    "open": "Live",
+    "reconnecting": "Reconnecting",
+    "closed": "Offline"
+  },
+  "dev": {
+    "title": "Developer panel",
+    "description": "Change how the mock back end behaves, to see loading, error and real-time states.",
+    "latencyMin": "Minimum latency (ms)",
+    "latencyMax": "Maximum latency (ms)",
+    "errorRate": "Error rate (%)",
+    "eventRate": "Live events per second",
+    "dropRate": "Dropped live events (%)",
+    "disconnect": "Drop the live connection",
+    "reset": "Reset to defaults",
+    "flags": "Feature flags",
+    "flagsAdminOnly": "Only admins can change flags.",
+    "stats": "Messages: {{messages}}, gaps: {{gaps}}, reconnects: {{reconnects}}"
+  },
+  "command": {
+    "placeholder": "Type a command or a product name…",
+    "empty": "No results.",
+    "navigation": "Go to",
+    "actions": "Actions",
+    "toggleTheme": "Switch light / dark theme",
+    "switchLanguage": "Switch language (English / Arabic)",
+    "openDevPanel": "Open the developer panel",
+    "signOut": "Sign out"
+  },
+  "errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The address does not match any page.",
+    "forbiddenTitle": "No access",
+    "forbiddenBody": "Your role ({{role}}) does not have the permission \"{{permission}}\".",
+    "flagOffTitle": "This product is switched off",
+    "flagOffBody": "The feature flag \"{{flag}}\" is off. An admin can turn it on in the developer panel.",
+    "routeTitle": "Something went wrong on this page",
+    "goHome": "Go to home",
+    "retry": "Try again"
+  },
+  "placeholder": {
+    "heading": "Coming soon",
+    "badge": "Stage 2 builds this page"
+  },
+  "toast": {
+    "dismiss": "Dismiss",
+    "region": "Notifications"
+  }
+}

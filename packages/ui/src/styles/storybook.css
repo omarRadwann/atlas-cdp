@@ -1,0 +1,7 @@
+/*
+ * WHAT   Stylesheet entry for Storybook: Tailwind plus the design system.
+ * TOPIC  Tailwind CSS v4 setup.
+ */
+@import 'tailwindcss';
+@import './index.css';
+@source '../';

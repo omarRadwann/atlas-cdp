@@ -1,0 +1,13 @@
+/*
+ * WHAT   The app stylesheet: Tailwind, the design system tokens, and sources to scan.
+ * TOPIC  Tailwind CSS v4 setup in a monorepo.
+ * HOW    `@source` adds the UI package: Tailwind skips node_modules (where the workspace
+ *        symlink lives), so its classes would be missing without this line.
+ */
+@import 'tailwindcss';
+@import '@atlas/ui/styles.css';
+@source '../../../packages/ui/src';
+
+[data-density='compact'] body {
+  font-size: 0.875rem;
+}

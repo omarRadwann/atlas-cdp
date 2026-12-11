@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/atlas-cdp/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Atlas CDP: a study project. A customer data platform front end with mock data served in your browser." />
+    <title>Atlas CDP</title>
+    <!--
+      WHAT  Restores a deep link after the GitHub Pages 404.html redirect.
+      WHY   Pages has no SPA fallback. 404.html sends /atlas-cdp/customers/42 to
+            /atlas-cdp/?/customers/42; this script turns it back into the real path
+            before the router starts.
+      SEE   public/404.html
+    -->
+    <script>
+      (function (l) {
+        if (l.search[1] === '/') {
+          var decoded = l.search
+            .slice(1)
+            .split('&')
+            .map(function (s) { return s.replace(/~and~/g, '&'); })
+            .join('?');
+          window.history.replaceState(null, '', l.pathname.slice(0, -1) + decoded + l.hash);
+        }
+      })(window.location);
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,97 @@
+/*
+ * WHAT   Design tokens as CSS variables: colour, radius, spacing, shadow, z-index and motion,
+ *        for a light and a dark theme.
+ * WHY    Components never use raw colours. They use roles ("primary", "muted"), so themes and
+ *        brands change in one place.
+ * TOPIC  Design tokens; theming; dark mode; reduced motion.
+ * HOW    :root holds the light theme; `.dark` on <html> overrides colour roles.
+ *        `--brand` is set at run time (white-label); shades are derived with color-mix().
+ *        Colours were chosen for at least 4.5:1 text contrast on their backgrounds.
+ * TRADE-OFF  Semantic names add one level of indirection, but rebranding becomes trivial.
+ * SAY IT "Components consume semantic tokens, and themes only redefine the tokens."
+ * SEE    packages/ui/src/styles/theme.css, packages/ui/src/theme/brand.ts
+ */
+:root {
+  --brand: #4f46e5;
+  --brand-foreground: #ffffff;
+  --brand-50: color-mix(in oklch, var(--brand) 8%, white);
+  --brand-100: color-mix(in oklch, var(--brand) 16%, white);
+  --brand-200: color-mix(in oklch, var(--brand) 32%, white);
+  --brand-700: color-mix(in oklch, var(--brand) 80%, black);
+  --brand-900: color-mix(in oklch, var(--brand) 50%, black);
+
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: var(--brand);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --primary-soft: var(--brand-50);
+  --primary-soft-foreground: var(--brand-900);
+  --danger: #b91c1c;
+  --danger-foreground: #ffffff;
+  --danger-soft: #fef2f2;
+  --success: #15803d;
+  --success-soft: #f0fdf4;
+  --warning: #a16207;
+  --warning-soft: #fefce8;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --spacing: 0.25rem;
+
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-md: 0 4px 12px rgb(15 23 42 / 0.1);
+  --shadow-lg: 0 12px 32px rgb(15 23 42 / 0.16);
+
+  --z-dropdown: 40;
+  --z-sticky: 30;
+  --z-overlay: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+  --z-tooltip: 80;
+
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  color-scheme: light;
+}
+
+.dark {
+  --brand-50: color-mix(in oklch, var(--brand) 18%, #0b1120);
+  --brand-900: color-mix(in oklch, var(--brand) 30%, white);
+  --background: #0b1120;
+  --foreground: #e2e8f0;
+  --surface: #111827;
+  --surface-foreground: #e2e8f0;
+  --muted: #1e293b;
+  --muted-foreground: #a3b1c6;
+  --border: #334155;
+  --input: #475569;
+  --primary-soft: var(--brand-50);
+  --primary-soft-foreground: var(--brand-900);
+  --danger: #f87171;
+  --danger-foreground: #0b1120;
+  --danger-soft: #2a1215;
+  --success: #4ade80;
+  --success-soft: #0f2418;
+  --warning: #facc15;
+  --warning-soft: #2a230b;
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.5);
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-normal: 0ms;
+  }
+}

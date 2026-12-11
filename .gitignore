@@ -1,0 +1,18 @@
+node_modules
+dist
+.DS_Store
+*.log
+playwright-report
+test-results
+storybook-static
+coverage
+.env*
+
+# private interview notes copied in by the app; never publish
+/*.pdf
+/techsa-*
+/omar-*
+/uae-client-*
+
+# bundle report from `pnpm analyze`
+apps/portal/stats.html

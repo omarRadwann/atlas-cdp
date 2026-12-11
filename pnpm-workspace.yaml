@@ -1,0 +1,23 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - '@dagrejs/dagre@3.1.5'
+  - '@playwright/test@1.66.0'
+  - '@storybook/addon-a11y@11.0.4'
+  - '@storybook/addon-docs@11.0.5'
+  - '@storybook/addon-themes@11.0.5'
+  - '@storybook/builder-vite@11.0.5'
+  - '@storybook/react-vite@11.0.5'
+  - '@storybook/react@11.0.5'
+  - '@xyflow/react@13.1.0'
+  - '@xyflow/system@1.0.2'
+  - eslint-plugin-storybook@11.0.5
+  - i18next@27.2.12
+  - jsdom@31.2.0
+  - lucide-react@1.90.0
+  - playwright-core@1.66.0
+  - playwright@1.66.0
+  - storybook@11.0.5

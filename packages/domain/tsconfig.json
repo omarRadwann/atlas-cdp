@@ -1,0 +1,6 @@
+// WHAT   TypeScript settings for the pure domain package.
+// TOPIC  TypeScript: project configuration.
+{
+  "extends": "../config/tsconfig.base.json",
+  "include": ["src", "vitest.config.ts"]
+}
