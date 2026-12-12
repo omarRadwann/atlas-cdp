@@ -8,6 +8,7 @@
  *            <AppLayout>                shell with nav and <Outlet/>
  *              index                    home
  *              forbidden                403 page
+ *              study                    printable Study guide (lazy)
  *              <FeatureGuard f>         one per manifest: permission + flag
  *                ...f.routes            lazy feature routes
  *              *                        404
@@ -50,6 +51,8 @@ export function createAppRoutes(features: readonly FeatureManifest[]): RouteObje
               children: [
                 { index: true, lazy: () => import('@/shell/pages/HomePage.tsx') },
                 { path: 'forbidden', Component: ForbiddenRoute },
+                // The printable Study guide: a shell route for any signed-in role (no nav entry).
+                { path: 'study', lazy: () => import('@/study/StudyGuidePage.tsx') },
                 ...features.map((feature): RouteObject => ({
                   id: `feature:${feature.id}`,
                   element: <FeatureGuard feature={feature} />,

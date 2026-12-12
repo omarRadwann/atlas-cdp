@@ -31,6 +31,8 @@ async function main() {
     apiBaseUrl: `${base}api`,
     realtime: { url: realtimeUrl(base, 'ws/events', window.location) },
     storage: window.localStorage,
+    // The Study panel's "This page" filter: the route without the base path.
+    getPage: () => window.location.pathname.slice(base.length - 1) || '/',
   });
   startApp(context);
   const router = createAppRouter(features);

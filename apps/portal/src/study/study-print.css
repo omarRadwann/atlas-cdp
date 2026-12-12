@@ -1,0 +1,25 @@
+/*
+ * WHAT   Print rules for the /study guide, so Ctrl+P -> "Save as PDF" gives a clean document.
+ * TOPIC  CSS for print: @media print, page breaks, showing link targets.
+ * HOW    Loaded only with the lazy guide page. The app chrome (header, sidebar, panel) is hidden
+ *        with Tailwind `print:hidden` in AppLayout; here each Study page starts on a new sheet
+ *        and every external link prints its address after its text.
+ */
+@media print {
+  .study-guide {
+    font-size: 11pt;
+  }
+  .study-guide .study-page + .study-page {
+    break-before: page;
+  }
+  .study-guide .study-section,
+  .study-guide li {
+    break-inside: avoid;
+  }
+  .study-guide a.study-link[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 8pt;
+    color: #555;
+    word-break: break-all;
+  }
+}

@@ -6,6 +6,11 @@ lives, which patterns are used, and what to say in an interview.
 
 Read it **next to the running app**, not alone. Click as you read.
 
+> **Faster: use the Study panel.** In the running app, press the **Study** button in the header
+> (or **Alt+Shift+S**). A panel opens beside the page with short cards for the page you are on,
+> a live log of every API call with its explanation, and interview flashcards. "Full guide /
+> print to PDF" opens all of it on one page (`/study`). This chapter is the long form.
+
 ## How to set up your screen
 
 1. Start the app locally (VS Code terminal, in the project folder):

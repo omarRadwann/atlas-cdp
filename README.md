@@ -51,6 +51,26 @@ Sign in with any role (admin, marketer, analyst, viewer); each role sees differe
 | `pnpm storybook` | The design system catalogue                                                              |
 | `pnpm analyze`   | Build with a bundle treemap (`apps/portal/stats.html`)                                   |
 
+## Study mode
+
+The app has a built-in **Study panel** for learning the code while you click through it.
+
+- Open it with the **Study** button in the header, or press **Alt+Shift+S** (press again to
+  close; Escape inside the panel also closes it). It stays open across pages and reloads.
+- **This page**: short cards for the screen you are on: a "Try it" checklist (progress is
+  saved), the components on the screen, where each piece of state lives, the flows, patterns,
+  roles, edge cases to test, and the files to open on GitHub.
+- **Requests**: a live log of every API call and WebSocket control message as it happens. Click
+  one to see why it was sent, what it returns and how it is cached. "Not seen yet" lists the
+  calls this page can make that you have not triggered.
+- **Interview**: flashcards with the questions an interviewer may ask about this page.
+- **Full guide / print to PDF** opens `/study`: every page's notes in chapter order. Press
+  Ctrl+P and choose "Save as PDF".
+
+The panel is lazy-loaded (it is not part of the first page load). Its content lives in
+`apps/portal/src/study/content/` as typed data, and a test checks that every route, file and API
+path it mentions really exists.
+
 ## Architecture in short
 
 A pnpm monorepo:

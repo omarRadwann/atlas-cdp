@@ -117,5 +117,90 @@
     "label": "Density",
     "comfortable": "Comfortable",
     "compact": "Compact"
+  },
+  "study": {
+    "toggle": "Study",
+    "toggleTitle": "Open or close the study panel ({{shortcut}})",
+    "panelLabel": "Study panel",
+    "close": "Close the study panel",
+    "fullGuide": "Full guide / print to PDF",
+    "noContent": "No study notes for this page yet.",
+    "chapter": "Chapter {{n}}",
+    "tabs": {
+      "label": "Study panel tabs",
+      "page": "This page",
+      "requests": "Requests",
+      "interview": "Interview"
+    },
+    "sections": {
+      "tryIt": "Try it",
+      "screen": "On the screen",
+      "state": "Where the state lives",
+      "flows": "How it works",
+      "patterns": "Patterns",
+      "roles": "Roles",
+      "tests": "Test it like a pro",
+      "files": "Files to open",
+      "requests": "Requests this page makes"
+    },
+    "progress": "{{done}} of {{total}} steps done",
+    "progressLabel": "Try it progress",
+    "you": "You",
+    "longChapter": "Read the long chapter on GitHub",
+    "table": {
+      "what": "What",
+      "home": "Where",
+      "why": "Why"
+    },
+    "requests": {
+      "scope": "Show requests from",
+      "scopePage": "This page",
+      "scopeAll": "All pages",
+      "type": "Request type",
+      "typeAll": "All",
+      "typeApi": "API",
+      "typeWs": "WebSocket",
+      "clear": "Clear",
+      "empty": "No requests yet. Use the page and they appear here.",
+      "notSeen": "Not seen yet",
+      "allSeen": "Every request this page makes has been seen.",
+      "noMatch": "No study note explains this request.",
+      "showing": "Showing the newest {{shown}} of {{total}}.",
+      "pending": "pending",
+      "aborted": "aborted",
+      "dropped": "not sent",
+      "when": "When",
+      "permission": "Permission",
+      "sends": "Sends",
+      "returns": "Returns",
+      "cache": "Cache",
+      "none": "none (public)",
+      "requestBody": "Request body",
+      "responseBody": "Response",
+      "message": "Message",
+      "error": "Error",
+      "liveCounters": "Live messages (counted, not listed)",
+      "events": "{{count}} events on \"{{topic}}\"",
+      "pings": "{{pings}} pings sent, {{pongs}} pongs received",
+      "listLabel": "Request log",
+      "fromPage": "Explained on the page: {{title}}"
+    },
+    "interview": {
+      "mode": "Questions from",
+      "modePage": "This page",
+      "modeAll": "All pages",
+      "showAnswer": "Show answer",
+      "hideAnswer": "Hide answer",
+      "next": "Next",
+      "previous": "Previous",
+      "counter": "Question {{n}} of {{total}}",
+      "empty": "No interview questions for this page yet."
+    },
+    "guide": {
+      "title": "Study guide",
+      "intro": "Every page of the app with its study notes, in chapter order. Press Print and choose \"Save as PDF\" to keep a copy.",
+      "print": "Print / save as PDF",
+      "contents": "Contents"
+    }
   }
 }

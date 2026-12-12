@@ -16,12 +16,14 @@
  *        - Timers, randomness and the socket factory are injected, so tests use fake timers
  *          and a fake socket.
  *        Listeners get raw events; batching is the consumer's job (see `createBatcher`).
+ *        - An optional injected `observer` hears sent and received messages, status changes and
+ *          gaps (the Study panel's request log). It costs one function call per message.
  * TRADE-OFF  One shared socket is efficient but couples topics: a slow listener delays others.
  *        SSE would be simpler for server-to-client only; polling is simpler but late and wasteful.
  * SAY IT "Reconnect with jittered backoff, number every message, and resync from a snapshot after any gap."
  * SEE    packages/domain/src/realtime/protocol.ts, learn/realtime/reconnect
  */
-import { ServerMessageSchema, type ClientMessage } from '@atlas/domain';
+import { ServerMessageSchema, type ClientMessage, type ServerMessage } from '@atlas/domain';
 import { backoffDelay, transition, type ConnectionEvent, type ConnectionStatus } from './connection-machine.ts';
 
 export interface RealtimeEvent {
@@ -62,6 +64,23 @@ export interface RealtimeClient {
   getStats(): RealtimeStats;
 }
 
+/**
+ * Hears what happens on the socket. The Study panel's request log implements it.
+ * WHY: the client stays unaware of the log (dependency inversion); tests pass a spy.
+ * PITFALL: `onReceive` runs for every message (hundreds per second on the live dashboard), so an
+ * observer must do very little work there (count, keep a reference), never render.
+ */
+export interface RealtimeObserver {
+  /** A message we sent; `delivered` is false when the socket was not open and it was dropped. */
+  onSend(message: ClientMessage, delivered: boolean): void;
+  /** A valid message from the server (after schema parsing). */
+  onReceive(message: ServerMessage): void;
+  /** The connection status changed (connecting, open, reconnecting, closed). */
+  onStatus(status: ConnectionStatus): void;
+  /** A sequence gap: `expected` was missing, `received` arrived instead. */
+  onGap(topic: string, expected: number, received: number): void;
+}
+
 /** The parts of WebSocket we use; lets tests pass a small fake. */
 export interface SocketLike {
   readonly readyState: number;
@@ -81,6 +100,17 @@ export interface WebSocketRealtimeClientOptions {
   random?: () => number;
   backoff?: { baseMs: number; maxMs: number };
   heartbeat?: { intervalMs: number; timeoutMs: number };
+  /** Optional listener for messages and status changes (the Study panel's request log). */
+  observer?: RealtimeObserver | undefined;
+}
+
+/** Calls the observer safely: a bug in the log must never break the connection. */
+function safely(call: () => void): void {
+  try {
+    call();
+  } catch {
+    // Ignored on purpose: the log is a study aid.
+  }
 }
 
 const OPEN = 1;
@@ -187,12 +217,17 @@ export class WebSocketRealtimeClient implements RealtimeClient {
     const next = transition(this.status, event);
     if (next === this.status) return;
     this.status = next;
+    const observer = this.options.observer;
+    if (observer) safely(() => observer.onStatus(next));
     for (const listener of this.statusListeners) listener(next);
   }
 
   private send(message: ClientMessage): void {
     // Messages sent while not open are dropped on purpose: on open we re-send all subscriptions.
-    if (this.socket?.readyState === OPEN) this.socket.send(JSON.stringify(message));
+    const delivered = this.socket?.readyState === OPEN;
+    if (delivered) this.socket?.send(JSON.stringify(message));
+    const observer = this.options.observer;
+    if (observer) safely(() => observer.onSend(message, delivered));
   }
 
   private open(): void {
@@ -271,6 +306,8 @@ export class WebSocketRealtimeClient implements RealtimeClient {
     if (!parsed.success) return;
     const message = parsed.data;
     this.stats.messages++;
+    const observer = this.options.observer;
+    if (observer) safely(() => observer.onReceive(message));
 
     switch (message.type) {
       case 'event': {
@@ -278,6 +315,7 @@ export class WebSocketRealtimeClient implements RealtimeClient {
         if (last !== undefined && message.seq <= last) return; // duplicate or late: drop
         if (last !== undefined && message.seq > last + 1) {
           this.stats.gaps++;
+          if (observer) safely(() => observer.onGap(message.topic, last + 1, message.seq));
           this.requestSnapshot(message.topic);
         }
         this.lastSeq.set(message.topic, message.seq);

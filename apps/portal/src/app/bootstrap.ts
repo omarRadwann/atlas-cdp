@@ -6,6 +6,8 @@
  * TOPIC  Composition root; dependency injection; startup sequence.
  * HOW    The HttpClient reads the token from the store through a closure, created before the
  *        store exists (the closure runs later, at request time).
+ *        One RequestLog (Study panel) is created here and injected into both clients as their
+ *        observer; the clients never import it.
  *        Saved preferences and the saved token are loaded and validated here.
  *        Tests call `createAppContext` with their own base URL and socket factory.
  * SAY IT "All wiring happens in one composition root; everything else just receives dependencies."
@@ -15,6 +17,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { i18n as I18n } from 'i18next';
 import { FetchHttpClient, type HttpClient } from '@/shared/api/http-client.ts';
+import { RequestLog } from '@/shared/api/request-log.ts';
 import {
   WebSocketRealtimeClient,
   type RealtimeClient,
@@ -32,6 +35,8 @@ export interface AppContext {
   realtime: RealtimeClient;
   queryClient: QueryClient;
   i18n: I18n;
+  /** Every API call and socket control message, for the Study panel. */
+  requestLog: RequestLog;
 }
 
 export interface AppContextOptions {
@@ -41,6 +46,8 @@ export interface AppContextOptions {
   preloadedState?: Partial<RootState>;
   fetchFn?: typeof fetch;
   retry?: boolean;
+  /** The current app route (without the base path), stored on each log entry. */
+  getPage?: () => string | null;
 }
 
 /**
@@ -50,9 +57,11 @@ export interface AppContextOptions {
  */
 export function createAppContext(options: AppContextOptions): AppContext {
   let store: AppStore | null = null;
+  const requestLog = new RequestLog(options.getPage ? { getPage: options.getPage } : {});
   const http = new FetchHttpClient({
     baseUrl: options.apiBaseUrl,
     getToken: () => store?.getState().session.token ?? null,
+    observer: requestLog.httpObserver,
     ...(options.fetchFn ? { fetchFn: options.fetchFn } : {}),
   });
   const preferences = loadPreferences(options.storage);
@@ -64,8 +73,9 @@ export function createAppContext(options: AppContextOptions): AppContext {
   return {
     store,
     http,
-    realtime: new WebSocketRealtimeClient(options.realtime),
+    realtime: new WebSocketRealtimeClient({ observer: requestLog.realtimeObserver, ...options.realtime }),
     queryClient: createQueryClient(options.retry === undefined ? {} : { retry: options.retry }),
     i18n: createI18n(store.getState().preferences.language),
+    requestLog,
   };
 }

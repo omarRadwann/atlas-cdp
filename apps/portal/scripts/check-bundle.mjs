@@ -6,7 +6,7 @@
  * TOPIC  Performance budgets; code splitting you can prove.
  * HOW    Read dist/index.html, collect the entry script, every modulepreload and the CSS it
  *        links, gzip each file (level 9, like most CDNs) and add them up. Then list all chunks
- *        and check that the heavy ones (React Flow, ECharts, d3, MSW, the lesson registry, axe-core) are
+ *        and check that the heavy ones (React Flow, ECharts, d3, MSW, the lesson registry, axe-core, the Study panel) are
  *        not in that first-load set. Run after `pnpm build`: `pnpm --filter @atlas/portal size`.
  * TRADE-OFF  Gzip in Node is close to, not equal to, what a host serves (brotli is smaller).
  *        The budget is a guard rail, set a little above today's measured size.
@@ -20,7 +20,20 @@ import { gzipSync } from 'node:zlib';
 /** First-load budget in kB (gzip). Measured at Stage 3: JS 289.7, CSS 9.9. */
 const BUDGET_KB = { js: 300, css: 12 };
 /** Chunk name prefixes that must never be on the first load. */
-const LAZY_ONLY = ['react-flow', 'echarts', 'd3-force', 'registry', 'browser', 'http-response', 'dagre', 'axe'];
+const LAZY_ONLY = [
+  'react-flow',
+  'echarts',
+  'd3-force',
+  'registry',
+  'browser',
+  'http-response',
+  'dagre',
+  'axe',
+  // The Study panel and guide (and the study content they import) load only when opened.
+  'StudyPanel',
+  'StudyGuidePage',
+  'study-content',
+];
 
 const dist = new URL('../dist/', import.meta.url);
 const html = readFileSync(new URL('index.html', dist), 'utf8');

@@ -27,6 +27,7 @@ const ROUTES: readonly { path: string; heading: RegExp }[] = [
   { path: './copilot', heading: /^Co-pilot$/ },
   { path: './learn', heading: /^Learn$/ },
   { path: './learn/topics', heading: /^Topics map$/ },
+  { path: './study', heading: /^Study guide$/ },
 ];
 
 async function expectNoViolations(page: Page, where: string) {

@@ -8,6 +8,10 @@
  *          (sign-out), via an effect with cleanup.
  *        - On small screens the nav moves into a Sheet.
  *        - The brand colour picker shows only while the `brand-theming` feature flag is on.
+ *        - The Study panel (study/) docks on the inline-end side, beside `main`, so the page
+ *          shrinks instead of being covered. Its code is lazy; only the toggle is on first load.
+ *          Shortcut: Alt+Shift+S. The open state is saved in localStorage.
+ *        - When printing (the /study guide), the header, nav and panel are hidden (`print:hidden`).
  * SEE    apps/portal/src/app/router.tsx, apps/portal/src/shell/Sidebar.tsx
  * TRADE-OFF  One layout for all pages is simple; pages that need a different frame need another layout route.
  * SAY IT "A layout route owns the frame; pages only fill the Outlet."
@@ -22,6 +26,9 @@ import { useAppDispatch, useAppSelector, useFlag } from '@/app/store/hooks.ts';
 import { dismissToast } from '@/app/store/notifications-slice.ts';
 import { signOut } from '@/app/store/session-slice.ts';
 import { useRealtimeClient } from '@/shared/api/clients-context.ts';
+import { LazyStudyPanel } from '@/study/LazyStudyPanel.tsx';
+import { useStudyPanel, useStudyShortcut } from '@/study/panel-state.ts';
+import { StudyToggleButton } from '@/study/StudyToggleButton.tsx';
 import { CommandPalette } from './CommandPalette.tsx';
 import { ConnectionStatus } from './ConnectionStatus.tsx';
 import { DevPanel } from './DevPanel.tsx';
@@ -44,6 +51,15 @@ export function AppLayout() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [devOpen, setDevOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
+  const study = useStudyPanel();
+  // Focus moves into the panel only when the user opens it, not when a reload restores it open.
+  const [studyFocus, setStudyFocus] = useState(false);
+  const { open: studyOpen, setOpen: setStudyOpen } = study;
+  const toggleStudy = useCallback(() => {
+    setStudyFocus(!studyOpen);
+    setStudyOpen(!studyOpen);
+  }, [studyOpen, setStudyOpen]);
+  useStudyShortcut(toggleStudy);
 
   useEffect(() => {
     realtime.connect();
@@ -67,12 +83,12 @@ export function AppLayout() {
     <div className="min-h-dvh bg-background text-foreground">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-(--z-toast) focus:rounded-md focus:bg-surface focus:p-2"
+        className="sr-only print:hidden focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-(--z-toast) focus:rounded-md focus:bg-surface focus:p-2"
       >
         {t('shell.skipToContent')}
       </a>
       <PendingBar />
-      <header className="sticky top-0 z-(--z-sticky) flex h-14 items-center gap-2 border-b bg-surface/95 px-3 backdrop-blur">
+      <header className="sticky top-0 z-(--z-sticky) flex h-14 items-center gap-2 border-b bg-surface/95 px-3 backdrop-blur print:hidden">
         <Sheet open={navOpen} onOpenChange={setNavOpen}>
           <IconButton
             label={t('shell.openMenu')}
@@ -101,6 +117,7 @@ export function AppLayout() {
           <Kbd>Ctrl K</Kbd>
         </Button>
         <div className="ms-auto flex items-center gap-1">
+          <StudyToggleButton open={study.open} onToggle={toggleStudy} />
           <ConnectionStatus />
           <LanguageSwitcher />
           <ThemeMenu />
@@ -112,7 +129,7 @@ export function AppLayout() {
         </div>
       </header>
       <div className="flex">
-        <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-60 shrink-0 flex-col justify-between overflow-y-auto border-e p-3 md:flex">
+        <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-60 shrink-0 flex-col justify-between overflow-y-auto border-e p-3 md:flex print:hidden">
           <Sidebar />
           <div className="grid gap-2 pt-4">
             {user ? <p className="px-3 text-xs text-muted-foreground">{user.name}</p> : null}
@@ -120,11 +137,12 @@ export function AppLayout() {
           </div>
         </aside>
         <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 p-4 outline-none md:p-6">
-          <div className="mb-4 md:hidden">
+          <div className="mb-4 md:hidden print:hidden">
             <MockBadge />
           </div>
           <Outlet />
         </main>
+        {study.open ? <LazyStudyPanel onClose={() => study.setOpen(false)} focusOnOpen={studyFocus} /> : null}
       </div>
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} onOpenDevPanel={openDevPanel} />
       <DevPanel open={devOpen} onOpenChange={setDevOpen} />

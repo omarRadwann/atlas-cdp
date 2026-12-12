@@ -38,7 +38,7 @@ export function AppProviders({ context, children }: { context: AppContext; child
     <ReduxProvider store={context.store}>
       <QueryClientProvider client={context.queryClient}>
         <I18nextProvider i18n={context.i18n}>
-          <ClientsProvider clients={{ http: context.http, realtime: context.realtime }}>
+          <ClientsProvider clients={{ http: context.http, realtime: context.realtime, requestLog: context.requestLog }}>
             <DirectionFromPreferences>
               <TooltipProvider delayDuration={300}>
                 <ThemeSync />

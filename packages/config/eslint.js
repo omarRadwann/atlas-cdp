@@ -130,6 +130,8 @@ export function createConfig(rootDir) {
           { type: 'portal-test', pattern: 'apps/portal/src/test' },
           { type: 'app', pattern: 'apps/portal/src/app' },
           { type: 'shell', pattern: 'apps/portal/src/shell' },
+          // The Study panel: a shell-level module (not a product feature). Features never import it.
+          { type: 'study', pattern: 'apps/portal/src/study' },
           { type: 'feature', pattern: 'apps/portal/src/features/*', capture: ['name'] },
           { type: 'shared', pattern: 'apps/portal/src/shared' },
           { type: 'ui-package', pattern: 'packages/ui/src' },
@@ -146,12 +148,20 @@ export function createConfig(rootDir) {
             policies: [
               {
                 from: { element: { type: 'app' } },
-                allow: { to: { element: { types: ['app', 'shell', 'shared', 'ui-package', 'domain-package'] } } },
+                allow: {
+                  to: { element: { types: ['app', 'shell', 'study', 'shared', 'ui-package', 'domain-package'] } },
+                },
               },
               // The portal entry (main.tsx) is not an element; it may start the mock worker.
               {
                 from: { element: { type: 'shell' } },
-                allow: { to: { element: { types: ['app', 'shell', 'shared', 'ui-package', 'domain-package'] } } },
+                allow: {
+                  to: { element: { types: ['app', 'shell', 'study', 'shared', 'ui-package', 'domain-package'] } },
+                },
+              },
+              {
+                from: { element: { type: 'study' } },
+                allow: { to: { element: { types: ['app', 'study', 'shared', 'ui-package', 'domain-package'] } } },
               },
               {
                 from: { element: { type: 'feature' } },

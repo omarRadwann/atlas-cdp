@@ -117,5 +117,90 @@
     "label": "الكثافة",
     "comfortable": "مريحة",
     "compact": "مضغوطة"
+  },
+  "study": {
+    "toggle": "ادرس",
+    "toggleTitle": "فتح لوحة الدراسة أو إغلاقها ({{shortcut}})",
+    "panelLabel": "لوحة الدراسة",
+    "close": "إغلاق لوحة الدراسة",
+    "fullGuide": "الدليل الكامل / طباعة PDF",
+    "noContent": "لا توجد ملاحظات دراسة لهذه الصفحة بعد.",
+    "chapter": "الفصل {{n}}",
+    "tabs": {
+      "label": "تبويبات لوحة الدراسة",
+      "page": "هذه الصفحة",
+      "requests": "الطلبات",
+      "interview": "المقابلة"
+    },
+    "sections": {
+      "tryIt": "جرّبها",
+      "screen": "على الشاشة",
+      "state": "أين تعيش الحالة",
+      "flows": "كيف تعمل",
+      "patterns": "الأنماط",
+      "roles": "الأدوار",
+      "tests": "اختبرها كمحترف",
+      "files": "ملفات للقراءة",
+      "requests": "الطلبات التي ترسلها هذه الصفحة"
+    },
+    "progress": "{{done}} من {{total}} خطوات منجزة",
+    "progressLabel": "تقدّم «جرّبها»",
+    "you": "أنت",
+    "longChapter": "اقرأ الفصل الكامل على GitHub",
+    "table": {
+      "what": "ماذا",
+      "home": "أين",
+      "why": "لماذا"
+    },
+    "requests": {
+      "scope": "عرض الطلبات من",
+      "scopePage": "هذه الصفحة",
+      "scopeAll": "كل الصفحات",
+      "type": "نوع الطلب",
+      "typeAll": "الكل",
+      "typeApi": "API",
+      "typeWs": "WebSocket",
+      "clear": "مسح",
+      "empty": "لا توجد طلبات بعد. استخدم الصفحة وستظهر هنا.",
+      "notSeen": "لم تظهر بعد",
+      "allSeen": "ظهرت كل طلبات هذه الصفحة.",
+      "noMatch": "لا توجد ملاحظة دراسة تشرح هذا الطلب.",
+      "showing": "عرض أحدث {{shown}} من {{total}}.",
+      "pending": "قيد الانتظار",
+      "aborted": "أُلغي",
+      "dropped": "لم يُرسل",
+      "when": "متى",
+      "permission": "الصلاحية",
+      "sends": "يرسل",
+      "returns": "يعيد",
+      "cache": "التخزين المؤقت",
+      "none": "لا شيء (عام)",
+      "requestBody": "جسم الطلب",
+      "responseBody": "الرد",
+      "message": "الرسالة",
+      "error": "خطأ",
+      "liveCounters": "رسائل مباشرة (تُعد ولا تُعرض)",
+      "events": "{{count}} حدث على \"{{topic}}\"",
+      "pings": "أُرسل {{pings}} ping، ووصل {{pongs}} pong",
+      "listLabel": "سجل الطلبات",
+      "fromPage": "مشروح في الصفحة: {{title}}"
+    },
+    "interview": {
+      "mode": "الأسئلة من",
+      "modePage": "هذه الصفحة",
+      "modeAll": "كل الصفحات",
+      "showAnswer": "أظهر الإجابة",
+      "hideAnswer": "أخفِ الإجابة",
+      "next": "التالي",
+      "previous": "السابق",
+      "counter": "السؤال {{n}} من {{total}}",
+      "empty": "لا توجد أسئلة مقابلة لهذه الصفحة بعد."
+    },
+    "guide": {
+      "title": "دليل الدراسة",
+      "intro": "كل صفحات التطبيق مع ملاحظاتها بترتيب الفصول. اضغط «طباعة» واختر «حفظ كـ PDF» للاحتفاظ بنسخة.",
+      "print": "طباعة / حفظ كـ PDF",
+      "contents": "المحتويات"
+    }
   }
 }
