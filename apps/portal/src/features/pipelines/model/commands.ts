@@ -61,7 +61,10 @@ export function addElementsCommand(
  * Removes nodes and edges. The caller passes the full set (including edges of removed nodes).
  * @example removeElementsCommand(selectedNodes, [...selectedEdges, ...connectedEdges])
  */
-export function removeElementsCommand(nodes: readonly PipelineFlowNode[], edges: readonly PipelineFlowEdge[]): EditorCommand {
+export function removeElementsCommand(
+  nodes: readonly PipelineFlowNode[],
+  edges: readonly PipelineFlowEdge[],
+): EditorCommand {
   // Keep a clean copy to put back on undo (without the old selection flag).
   const removedNodes = nodes.map(cleanNode);
   const removedEdges = edges.map(cleanEdge);

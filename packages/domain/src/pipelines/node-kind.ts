@@ -71,7 +71,9 @@ export interface NodeKindSpec<K extends string = string, S extends z.ZodObject =
  * @example
  * export const filter = defineNodeKind({ kind: 'filter', category: 'transform', inputs: [...], ... });
  */
-export function defineNodeKind<const K extends string, S extends z.ZodObject>(spec: NodeKindSpec<K, S>): NodeKindSpec<K, S> {
+export function defineNodeKind<const K extends string, S extends z.ZodObject>(
+  spec: NodeKindSpec<K, S>,
+): NodeKindSpec<K, S> {
   return spec;
 }
 

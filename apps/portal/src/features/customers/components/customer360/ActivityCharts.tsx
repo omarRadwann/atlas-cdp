@@ -55,7 +55,9 @@ function WeeklyBars({ weekly, label }: { weekly: readonly number[]; label: strin
             rx={2}
             className={count > 0 ? 'fill-primary' : 'fill-muted'}
           >
-            <title>{t('activity.barTitle', { weeksAgo: format.number(weekly.length - 1 - index), n: format.number(count) })}</title>
+            <title>
+              {t('activity.barTitle', { weeksAgo: format.number(weekly.length - 1 - index), n: format.number(count) })}
+            </title>
           </rect>
         );
       })}
@@ -80,7 +82,12 @@ function ChannelDonut({ byChannel, total }: { byChannel: Record<Channel, number>
 
   return (
     <div className="flex items-center gap-4">
-      <svg viewBox="0 0 42 42" role="img" aria-label={t('activity.channelsLabel', { summary })} className="size-24 shrink-0">
+      <svg
+        viewBox="0 0 42 42"
+        role="img"
+        aria-label={t('activity.channelsLabel', { summary })}
+        className="size-24 shrink-0"
+      >
         <circle cx="21" cy="21" r={radius} fill="none" strokeWidth="6" className="stroke-muted" />
         {slices.map((slice) =>
           slice.share > 0 ? (

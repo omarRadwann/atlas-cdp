@@ -37,7 +37,11 @@ interface TransportStats {
 
 const MODES: readonly { readonly value: Mode; readonly label: string; readonly note: string }[] = [
   { value: 'polling', label: 'Polling', note: 'The client asks again and again on a timer.' },
-  { value: 'sse', label: 'SSE-like push', note: 'One open HTTP stream. The server pushes; the client cannot send on it.' },
+  {
+    value: 'sse',
+    label: 'SSE-like push',
+    note: 'One open HTTP stream. The server pushes; the client cannot send on it.',
+  },
   { value: 'websocket', label: 'WebSocket-like push', note: 'One open socket. Both sides can send at any time.' },
 ];
 
@@ -202,8 +206,8 @@ function Demo() {
         <Stat label="Sent on the socket" value={stats.socketSends} />
       </div>
       <p className="text-xs text-muted-foreground">
-        Delay = time between the server making an update and the client receiving it. The push modes add no network
-        time here, so they show about 0 ms. A real network adds some milliseconds to every mode.
+        Delay = time between the server making an update and the client receiving it. The push modes add no network time
+        here, so they show about 0 ms. A real network adds some milliseconds to every mode.
       </p>
     </DemoFrame>
   );
@@ -214,8 +218,8 @@ function Explanation() {
     <Prose>
       <p>
         A browser cannot receive a message from a server unless it has an open request. There are four common ways to
-        arrange that. They differ in <strong>who starts the message</strong>, <strong>how many requests they cost</strong>{' '}
-        and <strong>how late the data is</strong>.
+        arrange that. They differ in <strong>who starts the message</strong>,{' '}
+        <strong>how many requests they cost</strong> and <strong>how late the data is</strong>.
       </p>
       <h3>The four options</h3>
       <ul>
@@ -245,11 +249,11 @@ function Explanation() {
       </ul>
       <h3>What Atlas does</h3>
       <p>
-        Atlas uses <strong>one WebSocket</strong> for the whole app. The client is{' '}
-        <code>WebSocketRealtimeClient</code>. In the browser the server is fake: MSW intercepts the socket and the{' '}
-        <code>simulator</code> makes the events. The client sends <code>subscribe</code>, <code>snapshot</code> and{' '}
-        <code>ping</code> messages, so two-way messages are really used. The dashboard events are one-way, so SSE would
-        also have worked; the socket was chosen because of the snapshot requests and heartbeats.
+        Atlas uses <strong>one WebSocket</strong> for the whole app. The client is <code>WebSocketRealtimeClient</code>.
+        In the browser the server is fake: MSW intercepts the socket and the <code>simulator</code> makes the events.
+        The client sends <code>subscribe</code>, <code>snapshot</code> and <code>ping</code> messages, so two-way
+        messages are really used. The dashboard events are one-way, so SSE would also have worked; the socket was chosen
+        because of the snapshot requests and heartbeats.
       </p>
       <Compare
         beforeNote="Polling: the update waits until the next tick, and most requests find nothing."
@@ -278,14 +282,22 @@ export default defineLesson({
   id: 'realtime/transports',
   track: 'realtime',
   title: 'Transports: polling, SSE and WebSocket',
-  summary: 'Compare polling, long polling, SSE and WebSocket by request count, delay and direction, and see why Atlas uses one WebSocket.',
-  sayIt: 'Polling asks, SSE listens, WebSocket talks both ways; I pick the simplest one that fits the direction and rate of the data.',
+  summary:
+    'Compare polling, long polling, SSE and WebSocket by request count, delay and direction, and see why Atlas uses one WebSocket.',
+  sayIt:
+    'Polling asks, SSE listens, WebSocket talks both ways; I pick the simplest one that fits the direction and rate of the data.',
   order: 10,
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'apps/portal/src/shared/realtime/realtime-client.ts', note: 'The one WebSocket client: subscribe, snapshot and ping messages.' },
-    { path: 'packages/mock-server/src/realtime/handlers.ts', note: 'MSW handler that plays the WebSocket server in the browser.' },
+    {
+      path: 'apps/portal/src/shared/realtime/realtime-client.ts',
+      note: 'The one WebSocket client: subscribe, snapshot and ping messages.',
+    },
+    {
+      path: 'packages/mock-server/src/realtime/handlers.ts',
+      note: 'MSW handler that plays the WebSocket server in the browser.',
+    },
     { path: 'packages/mock-server/src/realtime/simulator.ts', note: 'Makes the fake events the dashboard receives.' },
   ],
   questions: [

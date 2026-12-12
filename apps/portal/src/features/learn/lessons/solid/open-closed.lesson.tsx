@@ -167,8 +167,8 @@ function Explanation() {
         </li>
         <li>
           <strong>Pipeline node kinds</strong>: a new kind is one entry in <code>catalogue.ts</code> plus an icon in{' '}
-          <code>registry/presentation.ts</code> and its labels in the locale files. The canvas, the node component, the config form and the validator
-          are not edited, because they all read the catalogue.
+          <code>registry/presentation.ts</code> and its labels in the locale files. The canvas, the node component, the
+          config form and the validator are not edited, because they all read the catalogue.
         </li>
         <li>
           <strong>Segment field types</strong>: one entry in <code>FIELD_TYPE_REGISTRY</code> holds the operators, icon
@@ -180,9 +180,8 @@ function Explanation() {
         </li>
       </ul>
       <p>
-        Be honest about the limit: adding a node kind still edits one list file. Open/closed does not mean
-        &quot;zero edits&quot;; it means the edit is an addition in one known place, and no working logic is
-        changed.
+        Be honest about the limit: adding a node kind still edits one list file. Open/closed does not mean &quot;zero
+        edits&quot;; it means the edit is an addition in one known place, and no working logic is changed.
       </p>
       <Compare
         beforeNote="Every new field type edits the core component. The switch grows and every case is at risk."
@@ -203,9 +202,9 @@ return <Editor value={v} onChange={set} />;
 fieldTypes.date = { label: 'Date', Editor: DatePicker };`}
       />
       <p>
-        Watch the trade-off: a <code>switch</code> over a discriminated union gets compile-time exhaustiveness
-        checks. With a registry, type the map as <code>Record&lt;FieldType, Plugin&gt;</code> so the compiler still
-        tells you when a type has no plugin.
+        Watch the trade-off: a <code>switch</code> over a discriminated union gets compile-time exhaustiveness checks.
+        With a registry, type the map as <code>Record&lt;FieldType, Plugin&gt;</code> so the compiler still tells you
+        when a type has no plugin.
       </p>
     </Prose>
   );
@@ -221,12 +220,27 @@ export default defineLesson({
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'apps/portal/src/app/features/registry.ts', note: 'Features are discovered by glob; the shell is never edited.' },
-    { path: 'apps/portal/src/shared/feature/manifest.ts', note: 'The FeatureManifest contract every feature fills in.' },
+    {
+      path: 'apps/portal/src/app/features/registry.ts',
+      note: 'Features are discovered by glob; the shell is never edited.',
+    },
+    {
+      path: 'apps/portal/src/shared/feature/manifest.ts',
+      note: 'The FeatureManifest contract every feature fills in.',
+    },
     { path: 'apps/portal/src/features/learn/registry.ts', note: 'Lessons self-register the same way.' },
-    { path: 'packages/domain/src/pipelines/catalogue.ts', note: 'Node kinds as data: add an entry, no canvas or form code changes.' },
-    { path: 'apps/portal/src/features/segments/field-registry.ts', note: 'Field-type registry: operators and value editor per type.' },
-    { path: 'apps/portal/src/features/identity-graph/layout/registry.ts', note: 'A new layout is one file plus one registry line.' },
+    {
+      path: 'packages/domain/src/pipelines/catalogue.ts',
+      note: 'Node kinds as data: add an entry, no canvas or form code changes.',
+    },
+    {
+      path: 'apps/portal/src/features/segments/field-registry.ts',
+      note: 'Field-type registry: operators and value editor per type.',
+    },
+    {
+      path: 'apps/portal/src/features/identity-graph/layout/registry.ts',
+      note: 'A new layout is one file plus one registry line.',
+    },
   ],
   questions: [
     {

@@ -57,7 +57,9 @@ export function Delta({ change, upIsGood, language }: DeltaProps) {
     <Badge tone={tone}>
       {flat ? null : up ? <ArrowUp className="size-3" aria-hidden /> : <ArrowDown className="size-3" aria-hidden />}
       <span aria-hidden>{text}</span>
-      <VisuallyHidden>{t(flat ? 'kpi.deltaFlat' : up ? 'kpi.deltaUp' : 'kpi.deltaDown', { value: text })}</VisuallyHidden>
+      <VisuallyHidden>
+        {t(flat ? 'kpi.deltaFlat' : up ? 'kpi.deltaUp' : 'kpi.deltaDown', { value: text })}
+      </VisuallyHidden>
     </Badge>
   );
 }

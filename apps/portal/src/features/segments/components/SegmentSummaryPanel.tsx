@@ -15,7 +15,13 @@
  * SEE    packages/domain/src/segments/text.ts, packages/domain/src/segments/query.ts,
  *        packages/domain/src/segments/validate.ts
  */
-import { parseSegment, segmentToQuery, segmentToText, type SegmentFieldDef, type SegmentGroup } from '@atlas/domain/segments';
+import {
+  parseSegment,
+  segmentToQuery,
+  segmentToText,
+  type SegmentFieldDef,
+  type SegmentGroup,
+} from '@atlas/domain/segments';
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from '@atlas/ui';
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -57,13 +63,25 @@ export function SegmentSummaryPanel({ root, fields, readOnly = false }: SegmentS
         <div>
           <h3 className="mb-1 text-sm font-medium">{t('summary.json')}</h3>
           {/* Scrollable regions must be focusable for keyboard users (axe scrollable-region-focusable). */}
-          <pre dir="ltr" tabIndex={0} role="region" aria-label={t('summary.json')} className="max-h-64 overflow-auto rounded-md bg-muted p-2 text-xs">
+          <pre
+            dir="ltr"
+            tabIndex={0}
+            role="region"
+            aria-label={t('summary.json')}
+            className="max-h-64 overflow-auto rounded-md bg-muted p-2 text-xs"
+          >
             {json}
           </pre>
         </div>
         <div>
           <h3 className="mb-1 text-sm font-medium">{t('summary.sql')}</h3>
-          <pre dir="ltr" tabIndex={0} role="region" aria-label={t('summary.sql')} className="max-h-40 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-2 text-xs">
+          <pre
+            dir="ltr"
+            tabIndex={0}
+            role="region"
+            aria-label={t('summary.sql')}
+            className="max-h-40 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-2 text-xs"
+          >
             {`WHERE ${sql.sql}\n-- params: ${JSON.stringify(sql.params)}`}
           </pre>
         </div>

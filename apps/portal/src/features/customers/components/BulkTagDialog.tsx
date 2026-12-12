@@ -50,7 +50,11 @@ export function BulkTagDialog({ open, onOpenChange, ids, onDone }: BulkTagDialog
   const bulk = useBulkTag();
   const tags = parseTagInput(text);
   const error =
-    tags.length === 0 ? t('bulk.errorEmpty') : tags.length > MAX_TAGS ? t('bulk.errorTooMany', { max: formatters(i18n.language).number(MAX_TAGS) }) : undefined;
+    tags.length === 0
+      ? t('bulk.errorEmpty')
+      : tags.length > MAX_TAGS
+        ? t('bulk.errorTooMany', { max: formatters(i18n.language).number(MAX_TAGS) })
+        : undefined;
 
   const close = (next: boolean) => {
     onOpenChange(next);

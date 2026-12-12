@@ -138,6 +138,7 @@
   "perf": {
     "title": "Performance",
     "fps": "Frames per second",
+    "fpsHidden": "paused, tab hidden",
     "nodes": "Nodes",
     "links": "Links",
     "drawn": "Drawn this frame",

@@ -29,7 +29,9 @@ import { CanvasRenderer } from 'echarts/renderers';
 use([LineChart, BarChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
 /** Options limited to what we registered. */
-export type ChartOption = ComposeOption<LineSeriesOption | BarSeriesOption | GridComponentOption | TooltipComponentOption>;
+export type ChartOption = ComposeOption<
+  LineSeriesOption | BarSeriesOption | GridComponentOption | TooltipComponentOption
+>;
 
 /** The small part of an ECharts instance the dashboard uses (easy to fake in tests). */
 export type ChartInstance = Pick<EChartsType, 'setOption' | 'resize' | 'dispose'>;

@@ -104,7 +104,12 @@ function RuleView({ node, actions, isRoot }: { node: RuleNode; actions: TreeActi
     return (
       <li className="flex list-none items-center gap-2 rounded-md border bg-background px-2 py-1 text-sm">
         <span className="flex-1">{node.text}</span>
-        <Button size="sm" variant="ghost" aria-label={`Remove rule ${node.text}`} onClick={() => actions.remove(node.id)}>
+        <Button
+          size="sm"
+          variant="ghost"
+          aria-label={`Remove rule ${node.text}`}
+          onClick={() => actions.remove(node.id)}
+        >
           Remove
         </Button>
       </li>
@@ -116,13 +121,28 @@ function RuleView({ node, actions, isRoot }: { node: RuleNode; actions: TreeActi
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone="primary">{node.op.toUpperCase()}</Badge>
         <span className="text-xs text-muted-foreground">{label}</span>
-        <Button size="sm" variant="outline" aria-label={`Switch ${label} between AND and OR`} onClick={() => actions.toggleOp(node.id)}>
+        <Button
+          size="sm"
+          variant="outline"
+          aria-label={`Switch ${label} between AND and OR`}
+          onClick={() => actions.toggleOp(node.id)}
+        >
           Switch AND/OR
         </Button>
-        <Button size="sm" variant="secondary" aria-label={`Add rule to ${label}`} onClick={() => actions.addRule(node.id)}>
+        <Button
+          size="sm"
+          variant="secondary"
+          aria-label={`Add rule to ${label}`}
+          onClick={() => actions.addRule(node.id)}
+        >
           Add rule
         </Button>
-        <Button size="sm" variant="secondary" aria-label={`Add nested group to ${label}`} onClick={() => actions.addGroup(node.id)}>
+        <Button
+          size="sm"
+          variant="secondary"
+          aria-label={`Add nested group to ${label}`}
+          onClick={() => actions.addGroup(node.id)}
+        >
           Add group
         </Button>
         {isRoot ? null : (
@@ -193,32 +213,32 @@ function Explanation() {
         caller can treat both the same way: ask a node for something and, if it is a group, it asks its children.
       </p>
       <p>
-        In classic OOP, the leaf class and the group class implement one interface, for example{' '}
-        <code>count()</code>, and the group&apos;s version loops over its children. In TypeScript we often write the
-        same idea data-first: a discriminated union for the nodes, and plain recursive functions over it.
+        In classic OOP, the leaf class and the group class implement one interface, for example <code>count()</code>,
+        and the group&apos;s version loops over its children. In TypeScript we often write the same idea data-first: a
+        discriminated union for the nodes, and plain recursive functions over it.
       </p>
       <h3>How Atlas uses it</h3>
       <ul>
         <li>
-          The segment rule tree in <code>packages/domain/src/segments/types.ts</code>: a <code>SegmentGroup</code>{' '}
-          has an AND/OR <code>op</code>, a <code>not</code> flag and <code>children</code>, and each child is a
-          condition or another group.
+          The segment rule tree in <code>packages/domain/src/segments/types.ts</code>: a <code>SegmentGroup</code> has
+          an AND/OR <code>op</code>, a <code>not</code> flag and <code>children</code>, and each child is a condition or
+          another group.
         </li>
         <li>
-          <code>tree.ts</code> has recursive helpers such as <code>countConditions</code> and{' '}
-          <code>groupDepth</code>, and immutable edits that copy only the path to the change. It also caps the tree:
-          at most 4 group levels and 40 conditions.
+          <code>tree.ts</code> has recursive helpers such as <code>countConditions</code> and <code>groupDepth</code>,
+          and immutable edits that copy only the path to the change. It also caps the tree: at most 4 group levels and
+          40 conditions.
         </li>
         <li>
           <code>RuleGroupEditor</code> is a recursive component: for each child it renders a condition row or itself.
         </li>
         <li>
-          <code>combineCommands</code> in <code>domain/history/history.ts</code> builds one command from two. The
-          result is a command too, so you can combine it again. That is Composite applied to commands.
+          <code>combineCommands</code> in <code>domain/history/history.ts</code> builds one command from two. The result
+          is a command too, so you can combine it again. That is Composite applied to commands.
         </li>
         <li>
-          The rule tree is a <em>discriminated union</em> (<code>kind: &apos;group&apos; | &apos;condition&apos;</code>), so
-          TypeScript narrows each branch and a missing case is a compile error.
+          The rule tree is a <em>discriminated union</em> (<code>kind: &apos;group&apos; | &apos;condition&apos;</code>
+          ), so TypeScript narrows each branch and a missing case is a compile error.
         </li>
       </ul>
       <Compare
@@ -262,13 +282,22 @@ export default defineLesson({
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'packages/domain/src/segments/types.ts', note: 'SegmentNode = SegmentGroup | SegmentCondition: the composite tree.' },
-    { path: 'packages/domain/src/segments/tree.ts', note: 'Recursive helpers, immutable path edits and the depth limit.' },
+    {
+      path: 'packages/domain/src/segments/types.ts',
+      note: 'SegmentNode = SegmentGroup | SegmentCondition: the composite tree.',
+    },
+    {
+      path: 'packages/domain/src/segments/tree.ts',
+      note: 'Recursive helpers, immutable path edits and the depth limit.',
+    },
     {
       path: 'apps/portal/src/features/segments/components/RuleGroupEditor.tsx',
       note: 'The recursive component: a group renders condition rows and nested groups.',
     },
-    { path: 'packages/domain/src/history/history.ts', note: 'combineCommands: a command made of two commands is still a command.' },
+    {
+      path: 'packages/domain/src/history/history.ts',
+      note: 'combineCommands: a command made of two commands is still a command.',
+    },
   ],
   questions: [
     {

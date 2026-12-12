@@ -34,7 +34,12 @@ const toneClass: Record<Tone, string> = {
 };
 
 function Message({ tone, icon, children }: { tone: Tone; icon: ReactNode; children: ReactNode }) {
-  return <div className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm ${toneClass[tone]}`}>{icon}{children}</div>;
+  return (
+    <div className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm ${toneClass[tone]}`}>
+      {icon}
+      {children}
+    </div>
+  );
 }
 
 /**
@@ -54,7 +59,10 @@ export function ConnectionBanner() {
   return (
     <div role="status" className="grid gap-2 empty:hidden">
       {status === 'reconnecting' ? (
-        <Message tone="warning" icon={<RefreshCw className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />}>
+        <Message
+          tone="warning"
+          icon={<RefreshCw className="size-4 animate-spin motion-reduce:animate-none" aria-hidden />}
+        >
           {t('connection.reconnecting')}
         </Message>
       ) : null}

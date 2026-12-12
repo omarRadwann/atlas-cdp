@@ -13,7 +13,6 @@
  */
 /* eslint-disable react-refresh/only-export-components -- a lesson file exports a lesson object by design; HMR does a full reload here. */
 import { Badge, Button, Checkbox, Label } from '@atlas/ui';
-import axe from 'axe-core';
 import { useRef, useState } from 'react';
 import { defineLesson } from '../../types.ts';
 import { CodeBlock, Compare, DemoFrame, Prose, Stat, Toolbar } from '../../components/index.ts';
@@ -65,8 +64,12 @@ function Sandbox({ bugs }: { bugs: Bugs }) {
           <input id="axe-name" type="text" className="rounded border px-2 py-1 text-sm" />
         </>
       )}
-      {/* eslint-disable-next-line jsx-a11y-x/alt-text -- the missing alt is the bug this demo shows on purpose. */}
-      {bugs.noAlt ? <img src={PIXEL} width={24} height={24} /> : <img src={PIXEL} width={24} height={24} alt="Company logo" />}
+      {bugs.noAlt ? (
+        // eslint-disable-next-line jsx-a11y-x/alt-text -- the missing alt is the bug this demo shows on purpose.
+        <img src={PIXEL} width={24} height={24} />
+      ) : (
+        <img src={PIXEL} width={24} height={24} alt="Company logo" />
+      )}
       <div>
         {bugs.noName ? (
           <button type="button" className="rounded border px-2 py-1 text-sm">
@@ -82,7 +85,14 @@ function Sandbox({ bugs }: { bugs: Bugs }) {
           </button>
         )}
       </div>
-      <p className="text-sm" style={bugs.lowContrast ? { color: '#bdbdbd', backgroundColor: '#ffffff' } : { color: '#1a1a1a', backgroundColor: '#ffffff' }}>
+      <p
+        className="text-sm"
+        style={
+          bugs.lowContrast
+            ? { color: '#bdbdbd', backgroundColor: '#ffffff' }
+            : { color: '#1a1a1a', backgroundColor: '#ffffff' }
+        }
+      >
         We reply within one working day.
       </p>
     </section>
@@ -102,6 +112,9 @@ function isJsdom(): boolean {
  */
 async function runAxe(root: Element, bugs: Bugs): Promise<RunResult> {
   const contrastSkipped = isJsdom();
+  // WHY a dynamic import: axe-core is about 550 kB. Loading it on the first "Run axe" click keeps
+  // it out of this lesson's chunk, so opening the lesson stays fast.
+  const { default: axe } = await import('axe-core');
   const results = await axe.run(root, {
     rules: {
       region: { enabled: false },
@@ -195,7 +208,11 @@ function Demo() {
         ) : (
           <>
             <div className="flex flex-wrap gap-2">
-              <Stat label="Violations" value={result.violations.length} tone={result.violations.length === 0 ? 'good' : 'bad'} />
+              <Stat
+                label="Violations"
+                value={result.violations.length}
+                tone={result.violations.length === 0 ? 'good' : 'bad'}
+              />
               <Stat label="Rules passed" value={result.passes} />
               <Stat label="Needs review" value={result.incomplete} />
             </div>
@@ -213,9 +230,13 @@ function Demo() {
                   <li key={v.id} className="grid gap-1 rounded-md border bg-background p-2 text-sm">
                     <div className="flex flex-wrap items-center gap-2">
                       <code>{v.id}</code>
-                      <Badge tone={v.impact === 'critical' || v.impact === 'serious' ? 'danger' : 'warning'}>{v.impact}</Badge>
+                      <Badge tone={v.impact === 'critical' || v.impact === 'serious' ? 'danger' : 'warning'}>
+                        {v.impact}
+                      </Badge>
                       <span>{v.help}</span>
-                      <span className="text-xs text-muted-foreground">({v.count} element{v.count === 1 ? '' : 's'})</span>
+                      <span className="text-xs text-muted-foreground">
+                        ({v.count} element{v.count === 1 ? '' : 's'})
+                      </span>
                     </div>
                     <pre dir="ltr" className="overflow-x-auto text-start font-mono text-xs text-muted-foreground">
                       {v.firstHtml}
@@ -250,8 +271,8 @@ function Explanation() {
         <li>
           <strong>End-to-end.</strong> Every Playwright spec in <code>apps/portal/e2e/</code> runs{' '}
           <code>new AxeBuilder({'{ page }'}).include(&apos;main&apos;).analyze()</code> from{' '}
-          <code>@axe-core/playwright</code> on its pages, in a real browser where colour contrast works. Some specs
-          scan again after a change, for example after switching to Arabic.
+          <code>@axe-core/playwright</code> on its pages, in a real browser where colour contrast works. Some specs scan
+          again after a change, for example after switching to Arabic.
         </li>
       </ul>
       <CodeBlock
@@ -263,9 +284,9 @@ expect(results.violations.map((v) => v.id)).toEqual([]);`}
       />
       <h3>What axe cannot do</h3>
       <p>
-        Automatic tools find only the problems a machine can decide. They cannot tell if alt text is a good
-        description, if the focus order makes sense, or if a screen reader announces things clearly. Treat axe as the
-        first filter, and still test with the keyboard and a screen reader.
+        Automatic tools find only the problems a machine can decide. They cannot tell if alt text is a good description,
+        if the focus order makes sense, or if a screen reader announces things clearly. Treat axe as the first filter,
+        and still test with the keyboard and a screen reader.
       </p>
       <Compare
         beforeNote="An icon button with no accessible name. A screen reader says only 'button'."
@@ -278,10 +299,10 @@ expect(results.violations.map((v) => v.id)).toEqual([]);`}
 </button>`}
       />
       <p>
-        Note on the <code>region</code> rule: it expects all page content to sit in landmarks. axe reports it only
-        when it scans the whole document. A scan of one element (a test container, this sandbox, or{' '}
-        <code>include(&apos;main&apos;)</code> in the e2e specs) does not report it, so Atlas leaves the rule on.
-        This demo turns it off only to be explicit that it scans a fragment.
+        Note on the <code>region</code> rule: it expects all page content to sit in landmarks. axe reports it only when
+        it scans the whole document. A scan of one element (a test container, this sandbox, or{' '}
+        <code>include(&apos;main&apos;)</code> in the e2e specs) does not report it, so Atlas leaves the rule on. This
+        demo turns it off only to be explicit that it scans a fragment.
       </p>
     </Prose>
   );
@@ -291,15 +312,25 @@ export default defineLesson({
   id: 'testing/axe',
   track: 'testing',
   title: 'Accessibility checks with axe',
-  summary: 'Run axe-core on rendered DOM in unit tests and in the browser, read violations, and know what it cannot catch.',
+  summary:
+    'Run axe-core on rendered DOM in unit tests and in the browser, read violations, and know what it cannot catch.',
   sayIt: 'axe catches the cheap accessibility bugs early; people still test keyboard use and meaning.',
   order: 60,
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'packages/ui/src/test/axe.ts', note: 'expectNoAxeViolations: axe.run on a container, color-contrast off in jsdom.' },
-    { path: 'apps/portal/e2e/smoke.spec.ts', note: 'AxeBuilder scans the main region in a real browser, where contrast is checked.' },
-    { path: 'apps/portal/e2e/segments.spec.ts', note: 'Two axe scans: the builder in English, then again in Arabic (right-to-left).' },
+    {
+      path: 'packages/ui/src/test/axe.ts',
+      note: 'expectNoAxeViolations: axe.run on a container, color-contrast off in jsdom.',
+    },
+    {
+      path: 'apps/portal/e2e/smoke.spec.ts',
+      note: 'AxeBuilder scans the main region in a real browser, where contrast is checked.',
+    },
+    {
+      path: 'apps/portal/e2e/segments.spec.ts',
+      note: 'Two axe scans: the builder in English, then again in Arabic (right-to-left).',
+    },
   ],
   questions: [
     {

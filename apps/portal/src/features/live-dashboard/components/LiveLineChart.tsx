@@ -54,7 +54,11 @@ export function LiveLineChart({ className }: { className?: string }) {
         tooltip: { trigger: 'axis' },
         xAxis: {
           type: 'time',
-          axisLabel: { color: p.muted, hideOverlap: true, formatter: (value: number) => f.timeWithSeconds.format(value) },
+          axisLabel: {
+            color: p.muted,
+            hideOverlap: true,
+            formatter: (value: number) => f.timeWithSeconds.format(value),
+          },
           axisLine: { lineStyle: { color: p.border } },
           splitLine: { show: false },
         },

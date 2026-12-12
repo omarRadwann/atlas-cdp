@@ -14,7 +14,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SOURCE_BASE_URL } from '../config.ts';
-import { lessons } from '../registry.ts';
+import { loadAllLessons } from '../registry.ts';
 
 /** The repo root: the nearest folder up from the working directory with pnpm-workspace.yaml. */
 function findRepoRoot(): string {
@@ -31,7 +31,9 @@ describe('lesson source links', () => {
     expect(SOURCE_BASE_URL).toBe('https://github.com/omarRadwann/atlas-cdp/blob/main/');
   });
 
-  it('points every link at a real file', () => {
+  it('points every link at a real file', async () => {
+    // The index has no source links; load the full lessons (each is a lazy chunk in the app).
+    const lessons = await loadAllLessons();
     const missing = lessons.flatMap((lesson) =>
       lesson.sourceLinks
         .filter((link) => !existsSync(join(repoRoot, link.path.replace(/[#?].*$/, ''))))

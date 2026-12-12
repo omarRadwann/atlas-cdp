@@ -50,7 +50,9 @@ export const handlers: AnyHandler[] = [
     apiRoute({ permission: 'pipelines:write' }, async ({ request }) => {
       const body = CreatePipelineBodySchema.safeParse(await request.json().catch(() => null));
       if (!body.success) return errorResponse(400, 'bad_request', 'Body must be { name, template?, segmentName? }.');
-      return HttpResponse.json(createPipeline(body.data.name, body.data.template, body.data.segmentName), { status: 201 });
+      return HttpResponse.json(createPipeline(body.data.name, body.data.template, body.data.segmentName), {
+        status: 201,
+      });
     }),
   ),
 
@@ -68,7 +70,11 @@ export const handlers: AnyHandler[] = [
       const body = SavePipelineBodySchema.safeParse(await request.json().catch(() => null));
       if (!body.success) {
         const first = body.error.issues[0];
-        return errorResponse(400, 'bad_request', `Invalid pipeline: ${first?.path.join('.') ?? ''} ${first?.message ?? ''}`.trim());
+        return errorResponse(
+          400,
+          'bad_request',
+          `Invalid pipeline: ${first?.path.join('.') ?? ''} ${first?.message ?? ''}`.trim(),
+        );
       }
       const result = updatePipeline(params.id, body.data);
       switch (result.kind) {
@@ -96,7 +102,11 @@ export const handlers: AnyHandler[] = [
       const pipeline = getPipeline(params.id);
       if (!pipeline) return notFound(params.id);
       if (!isRunnable(validatePipeline(pipeline))) {
-        return errorResponse(422, 'invalid_pipeline', 'The saved pipeline has errors. Fix them and save before running.');
+        return errorResponse(
+          422,
+          'invalid_pipeline',
+          'The saved pipeline has errors. Fix them and save before running.',
+        );
       }
       if (isRunning(pipeline.id)) return errorResponse(409, 'run_in_progress', 'A run is already in progress.');
       const runId = startRun(pipeline);

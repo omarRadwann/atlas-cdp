@@ -112,8 +112,7 @@ export function usePointerDrag(onDrop: (from: NodePath, toParent: NodePath, inde
       const current = session.current;
       if (!current) return;
       const target = findDropTarget(e.clientX, e.clientY, current.fromKey);
-      const same =
-        target?.parentKey === current.target?.parentKey && target?.index === current.target?.index;
+      const same = target?.parentKey === current.target?.parentKey && target?.index === current.target?.index;
       // Only re-render when the target really changed (pointermove fires very often).
       if (!same) update({ ...current, target });
     };

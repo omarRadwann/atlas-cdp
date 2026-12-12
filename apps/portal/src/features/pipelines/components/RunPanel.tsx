@@ -35,7 +35,9 @@ export function RunPanel() {
     <div className="grid gap-3">
       <p aria-live="polite" className="flex flex-wrap items-center gap-2 text-sm">
         <Badge tone={STATUS_TONE[run.status]}>{t(`run.status.${run.status}`)}</Badge>
-        {run.rowsDelivered === null ? null : <span>{t('run.delivered', { rows: number.format(run.rowsDelivered) })}</span>}
+        {run.rowsDelivered === null ? null : (
+          <span>{t('run.delivered', { rows: number.format(run.rowsDelivered) })}</span>
+        )}
       </p>
       {run.message ? <p className="text-sm text-danger">{run.message}</p> : null}
       <table className="w-full text-sm">
@@ -59,8 +61,12 @@ export function RunPanel() {
               <th scope="row" className="max-w-32 truncate py-1 text-start font-normal">
                 {labels[nodeId] ?? nodeId}
               </th>
-              <td className="py-1 text-end tabular-nums">{state.rowsIn === null ? t(`runStatus.${state.status}`) : number.format(state.rowsIn)}</td>
-              <td className="py-1 text-end tabular-nums">{state.rowsOut === null ? '' : number.format(state.rowsOut)}</td>
+              <td className="py-1 text-end tabular-nums">
+                {state.rowsIn === null ? t(`runStatus.${state.status}`) : number.format(state.rowsIn)}
+              </td>
+              <td className="py-1 text-end tabular-nums">
+                {state.rowsOut === null ? '' : number.format(state.rowsOut)}
+              </td>
             </tr>
           ))}
         </tbody>

@@ -62,7 +62,10 @@ async function runQuery(root: HTMLElement, spec: QuerySpec): Promise<Outcome> {
   try {
     switch (spec.kind) {
       case 'getByRole':
-        return { kind: 'found', summary: describeElement(scope.getByRole(spec.role, spec.value ? { name: spec.value } : undefined)) };
+        return {
+          kind: 'found',
+          summary: describeElement(scope.getByRole(spec.role, spec.value ? { name: spec.value } : undefined)),
+        };
       case 'getByLabelText':
         return { kind: 'found', summary: describeElement(scope.getByLabelText(spec.value)) };
       case 'getByText':
@@ -80,7 +83,10 @@ async function runQuery(root: HTMLElement, spec: QuerySpec): Promise<Outcome> {
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
     // The real message includes a copy of the DOM; we cut it so it fits on screen.
-    return { kind: 'error', message: message.length > MAX_MESSAGE ? `${message.slice(0, MAX_MESSAGE)}\n... (cut)` : message };
+    return {
+      kind: 'error',
+      message: message.length > MAX_MESSAGE ? `${message.slice(0, MAX_MESSAGE)}\n... (cut)` : message,
+    };
   }
 }
 
@@ -248,13 +254,21 @@ function Demo() {
         {outcome === null ? (
           <p className="rounded-md border bg-muted p-2 text-xs text-muted-foreground">Nothing run yet.</p>
         ) : outcome.kind === 'found' ? (
-          <pre dir="ltr" className="overflow-x-auto rounded-md border bg-muted p-2 text-start font-mono text-xs text-success">
+          <pre
+            dir="ltr"
+            className="overflow-x-auto rounded-md border bg-muted p-2 text-start font-mono text-xs text-success"
+          >
             Found: {outcome.summary}
           </pre>
         ) : outcome.kind === 'null' ? (
-          <p className="rounded-md border bg-muted p-2 text-xs">queryBy returned null: no element, and no error. Good for asserting something is absent.</p>
+          <p className="rounded-md border bg-muted p-2 text-xs">
+            queryBy returned null: no element, and no error. Good for asserting something is absent.
+          </p>
         ) : (
-          <pre dir="ltr" className="overflow-x-auto whitespace-pre-wrap rounded-md border bg-muted p-2 text-start font-mono text-xs text-danger">
+          <pre
+            dir="ltr"
+            className="overflow-x-auto whitespace-pre-wrap rounded-md border bg-muted p-2 text-start font-mono text-xs text-danger"
+          >
             {outcome.message}
           </pre>
         )}
@@ -267,9 +281,10 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        React Testing Library says: <em>the more your tests resemble the way your software is used, the more
-        confidence they give</em>. A user does not look for a CSS class. They look for a button called "Save changes".
-        So the queries find elements the way a user and a screen reader do.
+        React Testing Library says:{' '}
+        <em>the more your tests resemble the way your software is used, the more confidence they give</em>. A user does
+        not look for a CSS class. They look for a button called "Save changes". So the queries find elements the way a
+        user and a screen reader do.
       </p>
       <h3>Three families</h3>
       <ul>
@@ -281,8 +296,8 @@ function Explanation() {
           <strong> not</strong> there.
         </li>
         <li>
-          <code>findBy...</code>: returns a promise. It retries until the element appears or one second passes. Use
-          it for things that show up later (after a fetch, a timer or an animation).
+          <code>findBy...</code>: returns a promise. It retries until the element appears or one second passes. Use it
+          for things that show up later (after a fetch, a timer or an animation).
         </li>
       </ul>
       <h3>Query priority</h3>
@@ -339,8 +354,14 @@ export default defineLesson({
   demo: Demo,
   sourceLinks: [
     { path: 'packages/ui/src/components/components.test.tsx', note: 'Component tests that query by role and name.' },
-    { path: 'apps/portal/src/app/app.test.tsx', note: 'Whole-app test: findBy for async content, role queries for navigation.' },
-    { path: 'apps/portal/src/shared/test/render.tsx', note: 'renderWithProviders returns the user-event instance used with these queries.' },
+    {
+      path: 'apps/portal/src/app/app.test.tsx',
+      note: 'Whole-app test: findBy for async content, role queries for navigation.',
+    },
+    {
+      path: 'apps/portal/src/shared/test/render.tsx',
+      note: 'renderWithProviders returns the user-event instance used with these queries.',
+    },
   ],
   questions: [
     {

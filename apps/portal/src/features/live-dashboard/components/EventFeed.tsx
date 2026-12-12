@@ -134,7 +134,11 @@ export function EventFeed({ naive, className }: { naive: boolean; className?: st
           ) : null}
         </div>
         {items.length === 0 ? (
-          <EmptyState icon={<Inbox className="size-8" aria-hidden />} title={t('states.waiting')} description={t('feed.empty')} />
+          <EmptyState
+            icon={<Inbox className="size-8" aria-hidden />}
+            title={t('states.waiting')}
+            description={t('feed.empty')}
+          />
         ) : (
           <div
             ref={scrollRef}

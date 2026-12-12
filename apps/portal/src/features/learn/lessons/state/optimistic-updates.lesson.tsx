@@ -15,7 +15,14 @@
  */
 /* eslint-disable react-refresh/only-export-components -- a lesson file exports a lesson object by design; HMR does a full reload here. */
 import { Badge, Button, Label, Switch } from '@atlas/ui';
-import { QueryClient, QueryClientProvider, useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  QueryClient,
+  QueryClientProvider,
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { defineLesson } from '../../types.ts';
 import { CodeBlock, Compare, DemoFrame, LogView, Prose, Toolbar } from '../../components/index.ts';
@@ -111,7 +118,9 @@ function ConsentList({
       // Step 2: keep a snapshot so we can go back.
       const previous = queryClient.getQueryData<Consents>(CONSENT_QUERY_KEY);
       // Step 3: write the guess into the cache. The switch moves now.
-      queryClient.setQueryData<Consents>(CONSENT_QUERY_KEY, (old) => (old ? { ...old, [input.key]: input.value } : old));
+      queryClient.setQueryData<Consents>(CONSENT_QUERY_KEY, (old) =>
+        old ? { ...old, [input.key]: input.value } : old,
+      );
       onLog('   cache updated before the server answered');
       return { previous };
     },
@@ -139,7 +148,10 @@ function ConsentList({
     <div className="grid gap-2" aria-live="polite">
       <ul className="grid gap-2" aria-label="Consents">
         {CONSENTS.map(({ key, label }) => (
-          <li key={key} className="flex items-center justify-between gap-2 rounded-md border bg-background px-3 py-2 text-sm">
+          <li
+            key={key}
+            className="flex items-center justify-between gap-2 rounded-md border bg-background px-3 py-2 text-sm"
+          >
             <Label htmlFor={`consent-${key}`}>{label}</Label>
             <Switch
               id={`consent-${key}`}
@@ -151,7 +163,9 @@ function ConsentList({
       </ul>
       <div className="flex flex-wrap gap-2">
         <Badge tone={saving > 0 ? 'warning' : 'success'}>{saving > 0 ? `saving ${saving}...` : 'idle'}</Badge>
-        <Badge tone={consents.isFetching ? 'warning' : 'outline'}>{consents.isFetching ? 'refetching' : 'cache is current'}</Badge>
+        <Badge tone={consents.isFetching ? 'warning' : 'outline'}>
+          {consents.isFetching ? 'refetching' : 'cache is current'}
+        </Badge>
         {mutation.isError ? <Badge tone="danger">last save failed and was rolled back</Badge> : null}
       </div>
     </div>
@@ -162,7 +176,9 @@ function Demo() {
   const [log, setLog] = useState<string[]>([]);
   const [onLog] = useState(() => (line: string) => setLog((lines) => [...lines, line].slice(-40)));
   const [server] = useState(() => createConsentServer(onLog));
-  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } }));
+  const [queryClient] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } }),
+  );
   const [optimistic, setOptimistic] = useState(true);
   const [failNext, setFailNext] = useState(false);
 
@@ -205,7 +221,9 @@ function Demo() {
           Reset demo
         </Button>
       </Toolbar>
-      <p className="text-xs text-muted-foreground">The server is simulated in memory and answers after {SERVER_DELAY_MS} ms.</p>
+      <p className="text-xs text-muted-foreground">
+        The server is simulated in memory and answers after {SERVER_DELAY_MS} ms.
+      </p>
       <QueryClientProvider client={queryClient}>
         <ConsentList server={server} optimistic={optimistic} onLog={onLog} />
       </QueryClientProvider>
@@ -218,9 +236,9 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        An <strong>optimistic update</strong> shows the result of a change before the server confirms it. You
-        guess that the save will work. If it fails, you go back. The switch feels instant, which matters for small,
-        frequent actions such as a consent toggle in the Customer 360 view.
+        An <strong>optimistic update</strong> shows the result of a change before the server confirms it. You guess that
+        the save will work. If it fails, you go back. The switch feels instant, which matters for small, frequent
+        actions such as a consent toggle in the Customer 360 view.
       </p>
       <h3>The four steps in TanStack Query</h3>
       <ol>
@@ -271,16 +289,17 @@ function Explanation() {
   onSettled: refetchTruth,
 });`}
       />
-      <h3>React 19 <code>useOptimistic</code></h3>
+      <h3>
+        React 19 <code>useOptimistic</code>
+      </h3>
       <p>
-        React 19 has <code>useOptimistic(state, reducer)</code>. It shows a temporary value while an async action
-        runs and drops it when the action ends. It is good for a single component with a form action. We use the
-        Query cache here because many components read the same consents, and the cache gives rollback and refetch
-        for all of them.
+        React 19 has <code>useOptimistic(state, reducer)</code>. It shows a temporary value while an async action runs
+        and drops it when the action ends. It is good for a single component with a form action. We use the Query cache
+        here because many components read the same consents, and the cache gives rollback and refetch for all of them.
       </p>
       <p>
-        <strong>PITFALL:</strong> skipping <code>cancelQueries</code> lets a slow refetch overwrite your guess.
-        Skipping <code>onSettled</code> leaves the screen wrong if the server changed something else.
+        <strong>PITFALL:</strong> skipping <code>cancelQueries</code> lets a slow refetch overwrite your guess. Skipping{' '}
+        <code>onSettled</code> leaves the screen wrong if the server changed something else.
       </p>
     </Prose>
   );
@@ -290,16 +309,24 @@ export default defineLesson({
   id: 'state/optimistic-updates',
   track: 'state',
   title: 'Optimistic updates',
-  summary: 'Update the screen before the server answers, roll back on error, and refetch to confirm. Includes React 19 useOptimistic.',
-  sayIt: 'Cancel, snapshot, write the cache, roll back on error, and always refetch on settle so the server stays the truth.',
+  summary:
+    'Update the screen before the server answers, roll back on error, and refetch to confirm. Includes React 19 useOptimistic.',
+  sayIt:
+    'Cancel, snapshot, write the cache, roll back on error, and always refetch on settle so the server stays the truth.',
   order: 70,
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
     { path: 'apps/portal/src/app/query-client.ts', note: 'The real QueryClient defaults; mutations do not retry.' },
     { path: 'apps/portal/src/shared/api/query-keys.ts', note: 'Key convention that invalidateQueries relies on.' },
-    { path: 'apps/portal/src/features/customers/hooks/useConsentMutation.ts', note: 'Customer 360 consent switches: the optimistic mutation with rollback and a toast.' },
-    { path: 'apps/portal/src/features/customers/hooks/useTagMutations.ts', note: 'The other style: wait for the server, then write its answer into the cache.' },
+    {
+      path: 'apps/portal/src/features/customers/hooks/useConsentMutation.ts',
+      note: 'Customer 360 consent switches: the optimistic mutation with rollback and a toast.',
+    },
+    {
+      path: 'apps/portal/src/features/customers/hooks/useTagMutations.ts',
+      note: 'The other style: wait for the server, then write its answer into the cache.',
+    },
   ],
   questions: [
     {

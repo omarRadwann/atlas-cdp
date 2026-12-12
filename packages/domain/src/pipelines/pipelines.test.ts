@@ -14,7 +14,11 @@ import { hashString, seededRandom, simulateRun } from './simulate.ts';
 import { seedGraphs, starterGraph, templateEdge, templateNode } from './templates.ts';
 import { checkConnection, isRunnable, outputKey, resolvePortTypes, validatePipeline } from './validate.ts';
 
-const graph = (nodes: PipelineGraph['nodes'], edges: PipelineGraph['edges'] = []): PipelineGraph => ({ name: 'Test', nodes, edges });
+const graph = (nodes: PipelineGraph['nodes'], edges: PipelineGraph['edges'] = []): PipelineGraph => ({
+  name: 'Test',
+  nodes,
+  edges,
+});
 
 describe('catalogue', () => {
   it('has 4 sources, 6 transforms and 5 destinations, each with a full default config', () => {
@@ -45,7 +49,11 @@ describe('checkConnection', () => {
 
   it.each([
     ['same node', { source: 'filter', sourcePort: 'out', target: 'filter', targetPort: 'in' }, 'same-node'],
-    ['events into a profiles-only input', { source: 'web', sourcePort: 'out', target: 'seg', targetPort: 'in' }, 'type-mismatch'],
+    [
+      'events into a profiles-only input',
+      { source: 'web', sourcePort: 'out', target: 'seg', targetPort: 'in' },
+      'type-mismatch',
+    ],
     ['an unknown port', { source: 'web', sourcePort: 'nope', target: 'filter', targetPort: 'in' }, 'unknown-port'],
     ['an unknown node', { source: 'ghost', sourcePort: 'out', target: 'filter', targetPort: 'in' }, 'unknown-node'],
   ] as const)('rejects %s', (_label, attempt, reason) => {
@@ -106,7 +114,9 @@ describe('validatePipeline', () => {
         [templateEdge('web', 'agg'), templateEdge('agg', 'seg')],
       ),
     );
-    expect(issues).toContainEqual(expect.objectContaining({ code: 'invalid-config', nodeId: 'agg', fields: ['windowMinutes'] }));
+    expect(issues).toContainEqual(
+      expect.objectContaining({ code: 'invalid-config', nodeId: 'agg', fields: ['windowMinutes'] }),
+    );
     expect(issues).toContainEqual(expect.objectContaining({ code: 'type-mismatch', nodeId: 'seg', from: 'records' }));
 
     const deadEnd = validatePipeline(
@@ -119,7 +129,11 @@ describe('validatePipeline', () => {
   it('reports a cycle and warns (not errors) about two paths to the same destination', () => {
     const cyclic = validatePipeline(
       graph(
-        [templateNode('a', 'filter', 'A', 0, 0), templateNode('b', 'deduplicate', 'B', 0, 0), templateNode('w', 'warehouse', 'W', 0, 0)],
+        [
+          templateNode('a', 'filter', 'A', 0, 0),
+          templateNode('b', 'deduplicate', 'B', 0, 0),
+          templateNode('w', 'warehouse', 'W', 0, 0),
+        ],
         [templateEdge('a', 'b'), templateEdge('b', 'a'), templateEdge('b', 'w')],
       ),
     );
@@ -136,7 +150,9 @@ describe('validatePipeline', () => {
         [templateEdge('web', 'f'), templateEdge('web', 'd'), templateEdge('f', 'w'), templateEdge('d', 'w')],
       ),
     );
-    expect(diamond).toEqual([{ code: 'duplicate-path', severity: 'warning', nodeId: 'web', destinationId: 'w', paths: 2 }]);
+    expect(diamond).toEqual([
+      { code: 'duplicate-path', severity: 'warning', nodeId: 'web', destinationId: 'w', paths: 2 },
+    ]);
     expect(isRunnable(diamond)).toBe(true);
   });
 });
@@ -202,7 +218,9 @@ describe('pipeline files', () => {
     const firstEdge = broken.edges[0];
     if (firstEdge) firstEdge.target = 'ghost';
     const result = parsePipelineFile(JSON.stringify(broken), nodeCatalogue);
-    expect(result.ok ? [] : result.error).toContainEqual(expect.objectContaining({ code: 'missing-node', nodeId: 'ghost' }));
+    expect(result.ok ? [] : result.error).toContainEqual(
+      expect.objectContaining({ code: 'missing-node', nodeId: 'ghost' }),
+    );
   });
 });
 
@@ -211,10 +229,21 @@ describe('reduceRunEvent', () => {
     let state = reduceRunEvent(null, { type: 'run-started', runId: 'r1', order: ['a', 'b'] });
     state = reduceRunEvent(state, { type: 'node-started', runId: 'r1', nodeId: 'a' });
     expect(state?.nodes.a?.status).toBe('running');
-    state = reduceRunEvent(state, { type: 'node-finished', runId: 'r1', nodeId: 'a', rowsIn: 0, rowsOut: 10, durationMs: 5 });
+    state = reduceRunEvent(state, {
+      type: 'node-finished',
+      runId: 'r1',
+      nodeId: 'a',
+      rowsIn: 0,
+      rowsOut: 10,
+      durationMs: 5,
+    });
     state = reduceRunEvent(state, { type: 'node-started', runId: 'other', nodeId: 'b' });
     expect(state?.nodes.b?.status).toBe('pending');
     state = reduceRunEvent(state, { type: 'run-finished', runId: 'r1', rowsDelivered: 10 });
-    expect(state).toMatchObject({ status: 'succeeded', rowsDelivered: 10, nodes: { a: { status: 'done', rowsOut: 10 } } });
+    expect(state).toMatchObject({
+      status: 'succeeded',
+      rowsDelivered: 10,
+      nodes: { a: { status: 'done', rowsOut: 10 } },
+    });
   });
 });

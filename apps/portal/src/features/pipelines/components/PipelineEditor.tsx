@@ -28,6 +28,7 @@ import { toApiError } from '@/shared/api/api-exception.ts';
 import { useHttpClient } from '@/shared/api/clients-context.ts';
 import { simulateTeammateEdit } from '../api.ts';
 import { describeRejection } from '../model/connection.ts';
+import { FIT_VIEW_PADDING } from '../model/fit-view.ts';
 import { useAutosave } from '../hooks/useAutosave.ts';
 import { useEditorShortcuts } from '../hooks/useEditorShortcuts.ts';
 import { useImportExport } from '../hooks/useImportExport.ts';
@@ -63,12 +64,18 @@ function EditorBody() {
   const rejection = lastRejection ? describeRejection(lastRejection, (type) => t(`ports.${type}`)) : null;
   const rejectionText = rejection ? t('connection.refused', { reason: t(rejection.key, { ...rejection.values }) }) : '';
 
-  const onCopied = useCallback((count: number) => {
-    if (count > 0) announce(t('announce.copied', { count }));
-  }, [announce, t]);
-  const onPasted = useCallback((count: number) => {
-    if (count > 0) announce(t('announce.pasted', { count }));
-  }, [announce, t]);
+  const onCopied = useCallback(
+    (count: number) => {
+      if (count > 0) announce(t('announce.copied', { count }));
+    },
+    [announce, t],
+  );
+  const onPasted = useCallback(
+    (count: number) => {
+      if (count > 0) announce(t('announce.pasted', { count }));
+    },
+    [announce, t],
+  );
   useEditorShortcuts(rootRef, store, { onCopied, onPasted });
 
   const addKind = useCallback(
@@ -78,7 +85,10 @@ function EditorBody() {
         // Keyboard path: the middle of the visible canvas, converted to flow coordinates.
         const rect = canvasRef.current?.getBoundingClientRect();
         at = rect
-          ? screenToFlowPosition({ x: rect.left + rect.width / 2 - 112, y: rect.top + rect.height / 2 - 48 }, { snapToGrid: true })
+          ? screenToFlowPosition(
+              { x: rect.left + rect.width / 2 - 112, y: rect.top + rect.height / 2 - 48 },
+              { snapToGrid: true },
+            )
           : { x: 0, y: 0 };
         // Cascade: if earlier nodes sit on that spot, step down-right so new nodes never hide old ones.
         const taken = new Set(store.getState().nodes.map((n) => `${String(n.position.x)},${String(n.position.y)}`));
@@ -97,13 +107,13 @@ function EditorBody() {
     // React Flow 13 queues fitView until the next nodes update is applied, so we call it right away.
     // PITFALL: wrapping it in requestAnimationFrame (as older examples do) queues it AFTER that update,
     // so it waits for the NEXT change and the view seems not to fit at all.
-    void fitView({ padding: 0.2, duration: 300 });
+    void fitView({ padding: FIT_VIEW_PADDING, duration: 300 });
   };
 
   const onImport = (file: File) => {
     // Queue the fit BEFORE the import: the queued fitView runs on the next nodes update, which is
     // the imported graph. (If the file is rejected, it runs on the next edit instead; harmless.)
-    void fitView({ padding: 0.2 });
+    void fitView({ padding: FIT_VIEW_PADDING });
     void importFile(file).then((problems) => {
       if (problems.length === 0) {
         announce(t('announce.imported'));
@@ -133,7 +143,10 @@ function EditorBody() {
 
   return (
     <ValidationContext value={validation}>
-      <div ref={rootRef} className="grid h-[calc(100dvh-9rem)] min-h-[520px] grid-rows-[auto_1fr] overflow-hidden rounded-lg border bg-background">
+      <div
+        ref={rootRef}
+        className="grid h-[calc(100dvh-9rem)] min-h-[520px] grid-rows-[auto_1fr] overflow-hidden rounded-lg border bg-background"
+      >
         <EditorToolbar
           status={status}
           onSave={() => void saveNow()}
@@ -152,7 +165,9 @@ function EditorBody() {
           onSimulateEdit={onSimulateEdit}
         />
         <div className="grid min-h-0 grid-cols-1 md:grid-cols-[13rem_1fr_20rem]">
-          {readOnly ? <div className="hidden md:block md:border-e" /> : (
+          {readOnly ? (
+            <div className="hidden md:block md:border-e" />
+          ) : (
             <div className="hidden min-h-0 border-e md:grid">
               <NodePalette onAdd={(kind) => addKind(kind)} />
             </div>
@@ -164,7 +179,10 @@ function EditorBody() {
               }}
             />
             {lastRejection ? (
-              <div role="alert" className="absolute inset-x-0 top-2 mx-auto w-fit max-w-[90%] rounded-md border border-danger bg-danger-soft px-3 py-1.5 text-sm text-danger shadow-sm">
+              <div
+                role="alert"
+                className="absolute inset-x-0 top-2 mx-auto w-fit max-w-[90%] rounded-md border border-danger bg-danger-soft px-3 py-1.5 text-sm text-danger shadow-sm"
+              >
                 {rejectionText}
                 <button type="button" className="ms-2 underline" onClick={actions.clearRejection}>
                   {t('connection.dismiss')}
@@ -172,7 +190,10 @@ function EditorBody() {
               </div>
             ) : null}
           </div>
-          <aside aria-label={t('panel.label')} className="min-h-0 overflow-y-auto border-t p-3 md:border-t-0 md:border-s">
+          <aside
+            aria-label={t('panel.label')}
+            className="min-h-0 overflow-y-auto border-t p-3 md:border-t-0 md:border-s"
+          >
             <Tabs defaultValue="selection">
               <TabsList className="mb-3 w-full">
                 <TabsTrigger value="selection">{t('panel.selection')}</TabsTrigger>

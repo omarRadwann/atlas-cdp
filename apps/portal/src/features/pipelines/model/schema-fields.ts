@@ -18,7 +18,12 @@ import { z } from 'zod';
 
 export type FieldDescriptor =
   | { readonly type: 'text' | 'url'; readonly name: string; readonly maxLength: number | null }
-  | { readonly type: 'number' | 'integer'; readonly name: string; readonly min: number | null; readonly max: number | null }
+  | {
+      readonly type: 'number' | 'integer';
+      readonly name: string;
+      readonly min: number | null;
+      readonly max: number | null;
+    }
   | { readonly type: 'boolean'; readonly name: string }
   | { readonly type: 'choice'; readonly name: string; readonly options: readonly string[] }
   | { readonly type: 'string-list'; readonly name: string };

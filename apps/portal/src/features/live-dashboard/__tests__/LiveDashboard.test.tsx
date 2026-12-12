@@ -121,7 +121,9 @@ describe('Live dashboard page', () => {
   });
 
   it('shows error states with retry when the summary fails', async () => {
-    server.use(http.get('*/api/metrics/summary', () => HttpResponse.json({ code: 'boom', message: 'Down' }, { status: 500 })));
+    server.use(
+      http.get('*/api/metrics/summary', () => HttpResponse.json({ code: 'boom', message: 'Down' }, { status: 500 })),
+    );
     await renderWithProviders({ route: '/live?range=24h', role: 'viewer' });
     const alerts = await screen.findAllByRole('alert');
     expect(alerts.some((a) => a.textContent.includes('Could not load the summary'))).toBe(true);
@@ -133,6 +135,13 @@ describe('Live dashboard page', () => {
   it('renders in Arabic, with numbers formatted by Intl for the ar locale', async () => {
     await renderWithProviders({ route: '/live', role: 'viewer', language: 'ar' });
     expect(await screen.findByRole('heading', { level: 1, name: 'لوحة المتابعة المباشرة' })).toBeInTheDocument();
-    expect(await screen.findByText('النقاط الواردة: ' + new Intl.NumberFormat('ar').format(3600) + ' · النقاط المرسومة: ' + new Intl.NumberFormat('ar').format(600))).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        'النقاط الواردة: ' +
+          new Intl.NumberFormat('ar').format(3600) +
+          ' · النقاط المرسومة: ' +
+          new Intl.NumberFormat('ar').format(600),
+      ),
+    ).toBeInTheDocument();
   });
 });

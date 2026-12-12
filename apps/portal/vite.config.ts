@@ -8,6 +8,8 @@
  *        Vite 8 bundles with Rolldown: `codeSplitting.groups` puts React Flow, ECharts and the
  *        d3 force code into named chunks that load only with the features that import them.
  *        `vite build --mode analyze` writes `stats.html` (treemap of the bundle).
+ *        `lessonMetaPlugin` lets the Learn index import only lesson metadata, so each lesson's
+ *        code is its own lazy chunk (scripts/lesson-meta-plugin.ts).
  * TRADE-OFF  Named chunks add a few requests but keep the first load small and cache well.
  * SAY IT "Heavy libraries live in their own chunks and load only on the route that needs them."
  * SEE    learn/performance/code-splitting
@@ -17,10 +19,13 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { defineConfig } from 'vitest/config';
+import { lessonMetaPlugin } from './scripts/lesson-meta-plugin.ts';
 
 export default defineConfig(({ mode }) => ({
   base: '/atlas-cdp/',
   plugins: [
+    // `x.lesson.tsx?lesson-meta` -> only the lesson's id, title, summary... (light Learn index).
+    lessonMetaPlugin(),
     react(),
     tailwindcss(),
     ...(mode === 'analyze'
@@ -31,8 +36,11 @@ export default defineConfig(({ mode }) => ({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   build: {
-    // The mock back end (MSW + faker data) is one lazy chunk of about 550 kB; that is expected.
-    chunkSizeWarningLimit: 600,
+    // Our own chunks stay under 600 kB: the biggest is ECharts (about 515 kB). One vendor file is
+    // bigger: axe-core (about 660 kB, minified upstream, cannot be split). It loads only when a
+    // reader presses "Run axe" in the testing/axe lesson, so we allow it here instead of hiding it.
+    // PITFALL: do not raise this again to silence a new warning; split the new chunk instead.
+    chunkSizeWarningLimit: 700,
     rolldownOptions: {
       output: {
         codeSplitting: {

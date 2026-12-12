@@ -9,7 +9,10 @@ import { segmentToText } from './text.ts';
 
 const city = cond({ fieldType: 'enum', field: 'city', operator: 'in', value: ['Dubai', 'Doha'] }, 'a');
 const ltv = cond({ fieldType: 'number', field: 'lifetimeValue', operator: 'gte', value: 1500 }, 'b');
-const bought = cond({ fieldType: 'event', field: 'event.purchase', operator: 'atLeast', value: 2, withinDays: 30 }, 'c');
+const bought = cond(
+  { fieldType: 'event', field: 'event.purchase', operator: 'atLeast', value: 2, withinDays: 30 },
+  'c',
+);
 const tree = group('and', [city, group('or', [ltv, bought], 'inner')], 'root');
 
 describe('segmentToText', () => {
@@ -48,7 +51,12 @@ describe('segmentToQuery', () => {
   });
 
   it('never puts user text into the SQL string', () => {
-    const evil = cond({ fieldType: 'string', field: 'firstName', operator: 'contains', value: "x'; DROP TABLE c; --%" });
+    const evil = cond({
+      fieldType: 'string',
+      field: 'firstName',
+      operator: 'contains',
+      value: "x'; DROP TABLE c; --%",
+    });
     const query = segmentToQuery(group('and', [evil]));
     expect(query.sql).toBe('c.first_name ILIKE $1');
     expect(query.params).toEqual(["%x'; DROP TABLE c; --\\%%"]);

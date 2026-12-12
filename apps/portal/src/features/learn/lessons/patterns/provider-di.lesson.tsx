@@ -90,10 +90,20 @@ function Demo() {
       instructions="Press 'Greet me' with the fake clock and move the hour. Then switch to the real clock. The Greeting component has no code change."
     >
       <Toolbar label="Clock implementation">
-        <Button size="sm" variant={useFake ? 'primary' : 'outline'} aria-pressed={useFake} onClick={() => setUseFake(true)}>
+        <Button
+          size="sm"
+          variant={useFake ? 'primary' : 'outline'}
+          aria-pressed={useFake}
+          onClick={() => setUseFake(true)}
+        >
           Fake clock
         </Button>
-        <Button size="sm" variant={useFake ? 'outline' : 'primary'} aria-pressed={!useFake} onClick={() => setUseFake(false)}>
+        <Button
+          size="sm"
+          variant={useFake ? 'outline' : 'primary'}
+          aria-pressed={!useFake}
+          onClick={() => setUseFake(false)}
+        >
           Real clock
         </Button>
         <Button size="sm" variant="ghost" onClick={() => setLines([])}>
@@ -134,8 +144,8 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        <strong>Dependency injection</strong> means a piece of code receives what it needs instead of creating it.{' '}
-        In React, the usual tool is a <strong>provider</strong>: a context that holds the dependency near the top, and a
+        <strong>Dependency injection</strong> means a piece of code receives what it needs instead of creating it. In
+        React, the usual tool is a <strong>provider</strong>: a context that holds the dependency near the top, and a
         hook that reads it anywhere below.
       </p>
       <h3>How Atlas uses it</h3>
@@ -145,8 +155,8 @@ function Explanation() {
           <code>ClientsContext</code>.
         </li>
         <li>
-          Features call <code>useHttpClient()</code> or <code>useRealtimeClient()</code>. They never import a
-          singleton and never call <code>new WebSocket</code>.
+          Features call <code>useHttpClient()</code> or <code>useRealtimeClient()</code>. They never import a singleton
+          and never call <code>new WebSocket</code>.
         </li>
         <li>
           Tests build the same tree with <code>renderWithProviders</code>, but the realtime client is a{' '}
@@ -158,9 +168,9 @@ function Explanation() {
         </li>
         <li>
           Injection does not always need context. <code>CopilotPanel</code> takes an <code>engine</code> prop of type{' '}
-          <code>CopilotEngine</code>, with the local parser engine as the default. Props are the simplest injection
-          when only one component needs the dependency. (The co-pilot page test still uses <code>vi.mock</code> to
-          speed up the engine, because it renders the whole page, where it cannot reach the prop.)
+          <code>CopilotEngine</code>, with the local parser engine as the default. Props are the simplest injection when
+          only one component needs the dependency. (The co-pilot page test still uses <code>vi.mock</code> to speed up
+          the engine, because it renders the whole page, where it cannot reach the prop.)
         </li>
       </ul>
       <Compare
@@ -191,8 +201,8 @@ realtime.emit('events', { id: 'e1' });`}
       />
       <p>
         <strong>Pitfall:</strong> pass a stable value to the provider. If you write{' '}
-        <code>{'<ClockContext value={{ ... }}>'}</code> with a new object on each render, every consumer re-renders
-        each time. Create the value once, or memoize it.
+        <code>{'<ClockContext value={{ ... }}>'}</code> with a new object on each render, every consumer re-renders each
+        time. Create the value once, or memoize it.
       </p>
     </Prose>
   );
@@ -208,11 +218,23 @@ export default defineLesson({
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'apps/portal/src/shared/api/clients-context.ts', note: 'ClientsContext, useHttpClient and useRealtimeClient (throws without a provider).' },
+    {
+      path: 'apps/portal/src/shared/api/clients-context.ts',
+      note: 'ClientsContext, useHttpClient and useRealtimeClient (throws without a provider).',
+    },
     { path: 'apps/portal/src/shared/api/ClientsProvider.tsx', note: 'The one place that puts the clients in context.' },
-    { path: 'apps/portal/src/shared/test/render.tsx', note: 'renderWithProviders builds the same tree with injected fakes.' },
-    { path: 'apps/portal/src/shared/test/fake-realtime-client.ts', note: 'A fake that tests drive with emit and setStatus.' },
-    { path: 'apps/portal/src/features/copilot/components/CopilotPanel.tsx', note: 'Injection by prop: the engine is a parameter with a default.' },
+    {
+      path: 'apps/portal/src/shared/test/render.tsx',
+      note: 'renderWithProviders builds the same tree with injected fakes.',
+    },
+    {
+      path: 'apps/portal/src/shared/test/fake-realtime-client.ts',
+      note: 'A fake that tests drive with emit and setStatus.',
+    },
+    {
+      path: 'apps/portal/src/features/copilot/components/CopilotPanel.tsx',
+      note: 'Injection by prop: the engine is a parameter with a default.',
+    },
   ],
   questions: [
     {

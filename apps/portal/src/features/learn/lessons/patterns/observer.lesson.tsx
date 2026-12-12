@@ -222,8 +222,8 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        In the <strong>Observer pattern</strong>, one object (the subject) keeps a list of listeners and calls them
-        when it changes. The subject does not know what the listeners do. The contract is small:{' '}
+        In the <strong>Observer pattern</strong>, one object (the subject) keeps a list of listeners and calls them when
+        it changes. The subject does not know what the listeners do. The contract is small:{' '}
         <code>subscribe(listener)</code> returns an <code>unsubscribe</code> function. The demo store is a subject.
       </p>
       <p>
@@ -248,8 +248,8 @@ function Explanation() {
           <code>useRealtimeTopic</code> subscribes in an effect and returns the unsubscribe as the cleanup.
         </li>
         <li>
-          The Redux listener middleware in <code>app/store/listeners.ts</code> is the same idea for actions: run a
-          side effect when an action happens.
+          The Redux listener middleware in <code>app/store/listeners.ts</code> is the same idea for actions: run a side
+          effect when an action happens.
         </li>
       </ul>
       <Compare
@@ -277,8 +277,8 @@ const subscribe = (l: () => void) => {
 const emit = () => listeners.forEach((l) => l());`}
       />
       <p>
-        <code>getSnapshot</code> must return the same value when nothing changed. A new object every call makes
-        React loop. Store immutable snapshots and replace them on change.
+        <code>getSnapshot</code> must return the same value when nothing changed. A new object every call makes React
+        loop. Store immutable snapshots and replace them on change.
       </p>
     </Prose>
   );
@@ -294,8 +294,14 @@ export default defineLesson({
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'apps/portal/src/shared/realtime/hooks.ts', note: 'useRealtimeStatus (useSyncExternalStore) and useRealtimeTopic (subscribe with cleanup).' },
-    { path: 'apps/portal/src/shared/realtime/realtime-client.ts', note: 'subscribe(topic, listener) returns an Unsubscribe.' },
+    {
+      path: 'apps/portal/src/shared/realtime/hooks.ts',
+      note: 'useRealtimeStatus (useSyncExternalStore) and useRealtimeTopic (subscribe with cleanup).',
+    },
+    {
+      path: 'apps/portal/src/shared/realtime/realtime-client.ts',
+      note: 'subscribe(topic, listener) returns an Unsubscribe.',
+    },
     { path: 'apps/portal/src/app/store/listeners.ts', note: 'Listener middleware: Observer for Redux actions.' },
   ],
   questions: [

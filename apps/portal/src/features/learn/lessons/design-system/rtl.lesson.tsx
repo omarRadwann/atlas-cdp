@@ -193,9 +193,9 @@ function Explanation() {
       <p>
         Never build &ldquo;1,234.56&rdquo; or &ldquo;15/03/2026&rdquo; by hand. <code>Intl.NumberFormat</code> and{' '}
         <code>Intl.DateTimeFormat</code> know separators, digits (Arabic-Indic digits in <code>ar-EG</code>), currency
-        position and month names. Pass the current UI language, and store times in UTC. Creating a formatter is
-        slow, so Atlas reuses cached ones from <code>shared/lib/intl.ts</code> (the demo above makes new ones only to
-        keep the example short).
+        position and month names. Pass the current UI language, and store times in UTC. Creating a formatter is slow, so
+        Atlas reuses cached ones from <code>shared/lib/intl.ts</code> (the demo above makes new ones only to keep the
+        example short).
       </p>
       <CodeBlock
         code={`import { dateTimeFormat, numberFormat } from '@/shared/lib/intl.ts';

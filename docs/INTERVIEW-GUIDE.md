@@ -21,6 +21,19 @@ Say this out loud until it feels natural. Every claim in it is backed by code in
 > WebSocket. Tests use Vitest, React Testing Library and MSW; Playwright runs axe on every route;
 > and CI checks a bundle budget.
 
+### How to talk about Atlas honestly
+
+- Call it what it is: a **study project** with invented data, not work for a client or employer.
+  Your production experience comes from your real jobs; Atlas shows how you think about the same
+  problems.
+- If you are asked how it was built, say it plainly: you designed what it should cover and built it
+  with an AI coding assistant, then read, ran and questioned the code to learn from it. Do not claim
+  you typed every line.
+- Only bring up a file or a number you have opened and can explain. If you have not read a part
+  yet, say "I have not gone deep on that part" rather than guess.
+- Never quote a performance number from memory. Open the page, turn on the meter, and read the
+  number you see. The bundle numbers below come from `pnpm size` and change when the code changes.
+
 ## 2. Questions by feature
 
 These are the questions from each feature README, with the answers shortened to the key points.
@@ -473,10 +486,12 @@ can scroll it.
 Source: [learn/README.md](../apps/portal/src/features/learn/README.md)
 
 **1. How does the Learn hub find lessons without a central list?**
-`import.meta.glob('./lessons/**/*.lesson.tsx', { eager: true })` returns every lesson module at
-build time. The registry checks that each id starts with its track and is unique, then sorts. A new
-lesson is a new file; no shared file changes.
-*Pocket:* "Files register themselves by convention; the registry only validates and sorts."
+Two globs over `./lessons/**/*.lesson.tsx`. An eager glob with a `query` returns only light
+metadata (id, track, title, summary, order), which a small Vite plugin (`scripts/lesson-meta-plugin.ts`)
+reads from each file at build time. A lazy glob gives one loader per lesson, so each lesson is its own
+chunk, loaded by `loadLesson(id)`. The registry checks that each id starts with its track and is
+unique, then sorts. A new lesson is a new file; no shared file changes.
+*Pocket:* "Files register themselves by convention: light metadata up front, the lesson itself on demand."
 
 **2. Why is the lesson page rendered with `key={lesson.id}`?**
 React Router reuses the same page component when only the params change, so the old demo state would
@@ -497,10 +512,12 @@ errors are not caught by boundaries, so demos handle them.
 *Pocket:* "One boundary per demo keeps a failure local."
 
 **5. How do you keep React Flow out of the Learn bundle?**
-The registry is eager, so static imports in lesson files ship with the Learn chunk. React Flow lessons
-load their demos with `lazy(() => import(...))` inside the page's `Suspense`, and the `react-flow`
-chunk group keeps the library in its own file.
-*Pocket:* "Lazy demo components keep heavy libraries out of the eager registry."
+Each lesson is its own lazy chunk, so a library imported by one lesson loads only when that lesson
+opens. The `react-flow` chunk group keeps the library in one shared file, and the axe lesson imports
+axe-core only when "Run axe" is pressed. `LessonPage` reads the lesson with `use()` inside `Suspense`
+and prefetches the next and previous lessons. The lesson list went from about 1.5 MB raw to about
+48 kB, as measured by the build on the day it changed.
+*Pocket:* "One chunk per lesson, heavy libraries load on demand, and the neighbours are prefetched."
 
 **6. Why is search state in the URL, and why `useDeferredValue`?**
 `?q=` can be shared, survives reload and works with the back button, with `replace: true` per
@@ -527,10 +544,10 @@ regions, and the English lesson body has `lang="en"` inside the Arabic page.
 *Pocket:* "Landmarks, aria-current, focus on navigation, real buttons and labels."
 
 **10. What would you change for a much bigger course?**
-Switch the glob to lazy and load each lesson on demand, with a small generated index for the sidebar
-and search. Move progress to the server for signed-in users, and lesson text to MDX with
-translations.
-*Pocket:* "Lazy lessons, a generated index, server-side progress."
+Lessons already load on demand from a build-time index. Next would be: move progress to the server
+for signed-in users, lesson text to MDX with translations, and full-text search on a generated
+index instead of title and summary only.
+*Pocket:* "Lazy lessons are done; next is server-side progress, MDX and real search."
 
 ## 3. Cross-cutting questions
 
@@ -566,8 +583,8 @@ also a dynamic import in `main.tsx`.
 
 **How do you stop the bundle from growing?**
 `apps/portal/scripts/check-bundle.mjs` reads the built `index.html`, gzips every file the first page
-loads, and adds them up. The measured first load is 289.7 kB gzip of JS and 9.9 kB gzip of CSS,
-against a budget of 300 kB and 12 kB. It also fails if a heavy chunk (React Flow, ECharts, d3, MSW,
+loads, and adds them up. On the last measured build the first load was 291.5 kB gzip of JS and
+9.6 kB gzip of CSS, against a budget of 300 kB and 12 kB (run `pnpm size` for today's numbers). It also fails if a heavy chunk (React Flow, ECharts, d3, MSW,
 the lesson registry, dagre) appears on the first load. CI runs it after every build.
 
 **How does real-time work?**
@@ -594,7 +611,7 @@ API and the co-pilot output.
 Point the `HttpClient` at a real API by changing the base URL, and drop the dynamic import of the
 mock server. Keep the permission checks on a real server; the UI checks are only for experience.
 Move segment counts to the warehouse with `segmentToQuery`, and plug a server-side model into the
-`CopilotEngine` interface if we want an AI co-pilot. Load Learn lessons lazily if the course grows.
+`CopilotEngine` interface if we want an AI co-pilot.
 
 ## 4. Learn topics map
 

@@ -9,7 +9,7 @@
  * SAY IT "Business logic in pure functions; components only wire it to the screen."
  * SEE    apps/portal/src/features/learn/__tests__/learn-lib.test.ts
  */
-import type { Lesson, LessonId } from '../types.ts';
+import type { LessonId, LessonMeta } from '../types.ts';
 
 /**
  * The URL path of a lesson.
@@ -21,9 +21,10 @@ export function lessonPath(id: LessonId): `/learn/${LessonId}` {
 
 /**
  * Returns the lessons that match every word in `query` (case-insensitive).
+ * Generic over `LessonMeta`: search needs only the light index, never the lesson code.
  * @example searchLessons(lessons, 'use memo')
  */
-export function searchLessons(lessons: readonly Lesson[], query: string): Lesson[] {
+export function searchLessons<L extends LessonMeta>(lessons: readonly L[], query: string): L[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length === 0) return [...lessons];
   return lessons.filter((lesson) => {
@@ -36,7 +37,7 @@ export function searchLessons(lessons: readonly Lesson[], query: string): Lesson
  * The lessons before and after `id` in display order (across tracks).
  * @example const { previous, next } = neighbours(lessons, 'react-internals/batching');
  */
-export function neighbours(lessons: readonly Lesson[], id: string): { previous?: Lesson; next?: Lesson } {
+export function neighbours<L extends LessonMeta>(lessons: readonly L[], id: string): { previous?: L; next?: L } {
   const index = lessons.findIndex((lesson) => lesson.id === id);
   if (index === -1) return {};
   const previous = lessons[index - 1];

@@ -4,7 +4,10 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/atlas-cdp/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Atlas CDP: a study project. A customer data platform front end with mock data served in your browser." />
+    <meta
+      name="description"
+      content="Atlas CDP: a study project. A customer data platform front end with mock data served in your browser."
+    />
     <title>Atlas CDP</title>
     <!--
       WHAT  Restores a deep link after the GitHub Pages 404.html redirect.
@@ -19,7 +22,9 @@
           var decoded = l.search
             .slice(1)
             .split('&')
-            .map(function (s) { return s.replace(/~and~/g, '&'); })
+            .map(function (s) {
+              return s.replace(/~and~/g, '&');
+            })
             .join('?');
           window.history.replaceState(null, '', l.pathname.slice(0, -1) + decoded + l.hash);
         }

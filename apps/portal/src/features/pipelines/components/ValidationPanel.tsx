@@ -39,7 +39,11 @@ export function ValidationPanel() {
         <Badge tone={warnings > 0 ? 'warning' : 'neutral'}>{t('problems.warnings', { count: warnings })}</Badge>
       </p>
       {issues.length === 0 ? (
-        <EmptyState icon={<CircleCheck />} title={t('problems.noneTitle')} description={t('problems.noneDescription')} />
+        <EmptyState
+          icon={<CircleCheck />}
+          title={t('problems.noneTitle')}
+          description={t('problems.noneDescription')}
+        />
       ) : (
         <ul className="grid gap-2">
           {issues.map((issue, index) => {
@@ -52,9 +56,16 @@ export function ValidationPanel() {
             const nodeId = 'nodeId' in issue ? issue.nodeId : null;
             return (
               // Issues have no id; code + node + index is unique and stable for one list.
-              <li key={`${issue.code}-${nodeId ?? ''}-${String(index)}`} className="flex items-start gap-2 rounded-md border p-2 text-sm">
+              <li
+                key={`${issue.code}-${nodeId ?? ''}-${String(index)}`}
+                className="flex items-start gap-2 rounded-md border p-2 text-sm"
+              >
                 {issue.severity === 'error' ? (
-                  <TriangleExclamationPoint className="mt-0.5 size-4 shrink-0 text-danger" aria-label={t('problems.error')} role="img" />
+                  <TriangleExclamationPoint
+                    className="mt-0.5 size-4 shrink-0 text-danger"
+                    aria-label={t('problems.error')}
+                    role="img"
+                  />
                 ) : (
                   <Info className="mt-0.5 size-4 shrink-0 text-warning" aria-label={t('problems.warning')} role="img" />
                 )}

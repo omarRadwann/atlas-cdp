@@ -145,7 +145,10 @@ const CUSTOMERS: Record<CustomerKey, Customer> = {
   omar: { name: 'Omar (EG, pro, 0 orders)', country: 'EG', plan: 'pro', orders: 0 },
   lina: { name: 'Lina (SA, pro, 9 orders)', country: 'SA', plan: 'pro', orders: 9 },
 };
-const CUSTOMER_OPTIONS = (Object.keys(CUSTOMERS) as CustomerKey[]).map((value) => ({ value, label: CUSTOMERS[value].name }));
+const CUSTOMER_OPTIONS = (Object.keys(CUSTOMERS) as CustomerKey[]).map((value) => ({
+  value,
+  label: CUSTOMERS[value].name,
+}));
 
 function Demo() {
   const [tree, setTree] = useState<RuleNode>(INITIAL);
@@ -206,15 +209,15 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        The <strong>Visitor</strong> pattern keeps the structure (the tree) separate from the operations on it. You
-        can add a new operation without changing the node types.
+        The <strong>Visitor</strong> pattern keeps the structure (the tree) separate from the operations on it. You can
+        add a new operation without changing the node types.
       </p>
       <p>
-        <strong>Classic form: double dispatch.</strong> In Java or C#, each node class has{' '}
-        <code>accept(visitor)</code>, and a visitor has one method per node class (<code>visitGroup</code>,{' '}
-        <code>visitCondition</code>). Calling <code>node.accept(v)</code> picks the method by the node&apos;s real
-        class; inside, <code>v.visitGroup(this)</code> picks the method by the visitor&apos;s real class. Two calls,
-        two choices: that is double dispatch. It exists because those languages choose a method by only one object.
+        <strong>Classic form: double dispatch.</strong> In Java or C#, each node class has <code>accept(visitor)</code>,
+        and a visitor has one method per node class (<code>visitGroup</code>, <code>visitCondition</code>). Calling{' '}
+        <code>node.accept(v)</code> picks the method by the node&apos;s real class; inside,{' '}
+        <code>v.visitGroup(this)</code> picks the method by the visitor&apos;s real class. Two calls, two choices: that
+        is double dispatch. It exists because those languages choose a method by only one object.
       </p>
       <p>
         <strong>TypeScript form.</strong> A discriminated union already tells us the kind at run time, so a{' '}
@@ -225,20 +228,20 @@ function Explanation() {
       <ul>
         <li>
           <code>foldSegment</code> in <code>segments/visitor.ts</code> takes a <code>SegmentVisitor&lt;R&gt;</code>{' '}
-          object with one method per node kind (<code>condition</code> and <code>group</code>). It writes the
-          recursion once and passes each group the results of its children.
+          object with one method per node kind (<code>condition</code> and <code>group</code>). It writes the recursion
+          once and passes each group the results of its children.
         </li>
         <li>
           <code>segmentToText</code> (a sentence) and <code>segmentToQuery</code> (SQL text plus parameters) are two
           visitors given to <code>foldSegment</code>.
         </li>
         <li>
-          <code>evaluateSegment</code> (does this customer match?) is an interpreter with its own walk, because AND
-          must stop at the first false. A fold always visits every node.
+          <code>evaluateSegment</code> (does this customer match?) is an interpreter with its own walk, because AND must
+          stop at the first false. A fold always visits every node.
         </li>
         <li>
-          The inner <code>switch</code> statements over field types and operators end with <code>assertNever</code>{' '}
-          from <code>@atlas/domain</code>, so a new operator fails the build where it is not handled.
+          The inner <code>switch</code> statements over field types and operators end with <code>assertNever</code> from{' '}
+          <code>@atlas/domain</code>, so a new operator fails the build where it is not handled.
         </li>
       </ul>
       <Compare
@@ -269,11 +272,11 @@ class Group {
 }`}
       />
       <p>
-        <strong>Pitfall:</strong> without <code>default</code>, TypeScript only complains when the function must
-        return a value (&quot;not all code paths return a value&quot;). A <code>switch</code> that only runs side
-        effects, or a function whose return type allows <code>undefined</code>, compiles quietly when someone adds a
-        node kind. Ending with <code>assertNever</code> gives an error at the exact switch, and a clear throw if bad
-        data arrives at run time.
+        <strong>Pitfall:</strong> without <code>default</code>, TypeScript only complains when the function must return
+        a value (&quot;not all code paths return a value&quot;). A <code>switch</code> that only runs side effects, or a
+        function whose return type allows <code>undefined</code>, compiles quietly when someone adds a node kind. Ending
+        with <code>assertNever</code> gives an error at the exact switch, and a clear throw if bad data arrives at run
+        time.
       </p>
     </Prose>
   );
@@ -289,10 +292,22 @@ export default defineLesson({
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'packages/domain/src/segments/visitor.ts', note: 'foldSegment and SegmentVisitor: one method per node kind, the walk written once.' },
-    { path: 'packages/domain/src/segments/text.ts', note: 'segmentToText: a visitor that turns the tree into a sentence.' },
-    { path: 'packages/domain/src/segments/query.ts', note: 'segmentToQuery: a visitor that builds SQL text with parameters.' },
-    { path: 'packages/domain/src/segments/evaluate.ts', note: 'evaluateSegment: an interpreter with its own short-circuit walk.' },
+    {
+      path: 'packages/domain/src/segments/visitor.ts',
+      note: 'foldSegment and SegmentVisitor: one method per node kind, the walk written once.',
+    },
+    {
+      path: 'packages/domain/src/segments/text.ts',
+      note: 'segmentToText: a visitor that turns the tree into a sentence.',
+    },
+    {
+      path: 'packages/domain/src/segments/query.ts',
+      note: 'segmentToQuery: a visitor that builds SQL text with parameters.',
+    },
+    {
+      path: 'packages/domain/src/segments/evaluate.ts',
+      note: 'evaluateSegment: an interpreter with its own short-circuit walk.',
+    },
     { path: 'packages/domain/src/core/assert-never.ts', note: 'assertNever: the exhaustive-switch helper.' },
   ],
   questions: [

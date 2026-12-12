@@ -47,7 +47,9 @@ export function Component() {
         <ErrorState
           title={notFound ? t('editor.notFound') : t('editor.loadFailed')}
           {...(apiError.kind === 'aborted' ? {} : { description: apiError.message })}
-          {...(notFound ? {} : { onRetry: () => void query.refetch(), retryLabel: t('errors.retry', { ns: 'common' }) })}
+          {...(notFound
+            ? {}
+            : { onRetry: () => void query.refetch(), retryLabel: t('errors.retry', { ns: 'common' }) })}
         />
         <Button asChild variant="outline" className="justify-self-start">
           <Link to="/pipelines">{t('editor.backToList')}</Link>

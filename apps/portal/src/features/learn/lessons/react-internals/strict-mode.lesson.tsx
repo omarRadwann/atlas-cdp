@@ -155,10 +155,10 @@ function Explanation() {
       />
       <h3>Why React wants effects to survive a remount</h3>
       <p>
-        React can keep state for UI that is hidden and shown again (the <code>&lt;Activity&gt;</code> component,
-        stable since React 19.2, earlier called &ldquo;offscreen&rdquo;). Hiding it cleans up its effects and showing
-        it runs them again, without losing state. Code that only works when
-        mounted exactly once will break there, and Strict Mode simulates that today.
+        React can keep state for UI that is hidden and shown again (the <code>&lt;Activity&gt;</code> component, stable
+        since React 19.2, earlier called &ldquo;offscreen&rdquo;). Hiding it cleans up its effects and showing it runs
+        them again, without losing state. Code that only works when mounted exactly once will break there, and Strict
+        Mode simulates that today.
       </p>
       <Callout tone="tip">
         The fix is never &ldquo;use a ref to skip the second run&rdquo;. Write a cleanup that undoes the setup, or move

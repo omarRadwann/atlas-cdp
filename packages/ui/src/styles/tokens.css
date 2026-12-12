@@ -6,6 +6,8 @@
  * TOPIC  Design tokens; theming; dark mode; reduced motion.
  * HOW    :root holds the light theme; `.dark` on <html> overrides colour roles.
  *        `--brand` is set at run time (white-label); shades are derived with color-mix().
+ *        `.brand-scope` re-declares every brand-derived token on an element, so a `--brand` set on
+ *        that element (by `applyBrandColor(color, element)`) recolours only its subtree.
  *        Colours were chosen for at least 4.5:1 text contrast on their backgrounds.
  * TRADE-OFF  Semantic names add one level of indirection, but rebranding becomes trivial.
  * SAY IT "Components consume semantic tokens, and themes only redefine the tokens."
@@ -14,11 +16,6 @@
 :root {
   --brand: #4f46e5;
   --brand-foreground: #ffffff;
-  --brand-50: color-mix(in oklch, var(--brand) 8%, white);
-  --brand-100: color-mix(in oklch, var(--brand) 16%, white);
-  --brand-200: color-mix(in oklch, var(--brand) 32%, white);
-  --brand-700: color-mix(in oklch, var(--brand) 80%, black);
-  --brand-900: color-mix(in oklch, var(--brand) 50%, black);
 
   --background: #ffffff;
   --foreground: #0f172a;
@@ -28,11 +25,6 @@
   --muted-foreground: #475569;
   --border: #e2e8f0;
   --input: #cbd5e1;
-  --ring: var(--brand);
-  --primary: var(--brand);
-  --primary-foreground: var(--brand-foreground);
-  --primary-soft: var(--brand-50);
-  --primary-soft-foreground: var(--brand-900);
   --danger: #b91c1c;
   --danger-foreground: #ffffff;
   --danger-soft: #fef2f2;
@@ -65,8 +57,6 @@
 }
 
 .dark {
-  --brand-50: color-mix(in oklch, var(--brand) 18%, #0b1120);
-  --brand-900: color-mix(in oklch, var(--brand) 30%, white);
   --background: #0b1120;
   --foreground: #e2e8f0;
   --surface: #111827;
@@ -75,8 +65,6 @@
   --muted-foreground: #a3b1c6;
   --border: #334155;
   --input: #475569;
-  --primary-soft: var(--brand-50);
-  --primary-soft-foreground: var(--brand-900);
   --danger: #f87171;
   --danger-foreground: #0b1120;
   --danger-soft: #2a1215;
@@ -87,6 +75,34 @@
   --shadow-md: 0 4px 12px rgb(0 0 0 / 0.4);
   --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.5);
   color-scheme: dark;
+}
+
+/*
+ * Brand-derived tokens. They live in their own rule so that a scope can re-declare them.
+ * PITFALL: a `var()` inside a custom property is resolved on the element that DECLARES it.
+ * If `--primary: var(--brand)` were declared only on :root, children would inherit the finished
+ * colour, and a new `--brand` on a child element would change nothing below it.
+ * `.brand-scope` declares the same formulas again on the scope element, so they read ITS `--brand`.
+ */
+:root,
+.brand-scope {
+  --brand-50: color-mix(in oklch, var(--brand) 8%, white);
+  --brand-100: color-mix(in oklch, var(--brand) 16%, white);
+  --brand-200: color-mix(in oklch, var(--brand) 32%, white);
+  --brand-700: color-mix(in oklch, var(--brand) 80%, black);
+  --brand-900: color-mix(in oklch, var(--brand) 50%, black);
+  --ring: var(--brand);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --primary-soft: var(--brand-50);
+  --primary-soft-foreground: var(--brand-900);
+}
+
+/* Dark mode: two shades mix with the dark background instead of white or black. */
+.dark,
+.dark .brand-scope {
+  --brand-50: color-mix(in oklch, var(--brand) 18%, #0b1120);
+  --brand-900: color-mix(in oklch, var(--brand) 30%, white);
 }
 
 @media (prefers-reduced-motion: reduce) {

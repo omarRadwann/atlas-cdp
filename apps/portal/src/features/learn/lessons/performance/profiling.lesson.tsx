@@ -136,12 +136,7 @@ function Demo() {
     >
       <div className="grid gap-1">
         <Label htmlFor="profiling-input">Unrelated text (parent state)</Label>
-        <Input
-          id="profiling-input"
-          value={text}
-          placeholder="Type here"
-          onChange={(e) => setText(e.target.value)}
-        />
+        <Input id="profiling-input" value={text} placeholder="Type here" onChange={(e) => setText(e.target.value)} />
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Switch
@@ -154,7 +149,9 @@ function Demo() {
           }}
         />
         <Label htmlFor="profiling-memo">memo rows</Label>
-        <Badge tone={memoRows ? 'success' : 'warning'}>{memoRows ? 'rows skipped when props match' : 'every row renders on every key'}</Badge>
+        <Badge tone={memoRows ? 'success' : 'warning'}>
+          {memoRows ? 'rows skipped when props match' : 'every row renders on every key'}
+        </Badge>
         <RenderCounter label="Parent renders" />
       </div>
       <SampleReader store={store} />
@@ -182,8 +179,8 @@ function Explanation() {
           <strong>
             <code>{'<Profiler>'}</code>
           </strong>
-          : a component that reports <code>actualDuration</code> (time spent rendering its subtree in this commit)
-          to your callback. It is how this demo gets its numbers. It does nothing in a normal production build.
+          : a component that reports <code>actualDuration</code> (time spent rendering its subtree in this commit) to
+          your callback. It is how this demo gets its numbers. It does nothing in a normal production build.
         </li>
         <li>
           <strong>Browser Performance panel</strong>: shows the whole main thread, not only React.
@@ -195,9 +192,9 @@ function Explanation() {
       </ul>
       <h3>Why did this render?</h3>
       <p>
-        A component renders when its state changes, when its parent renders, or when a context it reads changes. In
-        the demo, typing changes the state of the parent. Every row is a child of that parent, so every row renders,
-        even though no row got new data. <code>memo</code> tells React: &quot;skip this child when its props are the
+        A component renders when its state changes, when its parent renders, or when a context it reads changes. In the
+        demo, typing changes the state of the parent. Every row is a child of that parent, so every row renders, even
+        though no row got new data. <code>memo</code> tells React: &quot;skip this child when its props are the
         same.&quot; The first fix to think about, though, is to move the state down into a smaller component, so the
         rows are never touched.
       </p>
@@ -223,16 +220,17 @@ const MemoRow = memo(Row);
       />
       <h3>Where Atlas uses it</h3>
       <p>
-        <code>vite.config.ts</code> has an <code>analyze</code> mode for the bundle. <code>shared/perf/perf-meter.ts</code>{' '}
-        measures frames per second, long frames (over 50 ms) and widget renders with a <code>requestAnimationFrame</code>{' '}
-        loop and plain counters. The live dashboard shows it in its performance meter, so you can compare batched
-        and naive mode while data streams in. The identity graph reads FPS from the same meter through{' '}
-        <code>useFps</code>. The meter does not use <code>{'<Profiler>'}</code>, because the hosted site is a
-        production build where <code>onRender</code> does not run. All of these are measurements, not opinions.
+        <code>vite.config.ts</code> has an <code>analyze</code> mode for the bundle.{' '}
+        <code>shared/perf/perf-meter.ts</code> measures frames per second, long frames (over 50 ms) and widget renders
+        with a <code>requestAnimationFrame</code> loop and plain counters. The live dashboard shows it in its
+        performance meter, so you can compare batched and naive mode while data streams in. The identity graph reads FPS
+        from the same meter through <code>useFps</code>. The meter does not use <code>{'<Profiler>'}</code>, because the
+        hosted site is a production build where <code>onRender</code> does not run. All of these are measurements, not
+        opinions.
       </p>
       <p>
-        <strong>Honest note:</strong> the numbers above depend on your computer. The rows do a small amount of
-        invented work so the effect is visible. Nothing here is a benchmark.
+        <strong>Honest note:</strong> the numbers above depend on your computer. The rows do a small amount of invented
+        work so the effect is visible. Nothing here is a benchmark.
       </p>
     </Prose>
   );
@@ -242,16 +240,29 @@ export default defineLesson({
   id: 'performance/profiling',
   track: 'performance',
   title: 'Profiling: measure before you fix',
-  summary: 'Use the React Profiler to see why a list renders so often and how much time it costs, then fix the cause and measure again.',
+  summary:
+    'Use the React Profiler to see why a list renders so often and how much time it costs, then fix the cause and measure again.',
   sayIt: 'I measure with the Profiler first, then fix the one thing it shows, then measure again.',
   order: 10,
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'apps/portal/vite.config.ts', note: 'The "analyze" mode writes a bundle treemap (stats.html); also the named chunks.' },
-    { path: 'apps/portal/src/shared/perf/perf-meter.ts', note: 'The FPS, long-frame and render meter: rAF timing and plain counters.' },
-    { path: 'apps/portal/src/features/live-dashboard/components/PerfMeter.tsx', note: 'The live dashboard panel that reads the meter twice a second.' },
-    { path: 'apps/portal/src/shared/perf/useFps.ts', note: 'FPS from the same meter, read once a second (used by the identity graph).' },
+    {
+      path: 'apps/portal/vite.config.ts',
+      note: 'The "analyze" mode writes a bundle treemap (stats.html); also the named chunks.',
+    },
+    {
+      path: 'apps/portal/src/shared/perf/perf-meter.ts',
+      note: 'The FPS, long-frame and render meter: rAF timing and plain counters.',
+    },
+    {
+      path: 'apps/portal/src/features/live-dashboard/components/PerfMeter.tsx',
+      note: 'The live dashboard panel that reads the meter twice a second.',
+    },
+    {
+      path: 'apps/portal/src/shared/perf/useFps.ts',
+      note: 'FPS from the same meter, read once a second (used by the identity graph).',
+    },
   ],
   questions: [
     {

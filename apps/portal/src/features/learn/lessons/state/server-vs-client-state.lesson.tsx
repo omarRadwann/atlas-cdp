@@ -248,8 +248,8 @@ function Explanation() {
       <p>
         <code>createQueryClient</code> sets <code>staleTime</code> to 30 seconds and a retry rule. Each feature writes a
         key factory such as <code>customerKeys.infinite(filters)</code> or <code>customerKeys.detail(id)</code>, so
-        reading and invalidating always use the same key. The Customers feature keeps its key factory, query options
-        and fetch functions in its own <code>api.ts</code>.
+        reading and invalidating always use the same key. The Customers feature keeps its key factory, query options and
+        fetch functions in its own <code>api.ts</code>.
       </p>
       <Compare
         beforeNote="Every component fetches and copies the answer into state. Three widgets mean three requests, and no shared cache."

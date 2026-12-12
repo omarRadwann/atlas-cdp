@@ -76,15 +76,19 @@ export interface PanelBoundaryProps {
  * @example
  * <PanelBoundary id="consent" title="Consent"><ConsentPanel customerId={id} /></PanelBoundary>
  */
-export function PanelBoundary({ title, id, children, skeletonRows = 3, className, aside, bare = false }: PanelBoundaryProps) {
+export function PanelBoundary({
+  title,
+  id,
+  children,
+  skeletonRows = 3,
+  className,
+  aside,
+  bare = false,
+}: PanelBoundaryProps) {
   const { t } = useTranslation('customers');
   const headingId = `panel-${id}`;
   return (
-    <Card
-      className={className}
-      role="region"
-      {...(bare ? { 'aria-label': title } : { 'aria-labelledby': headingId })}
-    >
+    <Card className={className} role="region" {...(bare ? { 'aria-label': title } : { 'aria-labelledby': headingId })}>
       {bare ? null : (
         <CardHeader className="flex-row items-center justify-between gap-2">
           <CardTitle as="h2" id={headingId} className="text-base">

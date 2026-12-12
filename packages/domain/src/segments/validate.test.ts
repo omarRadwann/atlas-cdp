@@ -15,7 +15,11 @@ describe('validateSegment', () => {
   it('accepts a valid tree', () => {
     const root = group('and', [
       cond({ fieldType: 'enum', field: 'city', operator: 'in', value: ['Dubai'] }, 'a'),
-      group('or', [cond({ fieldType: 'number', field: 'lifetimeValue', operator: 'between', value: [1, 2] }, 'b')], 'g2'),
+      group(
+        'or',
+        [cond({ fieldType: 'number', field: 'lifetimeValue', operator: 'between', value: [1, 2] }, 'b')],
+        'g2',
+      ),
     ]);
     expect(validateSegment(root)).toEqual([]);
   });
@@ -27,11 +31,17 @@ describe('validateSegment', () => {
     [cond({ fieldType: 'number', field: 'lifetimeValue', operator: 'gt', value: Number.NaN }), 'badNumber'],
     [cond({ fieldType: 'number', field: 'lifetimeValue', operator: 'between', value: [9, 1] }), 'badRange'],
     [cond({ fieldType: 'date', field: 'createdAt', operator: 'before', value: '2026-13-45' }), 'badDate'],
-    [cond({ fieldType: 'date', field: 'createdAt', operator: 'between', value: ['2026-02-01', '2026-01-01'] }), 'badRange'],
+    [
+      cond({ fieldType: 'date', field: 'createdAt', operator: 'between', value: ['2026-02-01', '2026-01-01'] }),
+      'badRange',
+    ],
     [cond({ fieldType: 'date', field: 'createdAt', operator: 'inLastDays', value: 0 }), 'badNumber'],
     [cond({ fieldType: 'enum', field: 'tier', operator: 'in', value: [] }), 'emptyValue'],
     [cond({ fieldType: 'enum', field: 'tier', operator: 'in', value: ['diamond'] }), 'unknownOption'],
-    [cond({ fieldType: 'event', field: 'event.purchase', operator: 'atLeast', value: 1.5, withinDays: 30 }), 'badNumber'],
+    [
+      cond({ fieldType: 'event', field: 'event.purchase', operator: 'atLeast', value: 1.5, withinDays: 30 }),
+      'badNumber',
+    ],
     [cond({ fieldType: 'event', field: 'event.purchase', operator: 'atLeast', value: 1, withinDays: 0 }), 'badWindow'],
   ])('%#: reports %s', (condition, code) => {
     expect(one(condition)).toEqual([code]);
@@ -39,7 +49,10 @@ describe('validateSegment', () => {
 
   it('reports a bad operator that came from untyped data', () => {
     // WHY the cast: this simulates JSON that skipped the schema; the type system would block it.
-    const bad = { ...cond({ fieldType: 'enum', field: 'city', operator: 'in', value: ['Dubai'] }), operator: 'gt' } as unknown as SegmentCondition;
+    const bad = {
+      ...cond({ fieldType: 'enum', field: 'city', operator: 'in', value: ['Dubai'] }),
+      operator: 'gt',
+    } as unknown as SegmentCondition;
     expect(one(bad)).toEqual(['badOperator']);
   });
 
@@ -49,7 +62,11 @@ describe('validateSegment', () => {
   });
 
   it('reports groups nested too deep', () => {
-    let node: SegmentGroup = group('and', [cond({ fieldType: 'boolean', field: 'consent.ads', operator: 'isTrue', value: null })], 'leaf');
+    let node: SegmentGroup = group(
+      'and',
+      [cond({ fieldType: 'boolean', field: 'consent.ads', operator: 'isTrue', value: null })],
+      'leaf',
+    );
     for (let i = 0; i < MAX_GROUP_DEPTH; i++) node = group('and', [node], `g${String(i)}`);
     expect(codes(node)).toContain('tooDeep');
   });
@@ -78,7 +95,9 @@ describe('parseSegment', () => {
       id: 'r',
       op: 'and',
       not: false,
-      children: [{ kind: 'condition', id: 'x', fieldType: 'number', field: 'lifetimeValue', operator: 'between', value: 'oops' }],
+      children: [
+        { kind: 'condition', id: 'x', fieldType: 'number', field: 'lifetimeValue', operator: 'between', value: 'oops' },
+      ],
     });
     expect(result.ok).toBe(false);
     if (!result.ok) {
@@ -93,7 +112,9 @@ describe('parseSegment', () => {
       id: 'r',
       op: 'and',
       not: false,
-      children: [{ kind: 'condition', id: 'x', fieldType: 'boolean', field: 'consent.ads', operator: 'between', value: null }],
+      children: [
+        { kind: 'condition', id: 'x', fieldType: 'boolean', field: 'consent.ads', operator: 'between', value: null },
+      ],
     });
     expect(result.ok).toBe(false);
   });

@@ -9,7 +9,13 @@
  * SAY IT "Logic lives in the store, so most behaviour is tested without a DOM."
  * SEE    apps/portal/src/features/segments/store.ts, packages/domain/src/history/history.ts
  */
-import { createGroup, findField, type SegmentCondition, type SegmentFieldDef, type SegmentGroup } from '@atlas/domain/segments';
+import {
+  createGroup,
+  findField,
+  type SegmentCondition,
+  type SegmentFieldDef,
+  type SegmentGroup,
+} from '@atlas/domain/segments';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createBuilderStore, selectIsDirty, type SegmentDetails } from '../store.ts';
 
@@ -85,7 +91,8 @@ describe('builder store', () => {
     const { store, actions } = setup();
     actions.addCondition([], field('lifetimeValue'));
     const start = conditionAt(store.getState().root, 0);
-    const withValue = (value: number) => ({ ...start, fieldType: 'number', operator: 'gte', value }) as SegmentCondition;
+    const withValue = (value: number) =>
+      ({ ...start, fieldType: 'number', operator: 'gte', value }) as SegmentCondition;
     actions.updateCondition([0], withValue(1));
     actions.breakCoalescing();
     actions.updateCondition([0], withValue(2));

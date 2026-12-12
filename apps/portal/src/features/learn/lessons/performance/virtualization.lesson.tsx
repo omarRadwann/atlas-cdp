@@ -92,7 +92,9 @@ function Demo() {
       <div className="flex flex-wrap items-center gap-3">
         <Switch id="virt-switch" checked={virtualized} onCheckedChange={setVirtualized} />
         <Label htmlFor="virt-switch">Virtualized</Label>
-        <Badge tone={virtualized ? 'success' : 'warning'}>{virtualized ? 'only visible rows' : 'all rows in the DOM'}</Badge>
+        <Badge tone={virtualized ? 'success' : 'warning'}>
+          {virtualized ? 'only visible rows' : 'all rows in the DOM'}
+        </Badge>
       </div>
       <div className="flex flex-wrap gap-2" aria-live="polite">
         <Stat
@@ -122,9 +124,9 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        A browser can hold a few thousand DOM nodes comfortably. At tens of thousands, memory grows, style
-        calculation and layout slow down, and React has to create and compare all of them. But the user sees about
-        ten rows at a time. <strong>Virtualization</strong> (also called windowing) renders only those rows.
+        A browser can hold a few thousand DOM nodes comfortably. At tens of thousands, memory grows, style calculation
+        and layout slow down, and React has to create and compare all of them. But the user sees about ten rows at a
+        time. <strong>Virtualization</strong> (also called windowing) renders only those rows.
       </p>
       <h3>How it works</h3>
       <ol>
@@ -134,8 +136,8 @@ function Explanation() {
           <code>start = floor(offset / rowHeight)</code>.
         </li>
         <li>
-          You render only those rows, each placed with <code>translateY(item.start)</code>, plus a few extra rows
-          above and below (<strong>overscan</strong>) so fast scrolling does not show blank space.
+          You render only those rows, each placed with <code>translateY(item.start)</code>, plus a few extra rows above
+          and below (<strong>overscan</strong>) so fast scrolling does not show blank space.
         </li>
         <li>
           One tall wrapper has height <code>getTotalSize()</code>, so the scroll bar looks like the full list.
@@ -171,9 +173,9 @@ virtualizer.getVirtualItems().map((item) => (
       <p>
         <code>DataTableGrid</code> in the design system takes a <code>virtual</code> option. With it on, the table
         renders the visible rows plus two spacer rows, so the table keeps its native layout, and it sets{' '}
-        <code>aria-rowcount</code> and <code>aria-rowindex</code> so screen readers know the real size. The
-        customers list in infinite mode combines this with <code>useInfiniteQuery</code>: it fetches the next cursor
-        page when the user scrolls near the end, and a &quot;Load more&quot; button does the same for keyboard users.
+        <code>aria-rowcount</code> and <code>aria-rowindex</code> so screen readers know the real size. The customers
+        list in infinite mode combines this with <code>useInfiniteQuery</code>: it fetches the next cursor page when the
+        user scrolls near the end, and a &quot;Load more&quot; button does the same for keyboard users.
       </p>
       <h3>Things to remember</h3>
       <ul>
@@ -198,8 +200,14 @@ export default defineLesson({
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'packages/ui/src/data-table/data-table.tsx', note: 'DataTableGrid with the `virtual` option: spacer rows and useVirtualizer.' },
-    { path: 'apps/portal/src/features/customers/components/InfiniteCustomerList.tsx', note: 'Infinite cursor loading on top of virtual rows, with a Load more button.' },
+    {
+      path: 'packages/ui/src/data-table/data-table.tsx',
+      note: 'DataTableGrid with the `virtual` option: spacer rows and useVirtualizer.',
+    },
+    {
+      path: 'apps/portal/src/features/customers/components/InfiniteCustomerList.tsx',
+      note: 'Infinite cursor loading on top of virtual rows, with a Load more button.',
+    },
   ],
   questions: [
     {

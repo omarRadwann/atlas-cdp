@@ -58,6 +58,7 @@
     "demoRetry": "Restart the demo",
     "englishOnly": "Lesson text and demos are in English.",
     "trackLabel": "Track",
+    "loading": "Loading lesson",
     "loadingDemo": "Loading demo",
     "pager": "Previous and next lesson"
   },

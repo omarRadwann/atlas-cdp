@@ -5,7 +5,9 @@
  * TOPIC  Route params; resetting state with `key`; error boundaries and Suspense around a demo;
  *        focus management after client-side navigation.
  * HOW    The URL is /learn/:track/:slug, so the lesson id is `${track}/${slug}`.
- *        `<LessonView key={lesson.id}>`: React Router keeps the SAME page component when only
+ *        The light index says whether the lesson exists; the full lesson (its own chunk) is read
+ *        with `use(loadLesson(id))` inside Suspense.
+ *        `<Suspense key={lesson.id}>`: React Router keeps the SAME page component when only
  *        params change. Without the key, demo state from lesson A would leak into lesson B.
  *        The demo sits inside `DemoBoundary` (a crash stays inside the demo) and `Suspense`
  *        (some demos lazy-load heavy code such as React Flow).
@@ -16,7 +18,7 @@
  */
 import { Badge, Button, Card, CardContent, EmptyState, Spinner, cn } from '@atlas/ui';
 import { ArrowLeft, ArrowRight, CheckCircle2, Circle, Languages, MessageSquareQuote } from 'lucide-react';
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, use, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 import { DemoBoundary } from '../components/DemoBoundary.tsx';
@@ -24,8 +26,8 @@ import { Quiz } from '../components/Quiz.tsx';
 import { SourceLink } from '../components/SourceLink.tsx';
 import { useProgress } from '../hooks/useProgress.ts';
 import { lessonPath, neighbours } from '../lib/lesson-utils.ts';
-import { lessons } from '../registry.ts';
-import type { Lesson } from '../types.ts';
+import { getLoadedLesson, lessons, loadLesson, prefetchLesson } from '../registry.ts';
+import type { Lesson, LessonMeta } from '../types.ts';
 
 /** The lesson route. @example { path: ':track/:slug', lazy: () => import('./pages/LessonPage.tsx') } */
 export function Component() {
@@ -47,7 +49,24 @@ export function Component() {
     );
   }
   // PITFALL: without this key, moving from one lesson to the next keeps the old demo's state.
-  return <LessonView key={lesson.id} lesson={lesson} />;
+  // The Suspense boundary shows a spinner while this lesson's chunk downloads (first visit only).
+  return (
+    <Suspense key={lesson.id} fallback={<Spinner label={t('lesson.loading')} />}>
+      <LoadedLesson id={lesson.id} />
+    </Suspense>
+  );
+}
+
+/**
+ * Reads the full lesson with React 19 `use()`: it suspends until the lesson's chunk has loaded.
+ * WHY `loadLesson` and not `import()` here: `use` needs the same promise on every render, and the
+ * registry caches one promise per id.
+ * WHY `getLoadedLesson` first: a lesson that is already loaded (for example prefetched as "next")
+ * renders at once, with no suspend. Unlike other hooks, `use` may be called conditionally.
+ */
+function LoadedLesson({ id }: { id: string }) {
+  const lesson = getLoadedLesson(id) ?? use(loadLesson(id));
+  return <LessonView lesson={lesson} />;
 }
 
 function LessonView({ lesson }: { lesson: Lesson }) {
@@ -65,6 +84,14 @@ function LessonView({ lesson }: { lesson: Lesson }) {
     // preventScroll: the root <ScrollRestoration /> owns the scroll position.
     heading.current?.focus({ preventScroll: true });
   }, []);
+
+  // Prefetch the neighbours' chunks while the reader reads, so Next and Previous open at once.
+  const previousId = previous?.id;
+  const nextId = next?.id;
+  useEffect(() => {
+    if (nextId) prefetchLesson(nextId);
+    if (previousId) prefetchLesson(previousId);
+  }, [previousId, nextId]);
 
   return (
     <article aria-labelledby="lesson-title" className="grid gap-6">
@@ -180,7 +207,7 @@ function NeighbourLink({
   direction,
   label,
 }: {
-  lesson: Lesson;
+  lesson: LessonMeta;
   direction: 'previous' | 'next';
   label: string;
 }) {

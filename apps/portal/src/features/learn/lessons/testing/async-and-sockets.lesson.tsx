@@ -105,7 +105,9 @@ function BatcherLab({ maxWaitMs, maxSize }: { maxWaitMs: number; maxSize: number
     createLab(maxWaitMs, maxSize, {
       onFlush: (items, at) => {
         setFlushes((n) => n + 1);
-        add(`t=${String(at)} ms  FLUSH ${String(items.length)} event(s): ${items.map((n) => `#${String(n)}`).join(', ')}`);
+        add(
+          `t=${String(at)} ms  FLUSH ${String(items.length)} event(s): ${items.map((n) => `#${String(n)}`).join(', ')}`,
+        );
       },
       onEvent: (n, at) => {
         add(`t=${String(at)} ms  socket event #${String(n)} arrives`);
@@ -275,10 +277,9 @@ function Explanation() {
       <ul>
         <li>
           <strong>Inject a scheduler.</strong> <code>createBatcher</code> takes a <code>scheduler</code>. In the app the
-          live dashboard passes <code>animationFrameScheduler</code> (a timer, then the next animation frame). In
-          domain tests, <code>createManualScheduler</code> only moves when you call <code>advance(ms)</code>. This is
-          what the demo uses. The live dashboard pipeline test passes <code>timeoutScheduler</code> and uses fake
-          timers instead.
+          live dashboard passes <code>animationFrameScheduler</code> (a timer, then the next animation frame). In domain
+          tests, <code>createManualScheduler</code> only moves when you call <code>advance(ms)</code>. This is what the
+          demo uses. The live dashboard pipeline test passes <code>timeoutScheduler</code> and uses fake timers instead.
         </li>
         <li>
           <strong>Fake timers.</strong> When code calls <code>setTimeout</code> directly, use{' '}
@@ -300,10 +301,10 @@ expect(onFlush).toHaveBeenCalledWith([1, 2]);`}
       />
       <h3>Control the socket</h3>
       <p>
-        Features depend on the <code>RealtimeClient</code> interface. In tests, <code>FakeRealtimeClient</code>{' '}
-        replaces it. <code>emit(topic, payload)</code> sends an event with the next sequence number,{' '}
-        <code>emitSnapshot</code> sends full state, and <code>setStatus</code> simulates the connection going up or
-        down. The real client has its own tests with a fake socket.
+        Features depend on the <code>RealtimeClient</code> interface. In tests, <code>FakeRealtimeClient</code> replaces
+        it. <code>emit(topic, payload)</code> sends an event with the next sequence number, <code>emitSnapshot</code>{' '}
+        sends full state, and <code>setStatus</code> simulates the connection going up or down. The real client has its
+        own tests with a fake socket.
       </p>
       <h3>Wait for the UI, not for time</h3>
       <ul>
@@ -338,17 +339,30 @@ export default defineLesson({
   id: 'testing/async-and-sockets',
   track: 'testing',
   title: 'Testing async code and sockets',
-  summary: 'findBy and waitFor, fake timers, an injected scheduler and a fake realtime client: control time and messages.',
+  summary:
+    'findBy and waitFor, fake timers, an injected scheduler and a fake realtime client: control time and messages.',
   sayIt: 'Inject time and the socket, then the test decides when time passes and what arrives.',
   order: 40,
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'packages/domain/src/batching/batching.test.ts', note: 'createManualScheduler plus advance: flush after the wait window or at maxSize.' },
-    { path: 'apps/portal/src/shared/realtime/realtime-client.test.ts', note: 'The real client tested with a fake socket and fake timers.' },
-    { path: 'apps/portal/src/shared/test/fake-realtime-client.ts', note: 'FakeRealtimeClient: emit, emitSnapshot, setStatus.' },
+    {
+      path: 'packages/domain/src/batching/batching.test.ts',
+      note: 'createManualScheduler plus advance: flush after the wait window or at maxSize.',
+    },
+    {
+      path: 'apps/portal/src/shared/realtime/realtime-client.test.ts',
+      note: 'The real client tested with a fake socket and fake timers.',
+    },
+    {
+      path: 'apps/portal/src/shared/test/fake-realtime-client.ts',
+      note: 'FakeRealtimeClient: emit, emitSnapshot, setStatus.',
+    },
     { path: 'packages/domain/src/batching/scheduler.ts', note: 'The Scheduler interface and the manual scheduler.' },
-    { path: 'apps/portal/src/features/live-dashboard/__tests__/live-pipeline.test.ts', note: 'A feature test: FakeRealtimeClient, timeoutScheduler and vi.useFakeTimers together.' },
+    {
+      path: 'apps/portal/src/features/live-dashboard/__tests__/live-pipeline.test.ts',
+      note: 'A feature test: FakeRealtimeClient, timeoutScheduler and vi.useFakeTimers together.',
+    },
   ],
   questions: [
     {

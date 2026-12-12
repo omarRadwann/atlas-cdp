@@ -49,7 +49,11 @@ class SimPage {
   }
 
   /** Auto-waiting check: look every POLL_MS until it is visible or the timeout is over. */
-  expectVisible(timeoutMs: number, onAttempt: (n: number, at: number, ok: boolean) => void, onDone: (ok: boolean) => void): void {
+  expectVisible(
+    timeoutMs: number,
+    onAttempt: (n: number, at: number, ok: boolean) => void,
+    onDone: (ok: boolean) => void,
+  ): void {
     this.stopPolling();
     const startedAt = performance.now();
     let attempt = 0;
@@ -194,12 +198,24 @@ function Demo() {
 
       <div className="flex flex-wrap gap-2" aria-live="polite">
         <Stat label="Check once: pass" value={results.oncePass} />
-        <Stat label="Check once: fail" value={results.onceFail} {...(results.onceFail > 0 ? { tone: 'bad' as const } : {})} />
+        <Stat
+          label="Check once: fail"
+          value={results.onceFail}
+          {...(results.onceFail > 0 ? { tone: 'bad' as const } : {})}
+        />
         <Stat label="Auto-wait: pass" value={results.waitPass} />
-        <Stat label="Auto-wait: fail" value={results.waitFail} {...(results.waitFail > 0 ? { tone: 'bad' as const } : {})} />
+        <Stat
+          label="Auto-wait: fail"
+          value={results.waitFail}
+          {...(results.waitFail > 0 ? { tone: 'bad' as const } : {})}
+        />
       </div>
 
-      <LogView label="Attempts (simulated browser test; times are measured live)" lines={log} empty="Press Save, then a checker." />
+      <LogView
+        label="Attempts (simulated browser test; times are measured live)"
+        lines={log}
+        empty="Press Save, then a checker."
+      />
     </DemoFrame>
   );
 }
@@ -211,14 +227,14 @@ function Explanation() {
         <strong>Playwright</strong> drives a real browser. Atlas has one end-to-end spec per main flow in{' '}
         <code>apps/portal/e2e/</code> (customers, segments, pipelines, identity graph, live dashboard, Learn, co-pilot
         and a smoke test). They run against the <strong>production build</strong> served by <code>vite preview</code>{' '}
-        under <code>/atlas-cdp/</code>, and each one also runs an axe scan on its pages. This is the only level that
-        can test the service worker, lazy chunks, the base path and RTL together.
+        under <code>/atlas-cdp/</code>, and each one also runs an axe scan on its pages. This is the only level that can
+        test the service worker, lazy chunks, the base path and RTL together.
       </p>
       <h3>Three ideas to explain</h3>
       <ul>
         <li>
-          <strong>Locators.</strong> <code>page.getByRole('button', {'{ name: "Sign in" }'})</code> describes how to find
-          an element. It does not find it yet. It looks again every time you use it, so it never goes stale. The
+          <strong>Locators.</strong> <code>page.getByRole('button', {'{ name: "Sign in" }'})</code> describes how to
+          find an element. It does not find it yet. It looks again every time you use it, so it never goes stale. The
           queries match React Testing Library: role, label, text.
         </li>
         <li>
@@ -260,8 +276,8 @@ await expect(nav.getByRole('link', { name: 'Customers' })).toBeVisible();
 await expect(nav.getByRole('link', { name: 'Pipelines' })).toHaveCount(0);`}
       />
       <p>
-        The demo above is a simulation of this idea in plain React. It is not Playwright, but the logic is the same: look
-        again and again until the condition is true or the timeout ends.
+        The demo above is a simulation of this idea in plain React. It is not Playwright, but the logic is the same:
+        look again and again until the condition is true or the timeout ends.
       </p>
     </Prose>
   );
@@ -271,16 +287,29 @@ export default defineLesson({
   id: 'testing/playwright',
   track: 'testing',
   title: 'Playwright: locators and auto-waiting',
-  summary: 'Locators, auto-waiting, web-first assertions and traces, and why Atlas runs e2e tests on the production build.',
+  summary:
+    'Locators, auto-waiting, web-first assertions and traces, and why Atlas runs e2e tests on the production build.',
   sayIt: 'Use locators and web-first assertions: they retry until the page is ready, so there are no sleeps.',
   order: 50,
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'apps/portal/e2e/smoke.spec.ts', note: 'Role locators, web-first assertions, an axe scan and a deep-link reload.' },
-    { path: 'apps/portal/playwright.config.ts', note: 'webServer builds and previews the app; trace on first retry; Chromium only.' },
-    { path: 'apps/portal/e2e/live-dashboard.spec.ts', note: 'A longer flow: streaming, pause, a dropped connection that reconnects, and axe.' },
-    { path: 'apps/portal/e2e/segments.spec.ts', note: 'Waiting for slow mock requests and resolving a save conflict, with web-first assertions.' },
+    {
+      path: 'apps/portal/e2e/smoke.spec.ts',
+      note: 'Role locators, web-first assertions, an axe scan and a deep-link reload.',
+    },
+    {
+      path: 'apps/portal/playwright.config.ts',
+      note: 'webServer builds and previews the app; trace on first retry; Chromium only.',
+    },
+    {
+      path: 'apps/portal/e2e/live-dashboard.spec.ts',
+      note: 'A longer flow: streaming, pause, a dropped connection that reconnects, and axe.',
+    },
+    {
+      path: 'apps/portal/e2e/segments.spec.ts',
+      note: 'Waiting for slow mock requests and resolving a save conflict, with web-first assertions.',
+    },
   ],
   questions: [
     {

@@ -141,7 +141,12 @@ function ListPicker({ id }: { id: string }) {
   return (
     <div className="grid content-start gap-2">
       <Label htmlFor={id}>Pick fields (list look)</Label>
-      <input id={id} className="h-9 rounded-md border bg-background px-3 text-sm" placeholder="Type to filter" {...combo.getInputProps()} />
+      <input
+        id={id}
+        className="h-9 rounded-md border bg-background px-3 text-sm"
+        placeholder="Type to filter"
+        {...combo.getInputProps()}
+      />
       <ul {...combo.getListProps()} aria-label="Fields" className="grid gap-1">
         {combo.visible.map((item, index) => {
           const selected = combo.selectedIds.includes(item.id);
@@ -170,7 +175,12 @@ function ChipPicker({ id }: { id: string }) {
   return (
     <div className="grid content-start gap-2">
       <Label htmlFor={id}>Pick fields (chip look)</Label>
-      <input id={id} className="h-9 rounded-md border bg-background px-3 text-sm" placeholder="Type to filter" {...combo.getInputProps()} />
+      <input
+        id={id}
+        className="h-9 rounded-md border bg-background px-3 text-sm"
+        placeholder="Type to filter"
+        {...combo.getInputProps()}
+      />
       {/* The same options, drawn as a wrapping row of pills. No hook code changed. */}
       <div {...combo.getListProps()} aria-label="Fields as chips" className="flex flex-wrap gap-2">
         {combo.visible.map((item, index) => {
@@ -250,8 +260,8 @@ function Explanation() {
     <Prose>
       <p>
         A <strong>headless hook</strong> has the logic of a widget but no markup. It returns state and{' '}
-        <strong>prop getters</strong>: small functions that give you the props (ARIA, ids, handlers) to spread onto
-        your own elements. You choose the HTML and the CSS.
+        <strong>prop getters</strong>: small functions that give you the props (ARIA, ids, handlers) to spread onto your
+        own elements. You choose the HTML and the CSS.
       </p>
       <h3>How Atlas uses it</h3>
       <ul>
@@ -260,15 +270,15 @@ function Explanation() {
           sorting, column visibility and selection; Atlas writes the table markup and the ARIA.
         </li>
         <li>
-          Virtual lists use TanStack Virtual&apos;s <code>useVirtualizer</code>. This is the hook that
-          ARCHITECTURE.md calls <code>useVirtualList</code>. It owns the scroll maths (which rows are visible, and
-          where) and returns numbers. The component draws the rows. See the segment preview list, the live event feed
-          and <code>DataTable</code> with <code>virtual</code>.
+          Virtual lists use TanStack Virtual&apos;s <code>useVirtualizer</code>. This is the hook that ARCHITECTURE.md
+          calls <code>useVirtualList</code>. It owns the scroll maths (which rows are visible, and where) and returns
+          numbers. The component draws the rows. See the segment preview list, the live event feed and{' '}
+          <code>DataTable</code> with <code>virtual</code>.
         </li>
         <li>
-          <code>Combobox</code> is a different style. It composes Popover with cmdk&apos;s unstyled{' '}
-          <em>components</em>, and it is single-select. cmdk owns filtering and arrow keys. This demo writes the same
-          kind of behaviour by hand, as a multi-select hook, so you can see every piece.
+          <code>Combobox</code> is a different style. It composes Popover with cmdk&apos;s unstyled <em>components</em>,
+          and it is single-select. cmdk owns filtering and arrow keys. This demo writes the same kind of behaviour by
+          hand, as a multi-select hook, so you can see every piece.
         </li>
       </ul>
       <Compare
@@ -317,12 +327,18 @@ export default defineLesson({
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'packages/ui/src/data-table/data-table.tsx', note: 'Headless TanStack Table (and useVirtualizer) with Atlas markup and ARIA.' },
+    {
+      path: 'packages/ui/src/data-table/data-table.tsx',
+      note: 'Headless TanStack Table (and useVirtualizer) with Atlas markup and ARIA.',
+    },
     {
       path: 'apps/portal/src/features/segments/components/wizard/PreviewList.tsx',
       note: 'useVirtualizer: a headless hook gives row positions; the component draws the rows.',
     },
-    { path: 'packages/ui/src/components/combobox.tsx', note: 'The real Combobox: single-select, built from Popover and unstyled cmdk parts.' },
+    {
+      path: 'packages/ui/src/components/combobox.tsx',
+      note: 'The real Combobox: single-select, built from Popover and unstyled cmdk parts.',
+    },
   ],
   questions: [
     {

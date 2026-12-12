@@ -157,7 +157,12 @@ function save(state: State, id: TabId): State {
   }
 
   if (!stale) {
-    return commit(state, id, mine, `${who} PUT If-Match v${tab.base.version}: OK, saved as v${state.server.version + 1}.`);
+    return commit(
+      state,
+      id,
+      mine,
+      `${who} PUT If-Match v${tab.base.version}: OK, saved as v${state.server.version + 1}.`,
+    );
   }
 
   if (state.strategy === 'merge') {
@@ -211,9 +216,15 @@ function reducer(state: State, action: Action): State {
       );
     }
     case 'reload':
-      return withLog(setTab(state, action.tab, freshTab(state.server)), `Tab ${action.tab} reloaded ${describeDoc(state.server)}.`);
+      return withLog(
+        setTab(state, action.tab, freshTab(state.server)),
+        `Tab ${action.tab} reloaded ${describeDoc(state.server)}.`,
+      );
     case 'strategy':
-      return withLog({ ...state, strategy: action.strategy }, `Strategy is now: ${STRATEGIES.find((s) => s.value === action.strategy)?.label ?? action.strategy}.`);
+      return withLog(
+        { ...state, strategy: action.strategy },
+        `Strategy is now: ${STRATEGIES.find((s) => s.value === action.strategy)?.label ?? action.strategy}.`,
+      );
     case 'reset':
       return initialState(state.strategy);
   }
@@ -331,7 +342,11 @@ function Demo() {
 
       <div className="flex flex-wrap gap-2" aria-live="polite">
         <Stat label="Server version" value={`v${state.server.version}`} />
-        <Stat label="Lost updates" value={state.lostUpdates} {...(state.lostUpdates > 0 ? { tone: 'bad' as const } : {})} />
+        <Stat
+          label="Lost updates"
+          value={state.lostUpdates}
+          {...(state.lostUpdates > 0 ? { tone: 'bad' as const } : {})}
+        />
         <Stat label="409 conflicts" value={state.conflicts} />
       </div>
       <p className="text-sm" aria-live="polite">
@@ -364,13 +379,13 @@ function Explanation() {
       <h3>Three strategies</h3>
       <ul>
         <li>
-          <strong>Last write wins</strong>: the server stores whatever arrives last. It is simple and fast, but the first
-          save is lost without a warning. This is the <em>lost update</em> problem.
+          <strong>Last write wins</strong>: the server stores whatever arrives last. It is simple and fast, but the
+          first save is lost without a warning. This is the <em>lost update</em> problem.
         </li>
         <li>
-          <strong>Optimistic concurrency</strong>: no locks. Each record has a <code>version</code>. The client sends the
-          version it loaded. If it is still the current one, the server saves and adds one. If not, the server answers{' '}
-          <strong>409 Conflict</strong> and the client lets the user pick: keep mine, or take theirs.
+          <strong>Optimistic concurrency</strong>: no locks. Each record has a <code>version</code>. The client sends
+          the version it loaded. If it is still the current one, the server saves and adds one. If not, the server
+          answers <strong>409 Conflict</strong> and the client lets the user pick: keep mine, or take theirs.
         </li>
         <li>
           <strong>Field-level merge</strong>: the server (or client) compares three things: what the editor loaded, what
@@ -383,8 +398,8 @@ function Explanation() {
         HTTP has this built in. The server sends an <code>ETag</code> (a version label) with the record. For a save, the
         client sends <code>If-Match: &quot;v3&quot;</code>. If the label no longer matches, the server answers 412
         Precondition Failed, or 409 Conflict when the API uses a <code>version</code> field in the body, as Atlas does.
-        In Atlas the error becomes an <code>ApiError</code> of kind <code>http</code> with status 409, so the UI can switch
-        on it.
+        In Atlas the error becomes an <code>ApiError</code> of kind <code>http</code> with status 409, so the UI can
+        switch on it.
       </p>
       <h3>In Atlas</h3>
       <p>
@@ -397,10 +412,11 @@ function Explanation() {
       </p>
       <h3>When this is not enough</h3>
       <p>
-        If many people must edit the same text at the same time, such as in a shared document, asking people to choose is
-        too slow. Collaborative editors use <strong>OT</strong> (operational transformation) or <strong>CRDTs</strong>{' '}
-        (conflict-free replicated data types). They merge every change automatically and give the same result on every
-        client. They are much harder to build, so use a library such as Yjs or Automerge instead of writing your own.
+        If many people must edit the same text at the same time, such as in a shared document, asking people to choose
+        is too slow. Collaborative editors use <strong>OT</strong> (operational transformation) or{' '}
+        <strong>CRDTs</strong> (conflict-free replicated data types). They merge every change automatically and give the
+        same result on every client. They are much harder to build, so use a library such as Yjs or Automerge instead of
+        writing your own.
       </p>
       <Compare
         beforeNote="Last write wins: any save replaces the record, and a stale tab destroys newer work."
@@ -443,12 +459,30 @@ export default defineLesson({
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'packages/domain/src/core/api-error.ts', note: 'ApiError: an http error with status 409 is how a conflict reaches the UI.' },
-    { path: 'packages/mock-server/src/segments/handlers.ts', note: 'PUT with a version returns 409 version_conflict when it is stale; simulate-edit causes one on purpose.' },
-    { path: 'packages/mock-server/src/segments/store.ts', note: 'updateSegment: the version compare-and-set on the server side.' },
-    { path: 'apps/portal/src/features/segments/hooks/useAutosave.ts', note: 'Debounced autosave; a 409 pauses it and asks keep mine or take theirs.' },
-    { path: 'apps/portal/src/features/pipelines/hooks/useAutosave.ts', note: 'Pipeline autosave sends baseVersion and turns a 409 into the conflict dialog.' },
-    { path: 'apps/portal/src/features/pipelines/components/ConflictDialog.tsx', note: 'The pipeline editor\'s keep mine / take theirs dialog.' },
+    {
+      path: 'packages/domain/src/core/api-error.ts',
+      note: 'ApiError: an http error with status 409 is how a conflict reaches the UI.',
+    },
+    {
+      path: 'packages/mock-server/src/segments/handlers.ts',
+      note: 'PUT with a version returns 409 version_conflict when it is stale; simulate-edit causes one on purpose.',
+    },
+    {
+      path: 'packages/mock-server/src/segments/store.ts',
+      note: 'updateSegment: the version compare-and-set on the server side.',
+    },
+    {
+      path: 'apps/portal/src/features/segments/hooks/useAutosave.ts',
+      note: 'Debounced autosave; a 409 pauses it and asks keep mine or take theirs.',
+    },
+    {
+      path: 'apps/portal/src/features/pipelines/hooks/useAutosave.ts',
+      note: 'Pipeline autosave sends baseVersion and turns a 409 into the conflict dialog.',
+    },
+    {
+      path: 'apps/portal/src/features/pipelines/components/ConflictDialog.tsx',
+      note: "The pipeline editor's keep mine / take theirs dialog.",
+    },
   ],
   questions: [
     {

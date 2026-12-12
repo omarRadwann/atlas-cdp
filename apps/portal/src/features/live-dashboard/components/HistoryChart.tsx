@@ -148,7 +148,13 @@ export function HistoryChart({
           <Label htmlFor="history-metric" className="text-xs">
             {t('history.metric')}
           </Label>
-          <Select<MetricKey> id="history-metric" className="w-44" value={metric} onValueChange={onMetricChange} options={options} />
+          <Select<MetricKey>
+            id="history-metric"
+            className="w-44"
+            value={metric}
+            onValueChange={onMetricChange}
+            options={options}
+          />
         </div>
       </CardHeader>
       <CardContent className="grid gap-2">

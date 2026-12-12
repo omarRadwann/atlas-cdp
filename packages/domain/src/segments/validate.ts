@@ -133,7 +133,8 @@ function checkCondition(
       return;
     case 'date':
       if (condition.operator === 'inLastDays' || condition.operator === 'notInLastDays') {
-        if (!isDayCount(condition.value)) report('badNumber', `Enter a whole number of days from 1 to ${String(MAX_DAYS)}.`);
+        if (!isDayCount(condition.value))
+          report('badNumber', `Enter a whole number of days from 1 to ${String(MAX_DAYS)}.`);
       } else if (condition.operator === 'between') {
         const [from, to] = condition.value;
         if (!isDay(from) || !isDay(to)) report('badDate', 'Enter two dates.');
@@ -157,7 +158,8 @@ function checkCondition(
     case 'boolean':
       return;
     case 'event':
-      if (!Number.isInteger(condition.value) || condition.value < 0) report('badNumber', 'Enter a whole number of times.');
+      if (!Number.isInteger(condition.value) || condition.value < 0)
+        report('badNumber', 'Enter a whole number of times.');
       if (!isDayCount(condition.withinDays)) {
         report('badWindow', `The time window must be 1 to ${String(MAX_DAYS)} days.`);
       }

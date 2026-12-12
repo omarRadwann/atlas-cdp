@@ -63,7 +63,9 @@ function Accordion({ multiple, children, label }: { multiple: boolean; children:
   return (
     <div data-accordion-root="" role="group" aria-label={label} className="grid gap-2">
       <AccordionContext value={{ openValues, toggle }}>{children}</AccordionContext>
-      <output className="text-xs text-muted-foreground">Open now: {openValues.length === 0 ? 'none' : openValues.join(', ')}</output>
+      <output className="text-xs text-muted-foreground">
+        Open now: {openValues.length === 0 ? 'none' : openValues.join(', ')}
+      </output>
     </div>
   );
 }
@@ -129,7 +131,13 @@ function AccordionPanel({ children }: { children: ReactNode }) {
   const { isOpen, triggerId, panelId } = useItem();
   return (
     // `hidden` removes the panel from the page and from the accessibility tree while closed.
-    <div id={panelId} role="region" aria-labelledby={triggerId} hidden={!isOpen} className="border-t p-2 text-sm text-muted-foreground">
+    <div
+      id={panelId}
+      role="region"
+      aria-labelledby={triggerId}
+      hidden={!isOpen}
+      className="border-t p-2 text-sm text-muted-foreground"
+    >
       {children}
     </div>
   );
@@ -221,8 +229,8 @@ function Explanation() {
     <Prose>
       <p>
         <strong>Compound components</strong> are a set of components that work together and share hidden state. The
-        parent owns the state. The children read it through context. The caller decides which children to render and
-        in which order, so there is no giant list of props.
+        parent owns the state. The children read it through context. The caller decides which children to render and in
+        which order, so there is no giant list of props.
       </p>
       <h3>How Atlas uses it</h3>
       <ul>
@@ -231,8 +239,8 @@ function Explanation() {
           keeps the value in context.
         </li>
         <li>
-          <code>Dialog</code> has a trigger, content, title and description. Every dialog must render a title for
-          screen readers.
+          <code>Dialog</code> has a trigger, content, title and description. Every dialog must render a title for screen
+          readers.
         </li>
         <li>
           <code>DataTable</code> has a toolbar, a column toggle, a grid and a selection summary. The page puts them
@@ -270,7 +278,8 @@ function useAccordion() {
       />
       <p>
         <strong>Accessibility:</strong> the trigger is a real button with <code>aria-expanded</code> and{' '}
-        <code>aria-controls</code>. The panel has <code>aria-labelledby</code>. Never use a click handler on a plain div.
+        <code>aria-controls</code>. The panel has <code>aria-labelledby</code>. Never use a click handler on a plain
+        div.
       </p>
       <p>
         <strong>Pitfall:</strong> static members like <code>Accordion.Item</code> look nice, but plain named exports are

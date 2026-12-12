@@ -25,10 +25,9 @@ function renderForm(props: Partial<Parameters<typeof SchemaForm>[0]> = {}, langu
   if (language === 'ar') context.store.dispatch(setLanguage('ar'));
   const spec = getNodeKindSpec('filter');
   const onCommit = vi.fn();
-  render(
-    <SchemaForm schema={spec.configSchema} value={spec.configSchema.parse({})} onCommit={onCommit} {...props} />,
-    { wrapper: providersWrapper(context) },
-  );
+  render(<SchemaForm schema={spec.configSchema} value={spec.configSchema.parse({})} onCommit={onCommit} {...props} />, {
+    wrapper: providersWrapper(context),
+  });
   return { onCommit, user: userEvent.setup() };
 }
 

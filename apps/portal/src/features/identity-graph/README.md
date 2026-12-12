@@ -55,7 +55,8 @@ flowchart LR
 | `hooks/useLayoutPositions.ts`                 | Running a layout strategy and keeping old positions when the graph grows  |
 | `hooks/useForceLayout.ts`                     | Talking to the worker: run ids, status, reheat, stop                      |
 | `hooks/useThemeColors.ts`                     | `useSyncExternalStore` to read CSS colours for the canvas                 |
-| `hooks/useFps.ts`                             | A simple FPS meter with `requestAnimationFrame`                           |
+| `hooks/useFocusNode.ts`                       | A focus request that waits until the node has a position and is measured  |
+| `shared/perf/useFps.ts` (shared)              | FPS with `requestAnimationFrame`; says "paused" while the tab is hidden   |
 | `model/render-graph.ts`                       | The index-based shape every renderer and layout reads                     |
 | `model/keyboard-nav.ts`                       | Choosing the next node in an arrow direction                              |
 | `model/search.ts`                             | Ranked node search                                                        |

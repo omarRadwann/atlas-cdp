@@ -75,7 +75,9 @@ describe('segment builder', () => {
     // ArrowUp walks into the previous group: the new group is now nested one level deeper.
     await user.keyboard('{ArrowUp}');
     await waitFor(() => {
-      expect(screen.getByTestId('live-announcer')).toHaveTextContent('Moved Rule group, level 2 to position 3 in group level 2.');
+      expect(screen.getByTestId('live-announcer')).toHaveTextContent(
+        'Moved Rule group, level 2 to position 3 in group level 2.',
+      );
     });
     expect(screen.getByRole('region', { name: 'Rule group, level 3' })).toBeInTheDocument();
     // The new rule has no value yet, so the page refuses to save it and says why.
@@ -90,7 +92,7 @@ describe('segment builder', () => {
     expect(screen.getByTestId('save-status')).toHaveTextContent('All changes saved');
   });
 
-  it('removes a rule and puts focus on the group\'s Add rule button', async () => {
+  it("removes a rule and puts focus on the group's Add rule button", async () => {
     const { user } = await openEditor();
     await turnOffAutosave(user);
     await user.click(screen.getByRole('button', { name: 'Remove 2: Lifetime value (AED)' }));

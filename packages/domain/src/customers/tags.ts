@@ -41,7 +41,10 @@ export function normalizeTag(raw: string): string | null {
  */
 export function parseTagInput(input: string): string[] {
   const tags = input.split(',').map(normalizeTag);
-  return mergeTags([], tags.filter((tag): tag is string => tag !== null));
+  return mergeTags(
+    [],
+    tags.filter((tag): tag is string => tag !== null),
+  );
 }
 
 /**

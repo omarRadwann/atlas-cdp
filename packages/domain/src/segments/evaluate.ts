@@ -211,7 +211,8 @@ function evaluateCondition(condition: SegmentCondition, customer: Customer, cont
     }
     case 'enum': {
       // A multi-value field (tags) matches "in" when it has ANY of the chosen values.
-      const values: readonly string[] = typeof raw === 'string' ? [raw] : typeof raw === 'object' && raw !== null ? raw : [];
+      const values: readonly string[] =
+        typeof raw === 'string' ? [raw] : typeof raw === 'object' && raw !== null ? raw : [];
       const hit = values.some((value) => condition.value.includes(value));
       switch (condition.operator) {
         case 'in':

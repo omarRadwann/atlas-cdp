@@ -21,7 +21,15 @@ import { createEditorStore, EditorStoreContext } from '../store.ts';
  *   <PipelineEditor />
  * </EditorStoreProvider>
  */
-export function EditorStoreProvider({ pipeline, readOnly, children }: { pipeline: Pipeline; readOnly: boolean; children: ReactNode }) {
+export function EditorStoreProvider({
+  pipeline,
+  readOnly,
+  children,
+}: {
+  pipeline: Pipeline;
+  readOnly: boolean;
+  children: ReactNode;
+}) {
   // WHY the lazy initialiser: `createEditorStore(...)` in the body would build a new store on
   // every render and throw away the user's work.
   const [store] = useState(() => createEditorStore({ pipeline, readOnly }));

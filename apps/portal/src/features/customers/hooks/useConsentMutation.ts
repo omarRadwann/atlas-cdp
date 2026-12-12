@@ -47,14 +47,17 @@ export function useConsentMutation(customerId: string) {
 
   return useMutation({
     mutationKey: [...key, 'consent'],
-    mutationFn: ({ channel, value }: ConsentChange) => patchCustomer(http, customerId, { consent: { [channel]: value } }),
+    mutationFn: ({ channel, value }: ConsentChange) =>
+      patchCustomer(http, customerId, { consent: { [channel]: value } }),
 
     onMutate: async ({ channel, value }, { client }) => {
       // PITFALL: `exact: true`. Without it the prefix also matches the events and activity
       // queries under this key, and we would cancel them for no reason.
       await client.cancelQueries({ queryKey: key, exact: true });
       const previous = client.getQueryData<Customer>(key);
-      client.setQueryData<Customer>(key, (old) => (old ? { ...old, consent: { ...old.consent, [channel]: value } } : old));
+      client.setQueryData<Customer>(key, (old) =>
+        old ? { ...old, consent: { ...old.consent, [channel]: value } } : old,
+      );
       return { previous };
     },
 

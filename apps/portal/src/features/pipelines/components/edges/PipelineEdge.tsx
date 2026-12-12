@@ -39,7 +39,9 @@ function PipelineEdgeView({
   const { removeEdges } = useEditorActions();
   const readOnly = useEditorStore((s) => s.readOnly);
   // Data "flows" on an edge once its source node has started, while the run is going.
-  const flowing = useEditorStore((s) => s.run?.status === 'running' && (s.run.nodes[source]?.status ?? 'pending') !== 'pending');
+  const flowing = useEditorStore(
+    (s) => s.run?.status === 'running' && (s.run.nodes[source]?.status ?? 'pending') !== 'pending',
+  );
   const [path, labelX, labelY] = getBezierPath({ sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition });
 
   return (

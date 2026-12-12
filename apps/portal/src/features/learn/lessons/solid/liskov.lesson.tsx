@@ -205,9 +205,9 @@ function Explanation() {
     <Prose>
       <p>
         The <strong>Liskov substitution principle</strong>: if code works with a type, it must keep working with any
-        subtype or implementation of it. TypeScript checks the <em>shape</em> (method names and types). It cannot
-        check the <em>behaviour</em>: order, errors, cleanup, timing. Those are the contract, and every implementation
-        must keep it.
+        subtype or implementation of it. TypeScript checks the <em>shape</em> (method names and types). It cannot check
+        the <em>behaviour</em>: order, errors, cleanup, timing. Those are the contract, and every implementation must
+        keep it.
       </p>
       <p>The classic rules, in plain words. A substitute must:</p>
       <ul>
@@ -222,8 +222,8 @@ function Explanation() {
           <code>RealtimeClient</code>. Tests are only meaningful if the fake behaves like the real one.
         </li>
         <li>
-          Every identity-graph <code>LayoutStrategy</code> (force, radial, dagre) must return a position for every
-          node, in node order.
+          Every identity-graph <code>LayoutStrategy</code> (force, radial, dagre) must return a position for every node,
+          in node order.
         </li>
         <li>
           The two identity-graph renderers (React Flow in the DOM, and canvas) accept the same{' '}
@@ -264,9 +264,9 @@ describe.each([real, fake])('RealtimeClient %#', (make) => {
 });`}
       />
       <p>
-        Warning signs of a broken substitution: <code>instanceof</code> checks in callers, methods that throw
-        &quot;not supported&quot;, and fakes that are simpler than the contract (for example, a fake that never
-        reorders when the real client can).
+        Warning signs of a broken substitution: <code>instanceof</code> checks in callers, methods that throw &quot;not
+        supported&quot;, and fakes that are simpler than the contract (for example, a fake that never reorders when the
+        real client can).
       </p>
     </Prose>
   );
@@ -282,11 +282,26 @@ export default defineLesson({
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'apps/portal/src/shared/realtime/realtime-client.ts', note: 'The RealtimeClient interface and the WebSocket implementation.' },
-    { path: 'apps/portal/src/shared/test/fake-realtime-client.ts', note: 'A substitute that keeps the same contract for tests.' },
-    { path: 'packages/domain/src/batching/scheduler.ts', note: 'Scheduler: real and manual implementations are interchangeable.' },
-    { path: 'apps/portal/src/features/identity-graph/layout/types.ts', note: 'LayoutStrategy: force, radial and dagre keep one contract.' },
-    { path: 'apps/portal/src/features/identity-graph/renderers/types.ts', note: 'GraphRendererProps: the DOM and canvas renderers are swappable.' },
+    {
+      path: 'apps/portal/src/shared/realtime/realtime-client.ts',
+      note: 'The RealtimeClient interface and the WebSocket implementation.',
+    },
+    {
+      path: 'apps/portal/src/shared/test/fake-realtime-client.ts',
+      note: 'A substitute that keeps the same contract for tests.',
+    },
+    {
+      path: 'packages/domain/src/batching/scheduler.ts',
+      note: 'Scheduler: real and manual implementations are interchangeable.',
+    },
+    {
+      path: 'apps/portal/src/features/identity-graph/layout/types.ts',
+      note: 'LayoutStrategy: force, radial and dagre keep one contract.',
+    },
+    {
+      path: 'apps/portal/src/features/identity-graph/renderers/types.ts',
+      note: 'GraphRendererProps: the DOM and canvas renderers are swappable.',
+    },
   ],
   questions: [
     {

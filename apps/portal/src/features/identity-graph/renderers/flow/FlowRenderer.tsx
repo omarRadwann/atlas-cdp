@@ -25,12 +25,14 @@ import {
   MiniMap,
   ReactFlow,
   ReactFlowProvider,
+  useNodesInitialized,
   useReactFlow,
   type EdgeTypes,
   type NodeTypes,
 } from '@xyflow/react';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useFocusNode } from '../../hooks/useFocusNode.ts';
 import { useThemeColors } from '../../hooks/useThemeColors.ts';
 import { nextNodeInDirection, type Direction } from '../../model/keyboard-nav.ts';
 import { NODE_STYLE } from '../../model/node-style.ts';
@@ -63,6 +65,9 @@ const edgeTypes = { confidence: ConfidenceEdge } satisfies EdgeTypes;
 
 /** Positions are node CENTRES (same as the canvas renderer and the layouts). */
 const NODE_ORIGIN: [number, number] = [0.5, 0.5];
+
+// PITFALL: in React Flow 13 a bare number is PIXELS (0.2 floors to 0 px). Give a unit.
+const FIT_VIEW_OPTIONS = { padding: '10%' } as const;
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -119,14 +124,11 @@ function FlowCanvas({
     document.getElementById(nodeDomId(selectedId))?.focus({ preventScroll: true });
   }, [selectedId, nodes]);
 
-  // "Focus this node" requests from the page (search).
-  useEffect(() => {
-    if (!focusRequest) return;
-    const index = graph.indexOf.get(focusRequest.id);
-    if (index !== undefined) centreOn(index);
-    // Only a new request (new nonce) should move the camera, not a graph change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- deliberately keyed on the request only
-  }, [focusRequest]);
+  // "Focus this node" requests from the page (search, details panel).
+  // PITFALL: wait until React Flow has measured the nodes. Before that, the first automatic
+  // `fitView` has not run yet, and when it runs it would throw our camera move away.
+  const nodesInitialized = useNodesInitialized();
+  useFocusNode({ request: focusRequest, graph, positions, ready: nodesInitialized, onFocus: centreOn });
 
   const typeName = useMemo(
     () => ({
@@ -178,7 +180,7 @@ function FlowCanvas({
           edgeTypes={edgeTypes}
           nodeOrigin={NODE_ORIGIN}
           fitView
-          fitViewOptions={{ padding: 0.2 }}
+          fitViewOptions={FIT_VIEW_OPTIONS}
           minZoom={0.05}
           maxZoom={2.5}
           nodesDraggable={false}

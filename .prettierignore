@@ -6,3 +6,7 @@ docs
 *.pdf
 *.html
 !apps/portal/index.html
+# Private notes in the repo root (also gitignored): never reformat them.
+/techsa-*
+/omar-*
+/uae-client-*

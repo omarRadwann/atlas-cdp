@@ -182,19 +182,18 @@ function Explanation() {
         </li>
         <li>
           <code>segments/wizard-machine.ts</code> runs the &quot;create segment&quot; wizard as a reducer machine:
-          steps, the furthest step reached, and a submit phase. A double click on &quot;Next&quot; cannot skip a
-          step, because the reducer ignores events the current state does not allow.
+          steps, the furthest step reached, and a submit phase. A double click on &quot;Next&quot; cannot skip a step,
+          because the reducer ignores events the current state does not allow.
         </li>
         <li>
-          <code>useCopilot</code> is a reducer machine whose states carry data: <code>ready</code> has a checked
-          tree, <code>rejected</code> has the reason. Because the state is a discriminated union, &quot;ready but no
+          <code>useCopilot</code> is a reducer machine whose states carry data: <code>ready</code> has a checked tree,{' '}
+          <code>rejected</code> has the reason. Because the state is a discriminated union, &quot;ready but no
           tree&quot; cannot even be written.
         </li>
       </ul>
       <p>
         The GoF <strong>State pattern</strong> is the object-oriented version: each state is an object that handles
-        events and picks the next state. A transition table or a reducer is the same idea as data and a pure
-        function.
+        events and picks the next state. A transition table or a reducer is the same idea as data and a pure function.
       </p>
       <Compare
         beforeNote="Boolean flags. Each flag is simple, but together they allow mixes that make no sense."

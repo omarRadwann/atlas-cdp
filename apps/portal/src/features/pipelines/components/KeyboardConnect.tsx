@@ -49,7 +49,8 @@ export function KeyboardConnect({ nodeId }: { nodeId: string }) {
     return { id, kind: targetKind, label: label.join('|') };
   });
   const target = targets.find((candidate) => candidate.id === targetId);
-  const targetInputs = target && isNodeKind(target.kind) ? getNodeKindSpec(target.kind).inputs.map((port) => port.id) : [];
+  const targetInputs =
+    target && isNodeKind(target.kind) ? getNodeKindSpec(target.kind).inputs.map((port) => port.id) : [];
   const chosenInput = targetPort ?? targetInputs[0];
 
   const onConnect = () => {
@@ -128,4 +129,3 @@ export function KeyboardConnect({ nodeId }: { nodeId: string }) {
     </fieldset>
   );
 }
-

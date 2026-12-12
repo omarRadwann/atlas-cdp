@@ -58,7 +58,11 @@ describe('segment list', () => {
   });
 
   it('puts the row back and explains when the delete fails', async () => {
-    server.use(http.delete('*/api/segments/:id', () => HttpResponse.json({ code: 'boom', message: 'Server is down' }, { status: 500 })));
+    server.use(
+      http.delete('*/api/segments/:id', () =>
+        HttpResponse.json({ code: 'boom', message: 'Server is down' }, { status: 500 }),
+      ),
+    );
     const { user } = await renderWithProviders({ route: '/segments', role: 'marketer', features });
     await screen.findByRole('table', { name: 'Saved segments' });
     await user.click(screen.getByRole('button', { name: 'Delete Lapsed app users' }));

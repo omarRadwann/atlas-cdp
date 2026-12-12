@@ -6,6 +6,8 @@
  * HOW    `applyBrandColor('#0f766e')` sets `--brand` on the root element. The CSS derives the
  *        lighter and darker shades from it with `color-mix()`. We also pick black or white
  *        text for the brand background by measuring contrast, so text stays readable (4.5:1).
+ *        On any other element it also adds the `brand-scope` class (see tokens.css), so the derived
+ *        tokens are recomputed there and only that subtree changes colour.
  * TRADE-OFF  Derived shades are approximate; a designer-made palette per brand looks better.
  * SAY IT "Tokens are CSS variables, so a theme or a brand is one variable change, not a rebuild."
  * SEE    packages/ui/src/styles/tokens.css, learn/design-system/theming
@@ -49,13 +51,22 @@ export function isHexColor(value: string): boolean {
   return /^#[0-9a-f]{6}$/i.test(value);
 }
 
+/** Class that makes an element a brand scope (declared in packages/ui/src/styles/tokens.css). */
+export const BRAND_SCOPE_CLASS = 'brand-scope';
+
 /**
  * Sets the brand colour on an element (the root by default). Invalid colours are ignored.
+ * On an element other than <html>, it also marks the element as a brand scope, so only that
+ * element and its children change colour.
+ * WHY the class: `--primary: var(--brand)` is resolved where it is declared. Without a scope rule
+ * that re-declares it on this element, the children would keep the colour from :root.
  * @example
- * applyBrandColor('#0f766e');
+ * applyBrandColor('#0f766e'); // the whole app
+ * applyBrandColor('#f59e0b', previewElement); // only the preview box
  */
 export function applyBrandColor(color: string, element: HTMLElement = document.documentElement): void {
   if (!isHexColor(color)) return;
+  if (element !== element.ownerDocument.documentElement) element.classList.add(BRAND_SCOPE_CLASS);
   element.style.setProperty('--brand', color);
   element.style.setProperty('--brand-foreground', readableForeground(color));
 }

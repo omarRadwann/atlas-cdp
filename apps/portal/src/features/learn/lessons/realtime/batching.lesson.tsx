@@ -267,21 +267,20 @@ function Explanation() {
         <code>connectLivePipeline</code> in the live dashboard subscribes to the socket, parses each payload with zod,
         and pushes each event into a batcher (<code>animationFrameScheduler</code>, <code>maxWaitMs</code> 16,{' '}
         <code>maxSize</code> 1,000). Each flush calls <code>addMany</code> on a Zustand store once. The store updates a
-        ring buffer of the last 1,000 events and per-second counts in place, then bumps one <code>version</code>{' '}
-        number. The line chart reads the last 60 seconds of counts and draws them with ECharts.
+        ring buffer of the last 1,000 events and per-second counts in place, then bumps one <code>version</code> number.
+        The line chart reads the last 60 seconds of counts and draws them with ECharts.
       </p>
       <p>
-        The dashboard also has a naive mode that calls <code>flushSync</code> for every message, and a performance
-        meter (frames per second, long frames, renders) so you can compare the two modes with real numbers. When the
-        tab is hidden, the store is &quot;held&quot;: data keeps flowing in, but views do not redraw until you return.
+        The dashboard also has a naive mode that calls <code>flushSync</code> for every message, and a performance meter
+        (frames per second, long frames, renders) so you can compare the two modes with real numbers. When the tab is
+        hidden, the store is &quot;held&quot;: data keeps flowing in, but views do not redraw until you return.
       </p>
       <h3>Pitfalls</h3>
       <ul>
         <li>
           Hidden tabs pause <code>requestAnimationFrame</code>. The backlog then flushes when the tab returns. A big
-          backlog can freeze the page for a moment, so decide what to do with it (drop, or flush in slices). Atlas
-          caps a batch with <code>maxSize</code>, so a hidden tab still flushes every 1,000 events and memory stays
-          bounded.
+          backlog can freeze the page for a moment, so decide what to do with it (drop, or flush in slices). Atlas caps
+          a batch with <code>maxSize</code>, so a hidden tab still flushes every 1,000 events and memory stays bounded.
         </li>
         <li>
           Do not count messages in React state. Count them in plain variables, or the counter causes the renders you
@@ -316,18 +315,31 @@ export default defineLesson({
   id: 'realtime/batching',
   track: 'realtime',
   title: 'Batching messages: one render per frame',
-  summary: 'Turn hundreds of socket messages per second into one state update per animation frame, with a fixed-size ring buffer.',
+  summary:
+    'Turn hundreds of socket messages per second into one state update per animation frame, with a fixed-size ring buffer.',
   sayIt: 'Never set state per message; buffer, flush once per frame, and keep only a fixed window.',
   order: 20,
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
     { path: 'packages/domain/src/batching/batcher.ts', note: 'createBatcher: flush by size or by wait time.' },
-    { path: 'packages/domain/src/batching/ring-buffer.ts', note: 'RingBuffer: fixed size, O(1) push, version counter.' },
+    {
+      path: 'packages/domain/src/batching/ring-buffer.ts',
+      note: 'RingBuffer: fixed size, O(1) push, version counter.',
+    },
     { path: 'apps/portal/src/shared/realtime/schedulers.ts', note: 'animationFrameScheduler and timeoutScheduler.' },
-    { path: 'apps/portal/src/features/live-dashboard/live-pipeline.ts', note: 'Socket -> parse -> batcher -> store, plus the naive mode for comparison.' },
-    { path: 'apps/portal/src/features/live-dashboard/store.ts', note: 'The store that receives each flushed batch: ring buffer, version number, hold flags.' },
-    { path: 'apps/portal/src/shared/perf/perf-meter.ts', note: 'The meter that measures FPS, long frames and renders in both modes.' },
+    {
+      path: 'apps/portal/src/features/live-dashboard/live-pipeline.ts',
+      note: 'Socket -> parse -> batcher -> store, plus the naive mode for comparison.',
+    },
+    {
+      path: 'apps/portal/src/features/live-dashboard/store.ts',
+      note: 'The store that receives each flushed batch: ring buffer, version number, hold flags.',
+    },
+    {
+      path: 'apps/portal/src/shared/perf/perf-meter.ts',
+      note: 'The meter that measures FPS, long frames and renders in both modes.',
+    },
   ],
   questions: [
     {

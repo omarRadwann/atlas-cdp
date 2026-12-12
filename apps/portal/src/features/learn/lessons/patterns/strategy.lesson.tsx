@@ -99,7 +99,9 @@ const layeredStrategy: LayoutStrategy = {
     const columnCount = Math.max(...columns.keys()) + 1;
     const result = new Map<string, Point>();
     for (const [d, ids] of columns) {
-      ids.forEach((id, row) => result.set(id, { x: spread(d, columnCount, WIDTH), y: spread(row, ids.length, HEIGHT) }));
+      ids.forEach((id, row) =>
+        result.set(id, { x: spread(d, columnCount, WIDTH), y: spread(row, ids.length, HEIGHT) }),
+      );
     }
     return result;
   },
@@ -141,7 +143,15 @@ function GraphSvg({ positions }: { positions: Positions }) {
         const b = positions.get(edge.target);
         if (!a || !b) return null;
         return (
-          <line key={`${edge.source}-${edge.target}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="currentColor" strokeOpacity={0.35} />
+          <line
+            key={`${edge.source}-${edge.target}`}
+            x1={a.x}
+            y1={a.y}
+            x2={b.x}
+            y2={b.y}
+            stroke="currentColor"
+            strokeOpacity={0.35}
+          />
         );
       })}
       {NODES.map((id) => {
@@ -184,15 +194,8 @@ function Demo() {
     >
       <Toolbar label="Layout">
         <div className="grid w-56 gap-1">
-          <span className="text-xs font-medium text-muted-foreground">
-            Strategy
-          </span>
-          <Select<StrategyId>
-            aria-label="Layout strategy"
-            options={OPTIONS}
-            value={id}
-            onValueChange={setId}
-          />
+          <span className="text-xs font-medium text-muted-foreground">Strategy</span>
+          <Select<StrategyId> aria-label="Layout strategy" options={OPTIONS} value={id} onValueChange={setId} />
         </div>
         <div aria-live="polite" className="flex gap-2">
           <KitStat label="Nodes" value={NODES.length} />
@@ -212,19 +215,18 @@ function Explanation() {
     <Prose>
       <p>
         The <strong>Strategy pattern</strong> puts a family of algorithms behind one interface. The caller holds a
-        strategy and calls its method. It does not care which one it has, so you can swap them at run time or in
-        tests.
+        strategy and calls its method. It does not care which one it has, so you can swap them at run time or in tests.
       </p>
       <h3>How Atlas uses it</h3>
       <ul>
         <li>
           The identity graph explorer has a <code>LayoutStrategy</code> interface in{' '}
-          <code>identity-graph/layout/types.ts</code> with three strategies: force, radial and dagre. The page looks
-          one up by id in <code>layout/registry.ts</code> and calls <code>strategy.layout(input)</code>.
+          <code>identity-graph/layout/types.ts</code> with three strategies: force, radial and dagre. The page looks one
+          up by id in <code>layout/registry.ts</code> and calls <code>strategy.layout(input)</code>.
         </li>
         <li>
-          The pipeline canvas has its own <code>LayoutStrategy</code> in <code>@atlas/domain/pipelines</code>: a
-          pure <code>layeredLayout</code> (built on <code>topologicalSort</code> from the graph helpers) and a{' '}
+          The pipeline canvas has its own <code>LayoutStrategy</code> in <code>@atlas/domain/pipelines</code>: a pure{' '}
+          <code>layeredLayout</code> (built on <code>topologicalSort</code> from the graph helpers) and a{' '}
           <code>dagreLayout</code> in the portal. The &quot;Tidy up&quot; menu lists both.
         </li>
         <li>
@@ -232,15 +234,15 @@ function Explanation() {
           server-side model could be another one behind the same <code>ask</code> method.
         </li>
         <li>
-          Every strategy must work anywhere the interface is used. That is the Liskov rule: if one needs a special
-          case in the caller, the interface is wrong.
+          Every strategy must work anywhere the interface is used. That is the Liskov rule: if one needs a special case
+          in the caller, the interface is wrong.
         </li>
       </ul>
       <p>
-        <strong>Strategy vs State.</strong> They look the same in code: an object behind an interface. The
-        difference is who chooses. In Strategy, the <em>caller</em> (or the user, or the config) picks the algorithm,
-        and the strategies do not know each other. In the State pattern, the object changes its own behaviour when its
-        state changes, and each state usually decides which state comes next.
+        <strong>Strategy vs State.</strong> They look the same in code: an object behind an interface. The difference is
+        who chooses. In Strategy, the <em>caller</em> (or the user, or the config) picks the algorithm, and the
+        strategies do not know each other. In the State pattern, the object changes its own behaviour when its state
+        changes, and each state usually decides which state comes next.
       </p>
       <Compare
         beforeNote="The caller knows every algorithm. A new layout means editing this function again."
@@ -266,8 +268,8 @@ const positions = strategies[id].layout(nodes, edges);`}
 }`}
       />
       <p>
-        Strategy and a plain function are close cousins. In TypeScript a strategy with one method can often be
-        just a function type. Use an object when the strategy has a label, options or more than one method.
+        Strategy and a plain function are close cousins. In TypeScript a strategy with one method can often be just a
+        function type. Use an object when the strategy has a label, options or more than one method.
       </p>
     </Prose>
   );
@@ -283,11 +285,26 @@ export default defineLesson({
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'apps/portal/src/features/identity-graph/layout/types.ts', note: 'The LayoutStrategy interface for the identity graph.' },
-    { path: 'apps/portal/src/features/identity-graph/layout/registry.ts', note: 'force, radial and dagre strategies looked up by id.' },
-    { path: 'packages/domain/src/pipelines/layout.ts', note: 'The pipeline LayoutStrategy and the pure layeredLayout strategy.' },
-    { path: 'apps/portal/src/features/pipelines/layout/dagre-strategy.ts', note: 'dagreLayout and the list of strategies the toolbar offers.' },
-    { path: 'apps/portal/src/features/copilot/engine/types.ts', note: 'CopilotEngine: the answer strategy the co-pilot UI depends on.' },
+    {
+      path: 'apps/portal/src/features/identity-graph/layout/types.ts',
+      note: 'The LayoutStrategy interface for the identity graph.',
+    },
+    {
+      path: 'apps/portal/src/features/identity-graph/layout/registry.ts',
+      note: 'force, radial and dagre strategies looked up by id.',
+    },
+    {
+      path: 'packages/domain/src/pipelines/layout.ts',
+      note: 'The pipeline LayoutStrategy and the pure layeredLayout strategy.',
+    },
+    {
+      path: 'apps/portal/src/features/pipelines/layout/dagre-strategy.ts',
+      note: 'dagreLayout and the list of strategies the toolbar offers.',
+    },
+    {
+      path: 'apps/portal/src/features/copilot/engine/types.ts',
+      note: 'CopilotEngine: the answer strategy the co-pilot UI depends on.',
+    },
   ],
   questions: [
     {

@@ -51,7 +51,13 @@ function DropLine({ active }: { active: boolean }) {
  * A recursive group editor.
  * @example <RuleGroupEditor group={root} pathKey="" parentKey="" index={0} helpId={helpId} />
  */
-export const RuleGroupEditor = memo(function RuleGroupEditor({ group, pathKey, parentKey, index, helpId }: RuleGroupEditorProps) {
+export const RuleGroupEditor = memo(function RuleGroupEditor({
+  group,
+  pathKey,
+  parentKey,
+  index,
+  helpId,
+}: RuleGroupEditorProps) {
   const { t } = useTranslation('segments');
   const actions = useBuilderActions();
   const announce = useAnnouncer();

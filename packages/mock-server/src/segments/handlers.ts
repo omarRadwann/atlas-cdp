@@ -135,7 +135,9 @@ export const handlers: AnyHandler[] = [
   http.delete<IdParams>(
     '*/api/segments/:id',
     apiRoute<IdParams>({ permission: 'segments:write' }, ({ params }) =>
-      deleteSegment(params.id) ? new HttpResponse(null, { status: 204 }) : errorResponse(404, 'not_found', 'No such segment.'),
+      deleteSegment(params.id)
+        ? new HttpResponse(null, { status: 204 })
+        : errorResponse(404, 'not_found', 'No such segment.'),
     ),
   ),
 

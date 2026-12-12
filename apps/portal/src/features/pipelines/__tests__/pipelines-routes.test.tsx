@@ -70,7 +70,11 @@ describe('pipeline list', () => {
   });
 
   it('opens pre-filled from the segment link and writes into that segment', async () => {
-    const { user, router } = await renderWithProviders({ route: '/pipelines?segment=Gold%20fans', role: 'analyst', features });
+    const { user, router } = await renderWithProviders({
+      route: '/pipelines?segment=Gold%20fans',
+      role: 'analyst',
+      features,
+    });
     const dialog = await screen.findByRole('dialog', { name: 'New pipeline' });
     expect(within(dialog).getByRole('textbox', { name: 'Name' })).toHaveValue('Feed: Gold fans');
     await user.click(within(dialog).getByRole('button', { name: 'Create' }));

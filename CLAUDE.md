@@ -8,6 +8,7 @@ Read these before writing code, and follow them exactly:
 3. `docs/BUILD-PLAN.md`: phases, scope and acceptance checks. Build only your phase.
 
 Rules:
+
 - TypeScript strict. No `any` (use `unknown` and narrow). No `@ts-ignore`.
 - pnpm only. Use the latest stable versions; read current library docs before using an API.
 - A feature touches only its own folder. Shared files are changed only in the phase that owns them.

@@ -57,9 +57,10 @@ export function buildSummary(range: MetricsSummary['range'], now: number): Metri
   const totalEvents = Math.round(kpis.events.value * RANGE_SECONDS[range]);
 
   // Same cast reason: the entries come from the complete CHANNELS list.
-  const byChannel = Object.fromEntries(
-    CHANNELS.map((c) => [c, Math.round(totalEvents * CHANNEL_SHARE[c])]),
-  ) as Record<Channel, number>;
+  const byChannel = Object.fromEntries(CHANNELS.map((c) => [c, Math.round(totalEvents * CHANNEL_SHARE[c])])) as Record<
+    Channel,
+    number
+  >;
 
   // A slow drift per minute so the table moves a little between refetches.
   const minute = Math.floor(now / 60_000);

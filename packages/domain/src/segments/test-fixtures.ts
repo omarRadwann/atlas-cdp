@@ -32,7 +32,12 @@ export function makeCustomer(overrides: Partial<Customer> = {}): Customer {
     consent: { email: true, sms: false, ads: true },
     tags: ['vip', 'newsletter'],
     identifiers: [
-      { type: 'email', id: makeIdentityNodeId('idn_1_0'), value: 'layla.haddad1@mail.test', firstSeenAt: '2025-06-15T08:00:00.000Z' },
+      {
+        type: 'email',
+        id: makeIdentityNodeId('idn_1_0'),
+        value: 'layla.haddad1@mail.test',
+        firstSeenAt: '2025-06-15T08:00:00.000Z',
+      },
     ],
     ...overrides,
   };

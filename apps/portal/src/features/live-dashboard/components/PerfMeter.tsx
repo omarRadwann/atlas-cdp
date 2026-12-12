@@ -87,7 +87,10 @@ export function PerfMeter({ naive }: { naive: boolean }) {
   const rows: [string, string][] = view
     ? [
         [t('meter.fps'), f.integer.format(view.fps)],
-        [t('meter.longFrames'), `${f.integer.format(view.longFrames)} (${t('meter.worst', { ms: f.integer.format(view.worstFrameMs) })})`],
+        [
+          t('meter.longFrames'),
+          `${f.integer.format(view.longFrames)} (${t('meter.worst', { ms: f.integer.format(view.worstFrameMs) })})`,
+        ],
         [t('meter.renders'), f.integer.format(view.rendersPerSecond)],
         [t('meter.updates'), f.integer.format(view.updatesPerSecond)],
         [t('meter.messages'), f.integer.format(view.messagesPerSecond)],

@@ -11,7 +11,8 @@
 import { describe, expect, it } from 'vitest';
 import { initialWizardState, stepIndex, wizardReducer, type WizardEvent, type WizardState } from '../wizard-machine.ts';
 
-const run = (events: readonly WizardEvent[], from: WizardState = initialWizardState) => events.reduce(wizardReducer, from);
+const run = (events: readonly WizardEvent[], from: WizardState = initialWizardState) =>
+  events.reduce(wizardReducer, from);
 
 describe('wizard machine', () => {
   it('walks forward and remembers the furthest step', () => {

@@ -13,21 +13,21 @@ React and TypeScript front-end role.
 
 ## What is inside
 
-| Product | What you can do | Main topics |
-|---|---|---|
-| Customers | Browse 100,000 invented customers in a virtualized table, filter, open a Customer 360 profile | TanStack Query, Table and Virtual, URL state, Suspense |
-| Identity graph | Explore how emails, phones and devices link to people; merge and split with undo | React Flow, a canvas renderer, a force layout in a Web Worker |
-| Segments | Build nested AND/OR rules with live audience estimates, a 4-step wizard, autosave and conflict handling | Composite and Visitor patterns, Zustand, forms |
-| Pipelines | Draw data pipelines on a node canvas with connection rules, auto layout, copy and paste, undo, keyboard-only editing | React Flow 13, validation, Command pattern |
-| Live dashboard | Watch a stream of events with charts, pause, reconnect and resync | WebSocket, batching per animation frame, ECharts |
-| Co-pilot | Type a sentence and get a segment rule tree, with a diff and a strict check. It is a local parser, **not an AI model** | Streaming UI, guards, state machine |
-| Learn | 74 lessons with live demos, interview answers and links to the real code, plus a topics map | React internals, TypeScript, patterns, testing |
+| Product        | What you can do                                                                                                        | Main topics                                                   |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Customers      | Browse 100,000 invented customers in a virtualized table, filter, open a Customer 360 profile                          | TanStack Query, Table and Virtual, URL state, Suspense        |
+| Identity graph | Explore how emails, phones and devices link to people; merge and split with undo                                       | React Flow, a canvas renderer, a force layout in a Web Worker |
+| Segments       | Build nested AND/OR rules with live audience estimates, a 4-step wizard, autosave and conflict handling                | Composite and Visitor patterns, Zustand, forms                |
+| Pipelines      | Draw data pipelines on a node canvas with connection rules, auto layout, copy and paste, undo, keyboard-only editing   | React Flow 13, validation, Command pattern                    |
+| Live dashboard | Watch a stream of events with charts, pause, reconnect and resync                                                      | WebSocket, batching per animation frame, ECharts              |
+| Co-pilot       | Type a sentence and get a segment rule tree, with a diff and a strict check. It is a local parser, **not an AI model** | Streaming UI, guards, state machine                           |
+| Learn          | 74 lessons with live demos, interview answers and links to the real code, plus a topics map                            | React internals, TypeScript, patterns, testing                |
 
-| | |
-|---|---|
-| ![Customers](docs/screenshots/customers.png) | ![Segment builder](docs/screenshots/segment-builder.png) |
-| ![Pipeline editor](docs/screenshots/pipeline-editor.png) | ![Live dashboard](docs/screenshots/live-dashboard.png) |
-| ![Co-pilot](docs/screenshots/copilot.png) | ![Learn topics map](docs/screenshots/learn-topics.png) |
+|                                                          |                                                          |
+| -------------------------------------------------------- | -------------------------------------------------------- |
+| ![Customers](docs/screenshots/customers.png)             | ![Segment builder](docs/screenshots/segment-builder.png) |
+| ![Pipeline editor](docs/screenshots/pipeline-editor.png) | ![Live dashboard](docs/screenshots/live-dashboard.png)   |
+| ![Co-pilot](docs/screenshots/copilot.png)                | ![Learn topics map](docs/screenshots/learn-topics.png)   |
 
 ## Run it
 
@@ -40,16 +40,16 @@ pnpm dev            # http://localhost:5173/atlas-cdp/
 
 Sign in with any role (admin, marketer, analyst, viewer); each role sees different products and actions.
 
-| Command | What it does |
-|---|---|
-| `pnpm typecheck` | TypeScript, strict, every package |
-| `pnpm lint` | ESLint with zero warnings allowed (includes import boundaries and a11y rules) |
-| `pnpm test` | Vitest: domain unit tests, mock server tests, design system and portal integration tests |
-| `pnpm build` | Production build into `apps/portal/dist` |
-| `pnpm size` | Bundle budget check on the build (first-load JS and CSS, heavy chunks stay lazy) |
-| `pnpm test:e2e` | Playwright against the production build, with axe on every route |
-| `pnpm storybook` | The design system catalogue |
-| `pnpm analyze` | Build with a bundle treemap (`apps/portal/stats.html`) |
+| Command          | What it does                                                                             |
+| ---------------- | ---------------------------------------------------------------------------------------- |
+| `pnpm typecheck` | TypeScript, strict, every package                                                        |
+| `pnpm lint`      | ESLint with zero warnings allowed (includes import boundaries and a11y rules)            |
+| `pnpm test`      | Vitest: domain unit tests, mock server tests, design system and portal integration tests |
+| `pnpm build`     | Production build into `apps/portal/dist`                                                 |
+| `pnpm size`      | Bundle budget check on the build (first-load JS and CSS, heavy chunks stay lazy)         |
+| `pnpm test:e2e`  | Playwright against the production build, with axe on every route                         |
+| `pnpm storybook` | The design system catalogue                                                              |
+| `pnpm analyze`   | Build with a bundle treemap (`apps/portal/stats.html`)                                   |
 
 ## Architecture in short
 
@@ -104,19 +104,19 @@ Read more:
 The Learn hub has a **topics map** (`/learn/topics`) that links each line of a senior front-end
 job description to the screens, files and lessons that show it:
 
-| Topic | Where to look |
-|---|---|
-| Multi-product portal, feature toggles, shared workflows | `shared/feature/manifest.ts`, `app/features/registry.ts`, `shell/`, `app/guards/` |
-| Identity graph, segment builder, real-time dashboards | `features/identity-graph`, `features/segments`, `features/live-dashboard` |
-| Accessible, reusable design system | `packages/ui` |
-| Virtualization, code splitting, lazy loading, rendering | `InfiniteCustomerList.tsx`, canvas renderer, layout worker, `vite.config.ts` |
-| Complex forms, multi-step flows | segment wizard and `wizard-machine.ts`, pipeline `SchemaForm.tsx` |
-| Unit, integration and E2E tests | `packages/domain` tests, `features/*/__tests__`, `apps/portal/e2e` |
-| Node-based UIs (React Flow) | `features/pipelines`, identity graph `renderers/flow` |
-| Complex state with real-time sync | `app/store`, feature `store.ts` files, `shared/realtime` |
-| Advanced TypeScript | `packages/domain/src/core`, `segments/types.ts`, `learn/types.ts` |
-| React internals | Customer 360 Suspense panels, `useDeferredValue` search, Learn react-internals track |
-| Jest, RTL, Playwright, Cypress | Vitest (Jest-style API) with RTL, Playwright; Cypress is not used |
+| Topic                                                   | Where to look                                                                        |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Multi-product portal, feature toggles, shared workflows | `shared/feature/manifest.ts`, `app/features/registry.ts`, `shell/`, `app/guards/`    |
+| Identity graph, segment builder, real-time dashboards   | `features/identity-graph`, `features/segments`, `features/live-dashboard`            |
+| Accessible, reusable design system                      | `packages/ui`                                                                        |
+| Virtualization, code splitting, lazy loading, rendering | `InfiniteCustomerList.tsx`, canvas renderer, layout worker, `vite.config.ts`         |
+| Complex forms, multi-step flows                         | segment wizard and `wizard-machine.ts`, pipeline `SchemaForm.tsx`                    |
+| Unit, integration and E2E tests                         | `packages/domain` tests, `features/*/__tests__`, `apps/portal/e2e`                   |
+| Node-based UIs (React Flow)                             | `features/pipelines`, identity graph `renderers/flow`                                |
+| Complex state with real-time sync                       | `app/store`, feature `store.ts` files, `shared/realtime`                             |
+| Advanced TypeScript                                     | `packages/domain/src/core`, `segments/types.ts`, `learn/types.ts`                    |
+| React internals                                         | Customer 360 Suspense panels, `useDeferredValue` search, Learn react-internals track |
+| Jest, RTL, Playwright, Cypress                          | Vitest (Jest-style API) with RTL, Playwright; Cypress is not used                    |
 
 ## Notes
 

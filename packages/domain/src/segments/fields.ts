@@ -24,7 +24,14 @@ import type { FieldType, Localized, OperatorFor } from './types.ts';
 export const TAGS_FOR_SEGMENTS = ['vip', 'new', 'churn-risk', 'newsletter', 'app-user', 'high-value', 'promo'] as const;
 
 /** All field types, in menu order. */
-export const FIELD_TYPES = ['string', 'number', 'date', 'enum', 'boolean', 'event'] as const satisfies readonly FieldType[];
+export const FIELD_TYPES = [
+  'string',
+  'number',
+  'date',
+  'enum',
+  'boolean',
+  'event',
+] as const satisfies readonly FieldType[];
 
 /**
  * Operators per field type, in menu order.
@@ -166,27 +173,33 @@ export const SEGMENT_FIELDS: readonly SegmentFieldDef[] = [
     category: 'consent',
     label: { en: 'Email consent', ar: 'الموافقة على البريد' },
   },
-  { key: 'consent.sms', type: 'boolean', category: 'consent', label: { en: 'SMS consent', ar: 'الموافقة على الرسائل' } },
+  {
+    key: 'consent.sms',
+    type: 'boolean',
+    category: 'consent',
+    label: { en: 'SMS consent', ar: 'الموافقة على الرسائل' },
+  },
   {
     key: 'consent.ads',
     type: 'boolean',
     category: 'consent',
     label: { en: 'Ads consent', ar: 'الموافقة على الإعلانات' },
   },
-  ...EVENT_TYPES.map(
-    (type): SegmentFieldDef => ({
-      key: `${EVENT_FIELD_PREFIX}${type}`,
-      type: 'event',
-      category: 'events',
-      label: EVENT_LABELS[type],
-    }),
-  ),
+  ...EVENT_TYPES.map((type): SegmentFieldDef => ({
+    key: `${EVENT_FIELD_PREFIX}${type}`,
+    type: 'event',
+    category: 'events',
+    label: EVENT_LABELS[type],
+  })),
 ];
 
 /**
  * Finds a field definition by key in a catalog (the built-in one by default).
  * @example findField('tier')?.options?.length // 4
  */
-export function findField(key: string, fields: readonly SegmentFieldDef[] = SEGMENT_FIELDS): SegmentFieldDef | undefined {
+export function findField(
+  key: string,
+  fields: readonly SegmentFieldDef[] = SEGMENT_FIELDS,
+): SegmentFieldDef | undefined {
   return fields.find((field) => field.key === key);
 }

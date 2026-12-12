@@ -181,11 +181,16 @@ function Demo() {
         >
           Redraw
         </Button>
-        <Badge tone="outline">{renderer === 'canvas' ? '1 element' : `${count.toLocaleString('en-US')} elements`}</Badge>
+        <Badge tone="outline">
+          {renderer === 'canvas' ? '1 element' : `${count.toLocaleString('en-US')} elements`}
+        </Badge>
       </Toolbar>
       <div className="flex flex-wrap gap-2" aria-live="polite">
         <Stat label="Render + commit (measured)" value={<output ref={commitOutput}>none yet</output>} />
-        <Stat label="Until after next frame (measured, approximate)" value={<output ref={frameOutput}>none yet</output>} />
+        <Stat
+          label="Until after next frame (measured, approximate)"
+          value={<output ref={frameOutput}>none yet</output>}
+        />
       </div>
       {/* dir="ltr": a plot is not mirrored in RTL, so all three renderers agree. */}
       <div
@@ -210,18 +215,16 @@ function Demo() {
 function Explanation() {
   return (
     <Prose>
-      <p>
-        The browser can draw a picture in three common ways. They have very different costs.
-      </p>
+      <p>The browser can draw a picture in three common ways. They have very different costs.</p>
       <ul>
         <li>
-          <strong>DOM</strong> (<code>div</code>, <code>span</code>): one element per item. Each one has style,
-          layout and an accessibility node. Best for text, forms, and up to a few thousand items.
+          <strong>DOM</strong> (<code>div</code>, <code>span</code>): one element per item. Each one has style, layout
+          and an accessibility node. Best for text, forms, and up to a few thousand items.
         </li>
         <li>
-          <strong>SVG</strong>: one element per shape, but with scalable vector graphics, paths and transforms. Good
-          for charts, icons and small graphs (up to a few thousand shapes). Every shape is still a node you can style
-          and attach events to.
+          <strong>SVG</strong>: one element per shape, but with scalable vector graphics, paths and transforms. Good for
+          charts, icons and small graphs (up to a few thousand shapes). Every shape is still a node you can style and
+          attach events to.
         </li>
         <li>
           <strong>Canvas</strong>: one element with a bitmap. You draw with commands (<code>fillRect</code>,{' '}
@@ -259,11 +262,11 @@ const commitMs = performance.now() - startedAt.current;`}
       />
       <h3>Where Atlas uses it</h3>
       <p>
-        The identity graph has two renderers behind one interface: React Flow (DOM and SVG, offered up to 2,000
-        nodes) and a canvas renderer with its own camera and hit testing for big graphs. Its FPS meter lets you feel
-        the difference. The live dashboard draws its streaming line chart with ECharts and the canvas renderer, and
-        pushes new points with <code>setOption</code>, not React state. Small diagrams and tables stay in the DOM,
-        where events and accessibility come for free.
+        The identity graph has two renderers behind one interface: React Flow (DOM and SVG, offered up to 2,000 nodes)
+        and a canvas renderer with its own camera and hit testing for big graphs. Its FPS meter lets you feel the
+        difference. The live dashboard draws its streaming line chart with ECharts and the canvas renderer, and pushes
+        new points with <code>setOption</code>, not React state. Small diagrams and tables stay in the DOM, where events
+        and accessibility come for free.
       </p>
       <p>
         <strong>Honest note:</strong> this demo does not claim a ratio. Your computer produces the numbers; try 20,000
@@ -278,15 +281,28 @@ export default defineLesson({
   track: 'performance',
   title: 'Canvas vs SVG vs DOM',
   summary: 'Draw the same N points as DOM nodes, SVG circles and a canvas, and compare the measured render time.',
-  sayIt: 'DOM and SVG cost one node per item, while canvas is one node and costs only my drawing loop, so I choose by how many things I draw.',
+  sayIt:
+    'DOM and SVG cost one node per item, while canvas is one node and costs only my drawing loop, so I choose by how many things I draw.',
   order: 50,
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'apps/portal/src/features/learn/lessons/performance/virtualization.lesson.tsx', note: 'The other way to handle many rows: render fewer DOM nodes.' },
-    { path: 'apps/portal/src/features/identity-graph/renderers/registry.ts', note: 'Two graph renderers (React Flow and canvas), each a lazy chunk with a node limit.' },
-    { path: 'apps/portal/src/features/identity-graph/renderers/canvas/CanvasRenderer.tsx', note: 'The canvas renderer: one element, its own hit testing and keyboard support.' },
-    { path: 'apps/portal/src/features/live-dashboard/components/LiveLineChart.tsx', note: 'An ECharts canvas chart fed by setOption from a store subscription.' },
+    {
+      path: 'apps/portal/src/features/learn/lessons/performance/virtualization.lesson.tsx',
+      note: 'The other way to handle many rows: render fewer DOM nodes.',
+    },
+    {
+      path: 'apps/portal/src/features/identity-graph/renderers/registry.ts',
+      note: 'Two graph renderers (React Flow and canvas), each a lazy chunk with a node limit.',
+    },
+    {
+      path: 'apps/portal/src/features/identity-graph/renderers/canvas/CanvasRenderer.tsx',
+      note: 'The canvas renderer: one element, its own hit testing and keyboard support.',
+    },
+    {
+      path: 'apps/portal/src/features/live-dashboard/components/LiveLineChart.tsx',
+      note: 'An ECharts canvas chart fed by setOption from a store subscription.',
+    },
   ],
   questions: [
     {

@@ -143,7 +143,9 @@ function Demo() {
   const [requests, setRequests] = useState<readonly string[]>([]);
   // One instance of each, made once. The remote one writes into the request log.
   const [memoryRepo] = useState(() => new InMemoryCustomerRepository());
-  const [remoteRepo] = useState(() => new SimulatedRemoteCustomerRepository((line) => setRequests((l) => [...l, line])));
+  const [remoteRepo] = useState(
+    () => new SimulatedRemoteCustomerRepository((line) => setRequests((l) => [...l, line])),
+  );
 
   useEffect(() => () => remoteRepo.dispose(), [remoteRepo]);
 
@@ -155,10 +157,20 @@ function Demo() {
       instructions="Search with the in-memory repository, then switch to the simulated remote one. The component code is identical; only the repo changes."
     >
       <Toolbar label="Repository">
-        <Button size="sm" variant={mode === 'memory' ? 'primary' : 'outline'} aria-pressed={mode === 'memory'} onClick={() => setMode('memory')}>
+        <Button
+          size="sm"
+          variant={mode === 'memory' ? 'primary' : 'outline'}
+          aria-pressed={mode === 'memory'}
+          onClick={() => setMode('memory')}
+        >
           In memory
         </Button>
-        <Button size="sm" variant={mode === 'remote' ? 'primary' : 'outline'} aria-pressed={mode === 'remote'} onClick={() => setMode('remote')}>
+        <Button
+          size="sm"
+          variant={mode === 'remote' ? 'primary' : 'outline'}
+          aria-pressed={mode === 'remote'}
+          onClick={() => setMode('remote')}
+        >
           Simulated remote
         </Button>
         <Stat label="Requests logged" value={requests.length} />
@@ -194,8 +206,7 @@ function Explanation() {
         <li>
           Honest note: Atlas&apos;s <code>api.ts</code> is a module of plain functions, not a class behind a{' '}
           <code>CustomerRepository</code> interface like the demo. The swap point is the <code>HttpClient</code>. In
-          tests the same functions talk to the in-browser mock back end through MSW, so component tests do not
-          change.
+          tests the same functions talk to the in-browser mock back end through MSW, so component tests do not change.
         </li>
       </ul>
       <Compare
@@ -246,9 +257,15 @@ export default defineLesson({
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'apps/portal/src/shared/api/http-client.ts', note: 'The HttpClient interface that every feature api.ts depends on.' },
+    {
+      path: 'apps/portal/src/shared/api/http-client.ts',
+      note: 'The HttpClient interface that every feature api.ts depends on.',
+    },
     { path: 'docs/FOUNDATION-GUIDE.md', note: 'How the shared API layer and features fit together.' },
-    { path: 'apps/portal/src/features/customers/api.ts', note: 'The customers repository: query keys, query options and write functions.' },
+    {
+      path: 'apps/portal/src/features/customers/api.ts',
+      note: 'The customers repository: query keys, query options and write functions.',
+    },
     { path: 'apps/portal/src/features/segments/api.ts', note: 'The same shape for segments.' },
   ],
   questions: [

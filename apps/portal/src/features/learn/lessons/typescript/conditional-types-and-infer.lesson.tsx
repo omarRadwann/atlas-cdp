@@ -208,8 +208,8 @@ type Route<T>       = T extends \`/\${infer Section}/\${string}\` ? Section : ne
       <h3>Reading the built-ins</h3>
       <p>
         <code>ReturnType</code>, <code>Parameters</code>, <code>Awaited</code> (recursive), <code>Extract</code> and{' '}
-        <code>Exclude</code> are all conditional types in <code>lib.es5.d.ts</code>. <code>NonNullable</code> used to
-        be one too; since TypeScript 4.8 it is simply <code>T &amp; &#123;&#125;</code>. zod&apos;s{' '}
+        <code>Exclude</code> are all conditional types in <code>lib.es5.d.ts</code>. <code>NonNullable</code> used to be
+        one too; since TypeScript 4.8 it is simply <code>T &amp; &#123;&#125;</code>. zod&apos;s{' '}
         <code>z.infer&lt;typeof schema&gt;</code> and <code>z.output&lt;S&gt;</code> are too. Atlas uses{' '}
         <code>z.output&lt;S&gt;</code> as the return type of every HTTP call.
       </p>

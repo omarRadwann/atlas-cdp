@@ -10,8 +10,8 @@
  *        `explanation` and `demo` are components: the explanation is JSX (or MDX compiled to
  *        a component); the demo is a live, interactive component the reader can change.
  *        `sourceLinks` point at real files in this repo ("View source").
- * TRADE-OFF  Components instead of strings make lessons heavier to load, so the Learn feature
- *        is one lazy chunk.
+ * TRADE-OFF  Components instead of strings make lessons heavier to load, so each lesson is its
+ *        own lazy chunk, and lists use only `LessonMeta`.
  * SAY IT "A template literal type ties the lesson id to its track at compile time."
  * SEE    apps/portal/src/features/learn/registry.ts, docs/TEACHING-STANDARD.md
  */
@@ -82,6 +82,15 @@ export interface Lesson<T extends Track = Track> {
 export function defineLesson<const T extends Track>(lesson: Lesson<T>): Lesson<T> {
   return lesson;
 }
+
+/**
+ * The light part of a lesson: what lists, search, the sidebar and prev/next need.
+ * WHY a separate type: the index loads these fields for every lesson up front (a few kB), and the
+ * heavy fields (explanation, demo, questions) load only when a lesson is opened.
+ * The build reads them from each lesson file (apps/portal/scripts/lesson-meta-plugin.ts), so in a
+ * lesson they must be plain literals.
+ */
+export type LessonMeta = Pick<Lesson, 'id' | 'track' | 'title' | 'summary' | 'order'>;
 
 /** The module shape of a `*.lesson.tsx` file. */
 export interface LessonModule {

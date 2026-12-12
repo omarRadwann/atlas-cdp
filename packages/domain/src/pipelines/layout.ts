@@ -82,9 +82,11 @@ export const layeredLayout: LayoutStrategy = {
 
     const horizontal = options.direction === 'LR';
     // Size of a rank along the flow direction: its widest (LR) or tallest (TB) node.
-    const rankDepth = (list: readonly LayoutNodeInput[]) => Math.max(0, ...list.map((n) => (horizontal ? n.width : n.height)));
+    const rankDepth = (list: readonly LayoutNodeInput[]) =>
+      Math.max(0, ...list.map((n) => (horizontal ? n.width : n.height)));
     const span = (list: readonly LayoutNodeInput[]) =>
-      list.reduce((total, n) => total + (horizontal ? n.height : n.width), 0) + options.nodeGap * Math.max(0, list.length - 1);
+      list.reduce((total, n) => total + (horizontal ? n.height : n.width), 0) +
+      options.nodeGap * Math.max(0, list.length - 1);
     const tallest = Math.max(0, ...[...byRank.values()].map(span));
 
     const positions = new Map<string, XYPosition>();

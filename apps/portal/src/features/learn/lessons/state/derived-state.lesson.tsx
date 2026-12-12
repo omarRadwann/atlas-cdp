@@ -142,16 +142,16 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        <strong>Derived state</strong> is any value you can calculate from other state or props: a total, a
-        filtered list, a flag such as &quot;is the pipeline valid?&quot;. ARCHITECTURE.md section 6 gives it one home:
-        computed during render or in a selector. The rule is short: <strong>never store what you can compute</strong>.
+        <strong>Derived state</strong> is any value you can calculate from other state or props: a total, a filtered
+        list, a flag such as &quot;is the pipeline valid?&quot;. ARCHITECTURE.md section 6 gives it one home: computed
+        during render or in a selector. The rule is short: <strong>never store what you can compute</strong>.
       </p>
       <h3>Why a stored copy is a bug waiting to happen</h3>
       <ul>
         <li>
-          React renders once with the new list and the <em>old</em> copy. Only after that does the effect run and
-          set the copy. That is always a second render. The user can also see a frame with the wrong value: after a
-          click React often runs the effect before the paint, but in other cases it runs after the paint.
+          React renders once with the new list and the <em>old</em> copy. Only after that does the effect run and set
+          the copy. That is always a second render. The user can also see a frame with the wrong value: after a click
+          React often runs the effect before the paint, but in other cases it runs after the paint.
         </li>
         <li>You must remember to sync in every place the source can change. One missed place is a bug.</li>
         <li>
@@ -173,9 +173,9 @@ const total2 = useMemo(() => expensiveSum(items), [items]);`}
       />
       <h3>How Atlas uses it</h3>
       <p>
-        Redux selectors such as <code>selectFlagEnabled</code> and <code>useHasPermission</code> compute their
-        answer from the store; nothing is copied. Query data is read from the query and filtered during render. The
-        URL holds the filters, and the visible list is derived from both.
+        Redux selectors such as <code>selectFlagEnabled</code> and <code>useHasPermission</code> compute their answer
+        from the store; nothing is copied. Query data is read from the query and filtered during render. The URL holds
+        the filters, and the visible list is derived from both.
       </p>
       <p>
         <strong>PITFALL:</strong> <code>useState(props.value)</code> only reads the prop on the first render. Later
@@ -190,14 +190,18 @@ export default defineLesson({
   id: 'state/derived-state',
   track: 'state',
   title: 'Derived state',
-  summary: 'Why a value that can be computed should not be stored, and how an effect-synced copy causes extra renders and stale frames.',
+  summary:
+    'Why a value that can be computed should not be stored, and how an effect-synced copy causes extra renders and stale frames.',
   sayIt: 'Never store what you can compute: derive it during render, and reach for useMemo only if it is slow.',
   order: 60,
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
     { path: 'docs/ARCHITECTURE.md', note: 'Section 6: derived state is computed during render or in a selector.' },
-    { path: 'apps/portal/src/app/store/hooks.ts', note: 'useHasPermission and useFlag compute a boolean from the store, with no copy.' },
+    {
+      path: 'apps/portal/src/app/store/hooks.ts',
+      note: 'useHasPermission and useFlag compute a boolean from the store, with no copy.',
+    },
     { path: 'apps/portal/src/app/store/flags-slice.ts', note: 'selectFlagEnabled: a selector, not stored state.' },
   ],
   questions: [

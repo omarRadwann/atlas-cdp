@@ -43,7 +43,16 @@ export interface CompareProps {
  *   note="The node types object moved outside the component, so nodes stop remounting."
  * />
  */
-export function Compare({ before, after, beforeNote, afterNote, beforeLabel, afterLabel, note, className }: CompareProps) {
+export function Compare({
+  before,
+  after,
+  beforeNote,
+  afterNote,
+  beforeLabel,
+  afterLabel,
+  note,
+  className,
+}: CompareProps) {
   const { t } = useTranslation('learn');
   const [side, setSide] = useState<'before' | 'after'>('before');
   const labels = {

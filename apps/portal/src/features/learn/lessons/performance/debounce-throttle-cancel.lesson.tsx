@@ -91,7 +91,16 @@ function isAbortError(error: unknown): boolean {
 
 // ---- A simulated slow search ---------------------------------------------------------------
 
-const NAMES = ['Amira Hassan', 'Amir Khalil', 'Bruno Silva', 'Chen Wei', 'Dalia Nasser', 'Farah Aziz', 'Hana Sato', 'Noor Haddad'] as const;
+const NAMES = [
+  'Amira Hassan',
+  'Amir Khalil',
+  'Bruno Silva',
+  'Chen Wei',
+  'Dalia Nasser',
+  'Farah Aziz',
+  'Hana Sato',
+  'Noor Haddad',
+] as const;
 
 interface SearchAnswer {
   readonly query: string;
@@ -200,13 +209,20 @@ function createLab(): Lab {
           staleShown: state.staleShown + (stale ? 1 : 0),
           shownFor: answer.query,
           shownHits: answer.hits,
-          log: [...state.log, `answer #${mySequence} "${answer.query}"${stale ? '  <- STALE, shown anyway' : ''}`].slice(-12),
+          log: [
+            ...state.log,
+            `answer #${mySequence} "${answer.query}"${stale ? '  <- STALE, shown anyway' : ''}`,
+          ].slice(-12),
         });
       },
       (error: unknown) => {
         controllers.delete(controller);
         if (isAbortError(error)) {
-          update({ ...state, aborted: state.aborted + 1, log: [...state.log, `abort #${mySequence} "${query}"`].slice(-12) });
+          update({
+            ...state,
+            aborted: state.aborted + 1,
+            log: [...state.log, `abort #${mySequence} "${query}"`].slice(-12),
+          });
         }
       },
     );
@@ -355,17 +371,16 @@ function Explanation() {
       <h3>Three tools</h3>
       <ul>
         <li>
-          <strong>Debounce</strong>: wait until the user stops for N ms, then run once. Best for search and
-          autosave: only the final value matters.
+          <strong>Debounce</strong>: wait until the user stops for N ms, then run once. Best for search and autosave:
+          only the final value matters.
         </li>
         <li>
-          <strong>Throttle</strong>: run at most once every N ms during a burst. Best for scroll, resize and drag:
-          you want steady updates, not one at the end.
+          <strong>Throttle</strong>: run at most once every N ms during a burst. Best for scroll, resize and drag: you
+          want steady updates, not one at the end.
         </li>
         <li>
-          <strong>Cancel</strong>: when a new request starts, abort the old one with an{' '}
-          <code>AbortController</code>. It saves network and CPU, and a cancelled request can never overwrite newer
-          data.
+          <strong>Cancel</strong>: when a new request starts, abort the old one with an <code>AbortController</code>. It
+          saves network and CPU, and a cancelled request can never overwrite newer data.
         </li>
       </ul>
       <CodeBlock
@@ -406,8 +421,8 @@ setResults(data); // an old request rejects (ApiError kind 'aborted'), so it nev
           debounced tree in the query key of its live audience estimate (<code>useAudienceEstimate</code>).
         </li>
         <li>
-          The customer search box debounces the <em>event</em> with <code>useDebouncedCallback</code>: the write to
-          the URL waits for a pause, and the callback also has <code>flush</code> and <code>cancel</code>.
+          The customer search box debounces the <em>event</em> with <code>useDebouncedCallback</code>: the write to the
+          URL waits for a pause, and the callback also has <code>flush</code> and <code>cancel</code>.
         </li>
       </ul>
       <p>
@@ -428,10 +443,22 @@ export default defineLesson({
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'apps/portal/src/shared/api/http-client.ts', note: 'Passes an AbortSignal to fetch and treats an abort as a cancel.' },
-    { path: 'apps/portal/src/features/segments/hooks/useAudienceEstimate.ts', note: 'The debounced live audience estimate: debounced tree in the key, signal passed to fetch.' },
-    { path: 'apps/portal/src/shared/hooks/useDebouncedValue.ts', note: 'Debounce a value: the effect cleanup clears the old timer.' },
-    { path: 'apps/portal/src/shared/hooks/useDebouncedCallback.ts', note: 'Debounce an event, with stable run, flush and cancel functions.' },
+    {
+      path: 'apps/portal/src/shared/api/http-client.ts',
+      note: 'Passes an AbortSignal to fetch and treats an abort as a cancel.',
+    },
+    {
+      path: 'apps/portal/src/features/segments/hooks/useAudienceEstimate.ts',
+      note: 'The debounced live audience estimate: debounced tree in the key, signal passed to fetch.',
+    },
+    {
+      path: 'apps/portal/src/shared/hooks/useDebouncedValue.ts',
+      note: 'Debounce a value: the effect cleanup clears the old timer.',
+    },
+    {
+      path: 'apps/portal/src/shared/hooks/useDebouncedCallback.ts',
+      note: 'Debounce an event, with stable run, flush and cancel functions.',
+    },
   ],
   questions: [
     {

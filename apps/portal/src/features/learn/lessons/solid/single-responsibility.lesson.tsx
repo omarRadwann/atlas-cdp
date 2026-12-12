@@ -131,8 +131,8 @@ function Demo() {
         <div className="grid content-start gap-2 rounded-md border p-3">
           <h4 className="text-sm font-semibold text-danger">Before: one big component</h4>
           <p className="text-sm">
-            You edit <code>CustomerSearchPage.tsx</code> (fetch, filter, URL and drawing all live there). Every
-            request lands in the same 300-line file, and every edit risks the other three jobs.
+            You edit <code>CustomerSearchPage.tsx</code> (fetch, filter, URL and drawing all live there). Every request
+            lands in the same 300-line file, and every edit risks the other three jobs.
           </p>
           <Stat label="Parts touched" value="1 big file, all jobs" tone="bad" />
         </div>
@@ -236,8 +236,8 @@ function Component() {
 // parseCustomerListSearch(params): pure, unit tested`}
       />
       <p>
-        Do not split for its own sake. A 40-line component with one job is already fine. Split when you see two
-        reasons to change in one place, or when testing one job forces you to set up the others.
+        Do not split for its own sake. A 40-line component with one job is already fine. Split when you see two reasons
+        to change in one place, or when testing one job forces you to set up the others.
       </p>
     </Prose>
   );
@@ -254,12 +254,27 @@ export default defineLesson({
   demo: Demo,
   sourceLinks: [
     { path: 'docs/ARCHITECTURE.md', note: 'Section 5: the layers inside one feature.' },
-    { path: 'apps/portal/src/shared/api/http-client.ts', note: 'Only talks to the network; components never call fetch.' },
+    {
+      path: 'apps/portal/src/shared/api/http-client.ts',
+      note: 'Only talks to the network; components never call fetch.',
+    },
     { path: 'packages/domain/src/graph/graph.ts', note: 'Pure graph logic with no React, tested on its own.' },
-    { path: 'apps/portal/src/features/customers/routes/CustomerListRoute.tsx', note: 'The route composes the page from URL state; it fetches nothing.' },
-    { path: 'apps/portal/src/features/customers/hooks/useCustomerListState.ts', note: 'URL state in one hook, with pure parse and serialize functions.' },
-    { path: 'apps/portal/src/features/customers/components/CustomerGrid.tsx', note: 'The table view shared by both list modes.' },
-    { path: 'apps/portal/src/features/customers/api.ts', note: 'Query keys and query options: the data job, out of the components.' },
+    {
+      path: 'apps/portal/src/features/customers/routes/CustomerListRoute.tsx',
+      note: 'The route composes the page from URL state; it fetches nothing.',
+    },
+    {
+      path: 'apps/portal/src/features/customers/hooks/useCustomerListState.ts',
+      note: 'URL state in one hook, with pure parse and serialize functions.',
+    },
+    {
+      path: 'apps/portal/src/features/customers/components/CustomerGrid.tsx',
+      note: 'The table view shared by both list modes.',
+    },
+    {
+      path: 'apps/portal/src/features/customers/api.ts',
+      note: 'Query keys and query options: the data job, out of the components.',
+    },
   ],
   questions: [
     {

@@ -15,7 +15,13 @@
  * SEE    apps/portal/src/features/segments/components/value-editors.tsx,
  *        apps/portal/src/features/segments/components/RuleConditionRow.tsx, learn/patterns/factory-registry
  */
-import { OPERATORS, type ConditionOf, type FieldType, type OperatorFor, type SegmentFieldDef } from '@atlas/domain/segments';
+import {
+  OPERATORS,
+  type ConditionOf,
+  type FieldType,
+  type OperatorFor,
+  type SegmentFieldDef,
+} from '@atlas/domain/segments';
 import { Calendar, CircleCheck, Hash, List, MousePointerClick, Type, type LucideIcon } from 'lucide-react';
 import type { ComponentType } from 'react';
 import {

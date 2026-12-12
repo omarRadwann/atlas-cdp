@@ -197,8 +197,7 @@ function Explanation() {
           Features call <code>HttpClient</code> and <code>RealtimeClient</code> interfaces. Only{' '}
           <code>FetchHttpClient</code> knows about <code>fetch</code>; only <code>WebSocketRealtimeClient</code> knows
           about <code>WebSocket</code>. Honest note: these interfaces live in the shared layer next to their main
-          implementation, not inside each feature. The direction still holds: features never import the concrete
-          class.
+          implementation, not inside each feature. The direction still holds: features never import the concrete class.
         </li>
         <li>
           The clients are injected by context (<code>ClientsProvider</code>). Tests inject a{' '}
@@ -207,12 +206,12 @@ function Explanation() {
         <li>
           The clearest case: the pure domain package owns the <code>Scheduler</code> interface, and the portal
           implements it with <code>setTimeout</code> and <code>requestAnimationFrame</code> in{' '}
-          <code>shared/realtime/schedulers.ts</code>. The high-level code owns the abstraction; the browser detail
-          plugs in from outside. Tests pass a manual scheduler and move time by hand.
+          <code>shared/realtime/schedulers.ts</code>. The high-level code owns the abstraction; the browser detail plugs
+          in from outside. Tests pass a manual scheduler and move time by hand.
         </li>
         <li>
-          The co-pilot feature owns its <code>CopilotEngine</code> interface. The UI depends on it, and the local
-          parser engine implements it.
+          The co-pilot feature owns its <code>CopilotEngine</code> interface. The UI depends on it, and the local parser
+          engine implements it.
         </li>
       </ul>
       <Compare
@@ -236,8 +235,8 @@ function SaveNoteButton({ text }) {
 // test: render with <NotesProvider value={fakeGateway}>`}
       />
       <p>
-        Dependency inversion is the principle; dependency <em>injection</em> (props, context, constructor arguments)
-        is one way to do it. The Provider pattern lesson shows the injection part in detail.
+        Dependency inversion is the principle; dependency <em>injection</em> (props, context, constructor arguments) is
+        one way to do it. The Provider pattern lesson shows the injection part in detail.
       </p>
     </Prose>
   );
@@ -247,18 +246,38 @@ export default defineLesson({
   id: 'solid/dependency-inversion',
   track: 'solid',
   title: 'D: Dependency inversion',
-  summary: 'Features depend on interfaces they own (HttpClient, RealtimeClient); the transport is injected and swappable.',
-  sayIt: 'High-level code owns the interface and low-level code implements it, so we swap the network without touching features.',
+  summary:
+    'Features depend on interfaces they own (HttpClient, RealtimeClient); the transport is injected and swappable.',
+  sayIt:
+    'High-level code owns the interface and low-level code implements it, so we swap the network without touching features.',
   order: 50,
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'apps/portal/src/shared/api/http-client.ts', note: 'The HttpClient interface and the fetch implementation.' },
-    { path: 'apps/portal/src/shared/api/clients-context.ts', note: 'Clients are injected by context; features never create them.' },
-    { path: 'apps/portal/src/shared/test/render.tsx', note: 'Tests inject a FakeRealtimeClient through the same context.' },
-    { path: 'packages/domain/src/batching/scheduler.ts', note: 'The domain owns the Scheduler interface (and a manual one for tests).' },
-    { path: 'apps/portal/src/shared/realtime/schedulers.ts', note: 'The browser implementations of Scheduler, plugged in by the app.' },
-    { path: 'apps/portal/src/features/copilot/engine/types.ts', note: 'CopilotEngine: an interface owned by the feature that uses it.' },
+    {
+      path: 'apps/portal/src/shared/api/http-client.ts',
+      note: 'The HttpClient interface and the fetch implementation.',
+    },
+    {
+      path: 'apps/portal/src/shared/api/clients-context.ts',
+      note: 'Clients are injected by context; features never create them.',
+    },
+    {
+      path: 'apps/portal/src/shared/test/render.tsx',
+      note: 'Tests inject a FakeRealtimeClient through the same context.',
+    },
+    {
+      path: 'packages/domain/src/batching/scheduler.ts',
+      note: 'The domain owns the Scheduler interface (and a manual one for tests).',
+    },
+    {
+      path: 'apps/portal/src/shared/realtime/schedulers.ts',
+      note: 'The browser implementations of Scheduler, plugged in by the app.',
+    },
+    {
+      path: 'apps/portal/src/features/copilot/engine/types.ts',
+      note: 'CopilotEngine: an interface owned by the feature that uses it.',
+    },
   ],
   questions: [
     {

@@ -36,7 +36,11 @@ export function describeIssue(
     case 'type-mismatch':
       return {
         key: 'issues.typeMismatch',
-        values: { node: labelOf(issue.nodeId), from: portType(issue.from), accepts: issue.accepts.map(portType).join(' / ') },
+        values: {
+          node: labelOf(issue.nodeId),
+          from: portType(issue.from),
+          accepts: issue.accepts.map(portType).join(' / '),
+        },
       };
     case 'missing-input':
       return { key: 'issues.missingInput', values: { node: labelOf(issue.nodeId), port: portName(issue.port) } };

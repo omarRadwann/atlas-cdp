@@ -91,7 +91,8 @@ export function getPipeline(id: string): Pipeline | undefined {
  */
 export function createPipeline(name: string, template: 'blank' | 'starter', segmentName?: string): Pipeline {
   const id: PipelineId = makePipelineId(`pip_${nanoid(8)}`);
-  const graph: PipelineGraph = template === 'starter' ? starterGraph(name, segmentName) : { name, nodes: [], edges: [] };
+  const graph: PipelineGraph =
+    template === 'starter' ? starterGraph(name, segmentName) : { name, nodes: [], edges: [] };
   const pipeline: Pipeline = { id, version: 1, updatedAt: new Date().toISOString(), ...graph };
   pipelines.set(id, pipeline);
   persist();

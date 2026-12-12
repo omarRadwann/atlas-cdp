@@ -33,7 +33,12 @@ export type SaveStatus =
   | { readonly kind: 'idle' }
   | { readonly kind: 'saving' }
   | { readonly kind: 'saved' }
-  | { readonly kind: 'error'; readonly message: string; readonly failedRoot?: unknown; readonly failedDetails?: unknown }
+  | {
+      readonly kind: 'error';
+      readonly message: string;
+      readonly failedRoot?: unknown;
+      readonly failedDetails?: unknown;
+    }
   | { readonly kind: 'conflict' };
 
 /** The editable details of a saved segment. @example detailsOf(segment) */

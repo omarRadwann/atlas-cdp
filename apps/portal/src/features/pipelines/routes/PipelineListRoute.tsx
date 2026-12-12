@@ -90,7 +90,9 @@ function NewPipelineDialog({ segmentName }: { readonly segmentName: string | nul
         <form className="grid gap-4" onSubmit={onSubmit} noValidate>
           <DialogTitle>{t('list.newTitle')}</DialogTitle>
           <DialogDescription>
-            {segmentName === null ? t('list.newDescription') : t('list.fromSegment.description', { segment: segmentName })}
+            {segmentName === null
+              ? t('list.newDescription')
+              : t('list.fromSegment.description', { segment: segmentName })}
           </DialogDescription>
           <FormField label={t('list.name')} error={error} required>
             {(control) => (
@@ -160,7 +162,11 @@ export function Component() {
           </h1>
           <p className="text-sm text-muted-foreground">{t('description')}</p>
         </div>
-        {canWrite ? <NewPipelineDialog segmentName={segmentName} /> : <Badge tone="neutral">{t('list.readOnly')}</Badge>}
+        {canWrite ? (
+          <NewPipelineDialog segmentName={segmentName} />
+        ) : (
+          <Badge tone="neutral">{t('list.readOnly')}</Badge>
+        )}
       </div>
 
       {query.isPending ? (
@@ -185,7 +191,10 @@ export function Component() {
               <Card className="relative h-full transition-colors hover:bg-muted/50">
                 <CardHeader>
                   <CardTitle as="h2" className="text-base">
-                    <Link to={`/pipelines/${pipeline.id}`} className="after:absolute after:inset-0 focus-visible:underline">
+                    <Link
+                      to={`/pipelines/${pipeline.id}`}
+                      className="after:absolute after:inset-0 focus-visible:underline"
+                    >
                       {pipeline.name}
                     </Link>
                   </CardTitle>

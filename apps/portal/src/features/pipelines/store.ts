@@ -174,7 +174,11 @@ export function createEditorStore(options: CreateEditorStoreOptions): EditorStor
     /** The single door for undoable changes. */
     const run = (command: EditorCommand) => {
       if (get().readOnly) return;
-      set((state) => ({ ...history.execute(graphOf(state), command), revision: state.revision + 1, ...historyFlags() }));
+      set((state) => ({
+        ...history.execute(graphOf(state), command),
+        revision: state.revision + 1,
+        ...historyFlags(),
+      }));
     };
 
     const positionsOf = (ids: Iterable<string>): Map<string, XYPosition> => {
@@ -185,7 +189,9 @@ export function createEditorStore(options: CreateEditorStoreOptions): EditorStor
     const removeNodesAndTheirEdges = (nodeIds: ReadonlySet<string>, extraEdgeIds: ReadonlySet<string> = new Set()) => {
       const { nodes, edges } = get();
       const removedNodes = nodes.filter((n) => nodeIds.has(n.id));
-      const removedEdges = edges.filter((e) => extraEdgeIds.has(e.id) || nodeIds.has(e.source) || nodeIds.has(e.target));
+      const removedEdges = edges.filter(
+        (e) => extraEdgeIds.has(e.id) || nodeIds.has(e.source) || nodeIds.has(e.target),
+      );
       if (removedNodes.length + removedEdges.length > 0) run(removeElementsCommand(removedNodes, removedEdges));
     };
 
@@ -334,7 +340,9 @@ export function createEditorStore(options: CreateEditorStoreOptions): EditorStor
       selectOnly(nodeIds) {
         const wanted = new Set(nodeIds);
         set((state) => ({
-          nodes: state.nodes.map((n) => (Boolean(n.selected) === wanted.has(n.id) ? n : { ...n, selected: wanted.has(n.id) })),
+          nodes: state.nodes.map((n) =>
+            Boolean(n.selected) === wanted.has(n.id) ? n : { ...n, selected: wanted.has(n.id) },
+          ),
           edges: state.edges.map((e) => (e.selected ? { ...e, selected: false } : e)),
         }));
       },
@@ -368,7 +376,16 @@ export function createEditorStore(options: CreateEditorStoreOptions): EditorStor
           const source = idMap.get(e.source);
           const target = idMap.get(e.target);
           return source && target
-            ? [{ id: newEdgeId(), type: 'pipeline', source, target, sourceHandle: e.sourceHandle ?? null, targetHandle: e.targetHandle ?? null }]
+            ? [
+                {
+                  id: newEdgeId(),
+                  type: 'pipeline',
+                  source,
+                  target,
+                  sourceHandle: e.sourceHandle ?? null,
+                  targetHandle: e.targetHandle ?? null,
+                },
+              ]
             : [];
         });
         // The pasted copy becomes the selection, ready to be dragged.

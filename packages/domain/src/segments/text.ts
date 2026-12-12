@@ -16,7 +16,6 @@ import { findField, type SegmentFieldDef } from './fields.ts';
 import type { FieldType, Locale, OperatorFor, SegmentCondition, SegmentNode, ValueFor } from './types.ts';
 import { foldSegment } from './visitor.ts';
 
-
 interface PhraseHelpers {
   readonly num: (n: number) => string;
   readonly list: (values: readonly string[]) => string;

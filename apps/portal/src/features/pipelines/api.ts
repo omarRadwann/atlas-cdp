@@ -91,4 +91,3 @@ export function startPipelineRun(http: HttpClient, id: string): Promise<RunStart
 export function simulateTeammateEdit(http: HttpClient, id: string): Promise<Pipeline> {
   return http.post(`/pipelines/${encodeURIComponent(id)}/simulate-edit`, undefined, PipelineSchema);
 }
-

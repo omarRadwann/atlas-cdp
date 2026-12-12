@@ -159,7 +159,16 @@ export interface CustomerGridProps {
  * @example
  * <CustomerGrid rows={page.items} filters={filters} onSortChange={(sort) => update({ sort })} stale={false} empty="No rows" />
  */
-export function CustomerGrid({ rows, filters, onSortChange, stale, virtual = false, empty, toolbarExtra, onNearEnd }: CustomerGridProps) {
+export function CustomerGrid({
+  rows,
+  filters,
+  onSortChange,
+  stale,
+  virtual = false,
+  empty,
+  toolbarExtra,
+  onNearEnd,
+}: CustomerGridProps) {
   const { t, i18n } = useTranslation('customers');
   const location = useLocation();
   const canWrite = useHasPermission('customers:write');

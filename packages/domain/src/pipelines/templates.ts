@@ -51,7 +51,11 @@ export function starterGraph(name: string, segmentName?: string): PipelineGraph 
         ? templateNode('n_segment', 'segment-store', 'UAE shoppers', 840, 80)
         : templateNode('n_segment', 'segment-store', segmentName, 840, 80, { segmentName }),
     ],
-    edges: [templateEdge('n_web', 'n_filter'), templateEdge('n_filter', 'n_identity'), templateEdge('n_identity', 'n_segment')],
+    edges: [
+      templateEdge('n_web', 'n_filter'),
+      templateEdge('n_filter', 'n_identity'),
+      templateEdge('n_identity', 'n_segment'),
+    ],
   };
 }
 

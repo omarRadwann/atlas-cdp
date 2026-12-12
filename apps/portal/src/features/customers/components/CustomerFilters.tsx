@@ -109,7 +109,9 @@ export function CustomerFilters({ state, update, fetching }: CustomerFiltersProp
       </div>
 
       <div className="grid w-44 gap-1.5">
-        <span className="text-sm font-medium" aria-hidden>{t('filters.city')}</span>
+        <span className="text-sm font-medium" aria-hidden>
+          {t('filters.city')}
+        </span>
         <Select
           aria-label={t('filters.city')}
           options={cityOptions}
@@ -121,7 +123,9 @@ export function CustomerFilters({ state, update, fetching }: CustomerFiltersProp
       </div>
 
       <div className="grid w-40 gap-1.5">
-        <span className="text-sm font-medium" aria-hidden>{t('filters.tier')}</span>
+        <span className="text-sm font-medium" aria-hidden>
+          {t('filters.tier')}
+        </span>
         <Select
           aria-label={t('filters.tier')}
           options={tierOptions}

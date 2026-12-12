@@ -168,7 +168,10 @@ export function reduceRunEvent(state: RunState | null, event: RunEvent): RunStat
       };
     case 'node-started':
       if (state?.runId !== event.runId) return state;
-      return { ...state, nodes: { ...state.nodes, [event.nodeId]: { status: 'running', rowsIn: null, rowsOut: null } } };
+      return {
+        ...state,
+        nodes: { ...state.nodes, [event.nodeId]: { status: 'running', rowsIn: null, rowsOut: null } },
+      };
     case 'node-finished':
       if (state?.runId !== event.runId) return state;
       return {

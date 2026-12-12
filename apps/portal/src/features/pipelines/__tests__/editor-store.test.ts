@@ -118,9 +118,9 @@ describe('editor store: connections', () => {
     const result = actions.connect({ source: id, sourcePort: 'out', target: 'n_segment', targetPort: 'in' });
     expect(result.ok).toBe(false);
     expect(store.getState().lastRejection).toMatchObject({ reason: 'type-mismatch', from: 'events' });
-    expect(actions.isValidConnection({ source: id, sourceHandle: 'out', target: 'n_segment', targetHandle: 'in' })).toBe(
-      false,
-    );
+    expect(
+      actions.isValidConnection({ source: id, sourceHandle: 'out', target: 'n_segment', targetHandle: 'in' }),
+    ).toBe(false);
   });
 
   it('refuses a connection that would close a loop', () => {
@@ -145,7 +145,12 @@ describe('editor store: connections', () => {
   it('refuses every connection when read-only', () => {
     const store = createEditorStore({ pipeline: makePipeline(), readOnly: true });
     expect(
-      store.getState().actions.isValidConnection({ source: 'n_identity', sourceHandle: 'out', target: 'n_segment', targetHandle: 'in' }),
+      store.getState().actions.isValidConnection({
+        source: 'n_identity',
+        sourceHandle: 'out',
+        target: 'n_segment',
+        targetHandle: 'in',
+      }),
     ).toBe(false);
   });
 });

@@ -196,7 +196,12 @@ export function Component() {
 
         {/* Steps stay mounted but hidden, so react-hook-form keeps their values and registrations. */}
         <div hidden={machine.step !== 'details'} className="grid max-w-xl gap-4">
-          <FormField label={t('editor.name')} hint={t('wizard.nameHint')} error={errorText(formState.errors.name?.message)} required>
+          <FormField
+            label={t('editor.name')}
+            hint={t('wizard.nameHint')}
+            error={errorText(formState.errors.name?.message)}
+            required
+          >
             {(control) => <Input {...control} {...register('name')} autoComplete="off" />}
           </FormField>
           <FormField
@@ -271,7 +276,13 @@ export function Component() {
   );
 }
 
-function StatusRadios({ value, onChange }: { value: 'draft' | 'active'; onChange: (next: 'draft' | 'active') => void }) {
+function StatusRadios({
+  value,
+  onChange,
+}: {
+  value: 'draft' | 'active';
+  onChange: (next: 'draft' | 'active') => void;
+}) {
   const { t } = useTranslation('segments');
   const id = useId();
   return (

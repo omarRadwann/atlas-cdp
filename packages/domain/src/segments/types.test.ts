@@ -64,13 +64,43 @@ describe('operator and value types', () => {
 
   it('rejects invalid operator/value pairs at compile time', () => {
     // @ts-expect-error 'between' needs a [min, max] tuple, not a single number.
-    const badValue: ConditionOf<'number'> = { kind: 'condition', id: '1', fieldType: 'number', field: 'x', operator: 'between', value: 5 };
-    // @ts-expect-error 'contains' is a string operator, not a number operator.
-    const badOperator: ConditionOf<'number'> = { kind: 'condition', id: '1', fieldType: 'number', field: 'x', operator: 'contains', value: 5 };
+    const badValue: ConditionOf<'number'> = {
+      kind: 'condition',
+      id: '1',
+      fieldType: 'number',
+      field: 'x',
+      operator: 'between',
+      value: 5,
+    };
+    const badOperator: ConditionOf<'number'> = {
+      kind: 'condition',
+      id: '1',
+      fieldType: 'number',
+      field: 'x',
+      // WHY the directive sits here: after formatting, TypeScript reports the error on this line.
+      // @ts-expect-error 'contains' is a string operator, not a number operator.
+      operator: 'contains',
+      value: 5,
+    };
     // @ts-expect-error event conditions need a time window.
-    const noWindow: SegmentCondition = { kind: 'condition', id: '1', fieldType: 'event', field: 'event.purchase', operator: 'atLeast', value: 1 };
-    // @ts-expect-error only event conditions may have a time window.
-    const extraWindow: SegmentCondition = { kind: 'condition', id: '1', fieldType: 'boolean', field: 'consent.ads', operator: 'isTrue', value: null, withinDays: 3 };
+    const noWindow: SegmentCondition = {
+      kind: 'condition',
+      id: '1',
+      fieldType: 'event',
+      field: 'event.purchase',
+      operator: 'atLeast',
+      value: 1,
+    };
+    const extraWindow: SegmentCondition = {
+      kind: 'condition',
+      id: '1',
+      fieldType: 'boolean',
+      field: 'consent.ads',
+      operator: 'isTrue',
+      value: null,
+      // @ts-expect-error only event conditions may have a time window.
+      withinDays: 3,
+    };
     expectTypeOf([badValue, badOperator, noWindow, extraWindow]).toBeArray();
   });
 

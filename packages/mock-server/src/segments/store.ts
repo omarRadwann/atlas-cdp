@@ -42,8 +42,22 @@ function seedSegments(): Segment[] {
     op: 'and',
     not: false,
     children: [
-      { kind: 'condition', id: 'seed1_c1', fieldType: 'enum', field: 'city', operator: 'in', value: ['Dubai', 'Abu Dhabi'] },
-      { kind: 'condition', id: 'seed1_c2', fieldType: 'enum', field: 'tier', operator: 'in', value: ['gold', 'platinum'] },
+      {
+        kind: 'condition',
+        id: 'seed1_c1',
+        fieldType: 'enum',
+        field: 'city',
+        operator: 'in',
+        value: ['Dubai', 'Abu Dhabi'],
+      },
+      {
+        kind: 'condition',
+        id: 'seed1_c2',
+        fieldType: 'enum',
+        field: 'tier',
+        operator: 'in',
+        value: ['gold', 'platinum'],
+      },
     ],
   };
   const lapsedApp: SegmentGroup = {
@@ -53,7 +67,14 @@ function seedSegments(): Segment[] {
     not: false,
     children: [
       { kind: 'condition', id: 'seed2_c1', fieldType: 'enum', field: 'tags', operator: 'in', value: ['app-user'] },
-      { kind: 'condition', id: 'seed2_c2', fieldType: 'date', field: 'lastSeenAt', operator: 'notInLastDays', value: 30 },
+      {
+        kind: 'condition',
+        id: 'seed2_c2',
+        fieldType: 'date',
+        field: 'lastSeenAt',
+        operator: 'notInLastDays',
+        value: 30,
+      },
     ],
   };
   const shoppers: SegmentGroup = {
@@ -62,7 +83,14 @@ function seedSegments(): Segment[] {
     op: 'and',
     not: false,
     children: [
-      { kind: 'condition', id: 'seed3_c1', fieldType: 'boolean', field: 'consent.email', operator: 'isTrue', value: null },
+      {
+        kind: 'condition',
+        id: 'seed3_c1',
+        fieldType: 'boolean',
+        field: 'consent.email',
+        operator: 'isTrue',
+        value: null,
+      },
       {
         kind: 'group',
         id: 'seed3_g1',
@@ -78,7 +106,14 @@ function seedSegments(): Segment[] {
             value: 2,
             withinDays: 90,
           },
-          { kind: 'condition', id: 'seed3_c3', fieldType: 'number', field: 'lifetimeValue', operator: 'gte', value: 5000 },
+          {
+            kind: 'condition',
+            id: 'seed3_c3',
+            fieldType: 'number',
+            field: 'lifetimeValue',
+            operator: 'gte',
+            value: 5000,
+          },
         ],
       },
     ],
@@ -145,7 +180,10 @@ function load(): State {
       // Stored data is untrusted too (an old version of the app may have written it).
       const parsed = StoredSchema.safeParse(JSON.parse(raw));
       if (parsed.success) {
-        return { nextId: parsed.data.nextId, items: new Map(parsed.data.items.map((segment) => [segment.id, segment])) };
+        return {
+          nextId: parsed.data.nextId,
+          items: new Map(parsed.data.items.map((segment) => [segment.id, segment])),
+        };
       }
     }
   } catch {
@@ -230,7 +268,12 @@ export type UpdateOutcome =
  * Updates a segment if `baseVersion` is still the latest. Otherwise reports a conflict.
  * @example updateSegment('seg_1', draft, 3)
  */
-export function updateSegment(id: string, draft: SegmentDraft, baseVersion: number, now: Date = new Date()): UpdateOutcome {
+export function updateSegment(
+  id: string,
+  draft: SegmentDraft,
+  baseVersion: number,
+  now: Date = new Date(),
+): UpdateOutcome {
   const current = getSegment(id);
   if (!current) return { kind: 'missing' };
   // The heart of optimistic concurrency: refuse writes based on an old version.
@@ -277,4 +320,3 @@ export function simulateTeammateEdit(id: string, now: Date = new Date()): Segmen
   persist();
   return segment;
 }
-

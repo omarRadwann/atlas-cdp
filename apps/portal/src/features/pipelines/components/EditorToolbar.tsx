@@ -138,12 +138,37 @@ export function EditorToolbar(props: EditorToolbarProps) {
               disabled={!canUndo}
               onClick={actions.undo}
             />
-            <IconButton size="sm" label={t('toolbar.redo')} icon={<Redo2 />} mirrorInRtl disabled={!canRedo} onClick={actions.redo} />
+            <IconButton
+              size="sm"
+              label={t('toolbar.redo')}
+              icon={<Redo2 />}
+              mirrorInRtl
+              disabled={!canRedo}
+              onClick={actions.redo}
+            />
           </div>
           <div className="flex items-center gap-1" role="group" aria-label={t('toolbar.edit')}>
-            <IconButton size="sm" label={t('toolbar.copy')} icon={<Copy />} disabled={!hasSelection} onClick={props.onCopy} />
-            <IconButton size="sm" label={t('toolbar.paste')} icon={<ClipboardPaste />} disabled={!hasClipboard} onClick={props.onPaste} />
-            <IconButton size="sm" label={t('toolbar.delete')} icon={<Trash />} disabled={!hasSelection} onClick={actions.deleteSelection} />
+            <IconButton
+              size="sm"
+              label={t('toolbar.copy')}
+              icon={<Copy />}
+              disabled={!hasSelection}
+              onClick={props.onCopy}
+            />
+            <IconButton
+              size="sm"
+              label={t('toolbar.paste')}
+              icon={<ClipboardPaste />}
+              disabled={!hasClipboard}
+              onClick={props.onPaste}
+            />
+            <IconButton
+              size="sm"
+              label={t('toolbar.delete')}
+              icon={<Trash />}
+              disabled={!hasSelection}
+              onClick={actions.deleteSelection}
+            />
           </div>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -173,7 +198,12 @@ export function EditorToolbar(props: EditorToolbarProps) {
         <IconButton size="sm" label={t('toolbar.export')} icon={<Download />} onClick={props.onExport} />
         {readOnly ? null : (
           <>
-            <IconButton size="sm" label={t('toolbar.import')} icon={<Upload />} onClick={() => fileInput.current?.click()} />
+            <IconButton
+              size="sm"
+              label={t('toolbar.import')}
+              icon={<Upload />}
+              onClick={() => fileInput.current?.click()}
+            />
             <input
               ref={fileInput}
               type="file"
@@ -192,7 +222,12 @@ export function EditorToolbar(props: EditorToolbarProps) {
           <Badge tone={STATUS_TONE[props.status]}>{t(`save.${props.status}`)}</Badge>
         </span>
         {readOnly ? null : (
-          <Button size="sm" variant="outline" onClick={props.onSave} disabled={props.status === 'saved' || props.status === 'saving'}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={props.onSave}
+            disabled={props.status === 'saved' || props.status === 'saving'}
+          >
             <Save aria-hidden />
             {t('toolbar.save')}
           </Button>
@@ -204,7 +239,11 @@ export function EditorToolbar(props: EditorToolbarProps) {
             disabled={runBlocked || props.running}
             aria-describedby="run-blocked-reason"
           >
-            {props.running || runStatus === 'running' ? <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" /> : <Play aria-hidden className="rtl:-scale-x-100" />}
+            {props.running || runStatus === 'running' ? (
+              <LoaderCircle aria-hidden className="animate-spin motion-reduce:animate-none" />
+            ) : (
+              <Play aria-hidden className="rtl:-scale-x-100" />
+            )}
             {t('toolbar.run')}
           </Button>
         )}

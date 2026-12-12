@@ -82,7 +82,13 @@ function Demo() {
     >
       <Toolbar label="Selection mode">
         {(Object.keys(MODE_LABEL) as Mode[]).map((m) => (
-          <Button key={m} size="sm" variant={mode === m ? 'primary' : 'outline'} aria-pressed={mode === m} onClick={() => setMode(m)}>
+          <Button
+            key={m}
+            size="sm"
+            variant={mode === m ? 'primary' : 'outline'}
+            aria-pressed={mode === m}
+            onClick={() => setMode(m)}
+          >
             {MODE_LABEL[m]}
           </Button>
         ))}
@@ -110,21 +116,20 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        <strong>Zustand</strong> is a small store. You create it with a function that returns the state and the
-        actions. A component reads it with a hook and a <strong>selector</strong>: a function that picks the part it
-        needs. Zustand compares the selected value with the last one. If it is the same, the component does not
-        re-render. So the selector is also the subscription.
+        <strong>Zustand</strong> is a small store. You create it with a function that returns the state and the actions.
+        A component reads it with a hook and a <strong>selector</strong>: a function that picks the part it needs.
+        Zustand compares the selected value with the last one. If it is the same, the component does not re-render. So
+        the selector is also the subscription.
       </p>
       <h3>How Atlas uses it</h3>
       <ul>
         <li>
-          <strong>Pipelines</strong>: nodes, edges and the undo stack change on every drag. One store per open
-          editor (a vanilla store passed by context), and small selectors, so dragging a node does not re-render the
-          side panel.
+          <strong>Pipelines</strong>: nodes, edges and the undo stack change on every drag. One store per open editor (a
+          vanilla store passed by context), and small selectors, so dragging a node does not re-render the side panel.
         </li>
         <li>
-          <strong>Segment builder</strong>: each rule row selects only its own node of the rule tree, so typing in
-          one rule does not re-render the others.
+          <strong>Segment builder</strong>: each rule row selects only its own node of the rule tree, so typing in one
+          rule does not re-render the others.
         </li>
         <li>
           <strong>Live dashboard</strong>: batched socket events update mutable ring buffers in place. The store then
@@ -135,7 +140,8 @@ function Explanation() {
           current document and calls it.
         </li>
         <li>
-          ARCHITECTURE.md section 6 calls this &quot;feature interactive state&quot;: it changes often, so selectors matter.
+          ARCHITECTURE.md section 6 calls this &quot;feature interactive state&quot;: it changes often, so selectors
+          matter.
         </li>
       </ul>
       <Compare
@@ -161,8 +167,8 @@ const { a, b } = useBoardStore(useShallow((s) => ({ a: s.a, b: s.b })));`}
       </p>
       <h3>Zustand and Redux</h3>
       <p>
-        Redux is stricter: actions, reducers, one global store, devtools. Zustand is lighter: plain functions that
-        call <code>set</code>. We use Redux for slow, global state and Zustand for fast state inside one feature.
+        Redux is stricter: actions, reducers, one global store, devtools. Zustand is lighter: plain functions that call{' '}
+        <code>set</code>. We use Redux for slow, global state and Zustand for fast state inside one feature.
       </p>
     </Prose>
   );
@@ -172,17 +178,28 @@ export default defineLesson({
   id: 'state/zustand',
   track: 'state',
   title: 'Zustand',
-  summary: 'A small store where the selector decides which components re-render. Used for the pipeline canvas and live dashboard.',
-  sayIt: 'In Zustand the selector is the subscription: select one field and the component re-renders only when that field changes.',
+  summary:
+    'A small store where the selector decides which components re-render. Used for the pipeline canvas and live dashboard.',
+  sayIt:
+    'In Zustand the selector is the subscription: select one field and the component re-renders only when that field changes.',
   order: 30,
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
     { path: 'docs/ARCHITECTURE.md', note: 'Section 6: Zustand is the home of feature interactive state.' },
     { path: 'packages/domain/src/history/history.ts', note: 'The undo engine a Zustand feature store calls.' },
-    { path: 'apps/portal/src/features/pipelines/store.ts', note: 'Canvas nodes, edges and history in one store per editor.' },
-    { path: 'apps/portal/src/features/segments/store.ts', note: 'The rule tree store: one store per editor, a selector per row.' },
-    { path: 'apps/portal/src/features/live-dashboard/store.ts', note: 'Ring buffers mutated in place, plus a version number views select.' },
+    {
+      path: 'apps/portal/src/features/pipelines/store.ts',
+      note: 'Canvas nodes, edges and history in one store per editor.',
+    },
+    {
+      path: 'apps/portal/src/features/segments/store.ts',
+      note: 'The rule tree store: one store per editor, a selector per row.',
+    },
+    {
+      path: 'apps/portal/src/features/live-dashboard/store.ts',
+      note: 'Ring buffers mutated in place, plus a version number views select.',
+    },
   ],
   questions: [
     {

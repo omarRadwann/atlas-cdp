@@ -57,7 +57,10 @@ export function toPipelineFile(graph: PipelineGraph, exportedAt: Date): string {
  * const result = parsePipelineFile(await file.text());
  * if (result.ok) importGraph(result.value); else showProblems(result.error);
  */
-export function parsePipelineFile(text: string, catalogue: NodeCatalogue = nodeCatalogue): Result<PipelineGraph, ImportProblem[]> {
+export function parsePipelineFile(
+  text: string,
+  catalogue: NodeCatalogue = nodeCatalogue,
+): Result<PipelineGraph, ImportProblem[]> {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -68,7 +71,9 @@ export function parsePipelineFile(text: string, catalogue: NodeCatalogue = nodeC
   const parsed = PipelineFileSchema.safeParse(raw);
   if (!parsed.success) {
     return err(
-      parsed.error.issues.slice(0, 5).map((issue) => ({ code: 'schema', path: issue.path.join('.'), message: issue.message })),
+      parsed.error.issues
+        .slice(0, 5)
+        .map((issue) => ({ code: 'schema', path: issue.path.join('.'), message: issue.message })),
     );
   }
 

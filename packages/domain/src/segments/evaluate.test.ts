@@ -137,7 +137,13 @@ describe('evaluateSegment: groups', () => {
 
   it('short-circuits: AND stops at the first false', () => {
     const getEvents = vi.fn(() => events);
-    const eventRule = cond({ fieldType: 'event', field: 'event.purchase', operator: 'atLeast', value: 1, withinDays: 30 });
+    const eventRule = cond({
+      fieldType: 'event',
+      field: 'event.purchase',
+      operator: 'atLeast',
+      value: 1,
+      withinDays: 30,
+    });
     evaluateSegment(group('and', [no, eventRule]), customer, { getEvents });
     expect(getEvents).not.toHaveBeenCalled();
   });

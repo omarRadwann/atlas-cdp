@@ -127,7 +127,11 @@ export function SchemaForm({ schema, value, onCommit, disabled = false }: Schema
                 key={field.name}
                 label={label(field)}
                 error={error}
-                hint={field.min !== null && field.max !== null ? t('form.range', { min: field.min, max: field.max }) : undefined}
+                hint={
+                  field.min !== null && field.max !== null
+                    ? t('form.range', { min: field.min, max: field.max })
+                    : undefined
+                }
               >
                 {(control) => (
                   <Input
@@ -197,7 +201,14 @@ export function SchemaForm({ schema, value, onCommit, disabled = false }: Schema
                 control={control}
                 render={({ field: controlled }) => (
                   <FormField label={label(field)} error={error} hint={t('form.listHint')}>
-                    {(control) => <ListInput {...control} value={controlled.value} onChange={controlled.onChange} disabled={disabled} />}
+                    {(control) => (
+                      <ListInput
+                        {...control}
+                        value={controlled.value}
+                        onChange={controlled.onChange}
+                        disabled={disabled}
+                      />
+                    )}
                   </FormField>
                 )}
               />

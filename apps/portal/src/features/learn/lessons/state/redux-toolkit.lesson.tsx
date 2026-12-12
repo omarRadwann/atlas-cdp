@@ -234,7 +234,11 @@ function Demo() {
         </div>
         <StatePanel />
       </Provider>
-      <LogView label="Action log (from the logging middleware)" lines={log} empty="Dispatch an action to see it here." />
+      <LogView
+        label="Action log (from the logging middleware)"
+        lines={log}
+        empty="Dispatch an action to see it here."
+      />
     </DemoFrame>
   );
 }
@@ -243,16 +247,16 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        <strong>Redux Toolkit</strong> (RTK) keeps one store of plain data. Components read it with selectors and
-        change it by dispatching actions. A reducer is a pure function: given the old state and an action, it
-        returns the new state. Atlas uses Redux only for global client state: session, permissions, feature flags,
-        preferences and toasts.
+        <strong>Redux Toolkit</strong> (RTK) keeps one store of plain data. Components read it with selectors and change
+        it by dispatching actions. A reducer is a pure function: given the old state and an action, it returns the new
+        state. Atlas uses Redux only for global client state: session, permissions, feature flags, preferences and
+        toasts.
       </p>
       <h3>The parts</h3>
       <ul>
         <li>
-          <code>createSlice</code>: reducers and actions together. Immer lets you write <code>push</code> and still
-          get immutable updates.
+          <code>createSlice</code>: reducers and actions together. Immer lets you write <code>push</code> and still get
+          immutable updates.
         </li>
         <li>
           <code>prepare</code>: makes impure values (ids, time) before the reducer, so reducers stay pure.
@@ -261,12 +265,11 @@ function Explanation() {
           <strong>Middleware</strong>: code that sees every action. A logger is the simplest one.
         </li>
         <li>
-          <strong>Listener middleware</strong>: runs a side effect after a matching action. Atlas saves preferences
-          to storage and shows error toasts this way (<code>listeners.ts</code>).
+          <strong>Listener middleware</strong>: runs a side effect after a matching action. Atlas saves preferences to
+          storage and shows error toasts this way (<code>listeners.ts</code>).
         </li>
         <li>
-          <code>createSelector</code>: a memoized selector. It recomputes only when its inputs change by
-          reference.
+          <code>createSelector</code>: a memoized selector. It recomputes only when its inputs change by reference.
         </li>
         <li>
           <strong>Typed hooks</strong>: <code>useAppSelector</code> and <code>useAppDispatch</code> are made with{' '}
@@ -287,8 +290,8 @@ const errors = useAppSelector((s) =>
 const errors = useAppSelector(selectErrorCount);`}
       />
       <p>
-        <strong>PITFALL:</strong> do not put side effects (storage, network, timers) in a reducer. Do not store
-        values you can compute; compute them in a selector.
+        <strong>PITFALL:</strong> do not put side effects (storage, network, timers) in a reducer. Do not store values
+        you can compute; compute them in a selector.
       </p>
     </Prose>
   );
@@ -299,7 +302,8 @@ export default defineLesson({
   track: 'state',
   title: 'Redux Toolkit',
   summary: 'Slices, middleware, listeners and memoized selectors, for state that is global and changes rarely.',
-  sayIt: 'Reducers stay pure, side effects go in middleware or listeners, and components select the smallest value they need.',
+  sayIt:
+    'Reducers stay pure, side effects go in middleware or listeners, and components select the smallest value they need.',
   order: 20,
   explanation: Explanation,
   demo: Demo,

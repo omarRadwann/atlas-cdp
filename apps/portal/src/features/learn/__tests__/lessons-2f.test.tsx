@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { Suspense } from 'react';
 import { describe, expect, it } from 'vitest';
 import { createTestContext, providersWrapper } from '@/shared/test/render.tsx';
-import { lessons } from '../registry.ts';
+import { loadAllLessons } from '../registry.ts';
 import type { Track } from '../types.ts';
 
 /** Walks up from the working directory to the folder with pnpm-workspace.yaml. */
@@ -34,6 +34,9 @@ const MINIMUM: Partial<Record<Track, number>> = {
   'react-flow': 6,
   'design-system': 5,
 };
+// WHY top-level await: `it.each` needs the full lessons (questions, demos) while tests are collected,
+// and the registry loads full lessons lazily (one chunk each).
+const lessons = await loadAllLessons();
 const OWN = lessons.filter((lesson) => lesson.track in MINIMUM);
 
 describe('2F lesson contract', () => {

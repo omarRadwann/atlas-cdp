@@ -209,8 +209,7 @@ RouteParams<'/customers/:id/events/:eventId'> // 'id' | 'eventId'`}
         Combine it with a mapped type and a function can demand exactly the right params:{' '}
         <code>buildPath(&apos;/customers/:id&apos;, {'{ id }'})</code> compiles, and a missing or extra key does not.
         React Router uses the same technique: its <code>PathParam</code> type parses a path pattern, so{' '}
-        <code>generatePath(&apos;/customers/:id&apos;, &#123; id &#125;)</code> knows that <code>id</code> is
-        required.
+        <code>generatePath(&apos;/customers/:id&apos;, &#123; id &#125;)</code> knows that <code>id</code> is required.
       </p>
       <Callout tone="info">
         Atlas uses one in <code>features/learn/types.ts</code>:{' '}

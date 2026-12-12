@@ -32,6 +32,7 @@ import {
   type PointerEvent,
 } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useFocusNode } from '../../hooks/useFocusNode.ts';
 import { useThemeColors } from '../../hooks/useThemeColors.ts';
 import { directionFromKey, nearestNode, nextNodeInDirection } from '../../model/keyboard-nav.ts';
 import type { GraphRendererProps } from '../types.ts';
@@ -190,12 +191,9 @@ export function CanvasRenderer({
     [invalidate],
   );
 
-  // "Focus this node" requests from the page (search).
-  useEffect(() => {
-    if (!focusRequest) return;
-    const index = latest.current.graph.indexOf.get(focusRequest.id);
-    if (index !== undefined) centreOnIndex(index);
-  }, [focusRequest, centreOnIndex]);
+  // "Focus this node" requests from the page (search). The hook keeps a request pending until
+  // the node has a position and the canvas has a size (size 0 would centre on the wrong point).
+  useFocusNode({ request: focusRequest, graph, positions, ready: size.width > 0, onFocus: centreOnIndex });
 
   const moveCamera = useCallback(
     (next: Camera) => {

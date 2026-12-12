@@ -71,7 +71,11 @@ describe('CRUD with versions', () => {
   });
 
   it('creates, updates with the right version, and refuses a stale version with 409', async () => {
-    const created = await fetch(`${API}/segments`, { method: 'POST', headers: auth('marketer'), body: JSON.stringify(draft) });
+    const created = await fetch(`${API}/segments`, {
+      method: 'POST',
+      headers: auth('marketer'),
+      body: JSON.stringify(draft),
+    });
     expect(created.status).toBe(201);
     const segment = SegmentSchema.parse(await created.json());
     expect(segment.version).toBe(1);
@@ -103,11 +107,19 @@ describe('CRUD with versions', () => {
 
   it('rejects invalid trees with 422 and viewers with 403', async () => {
     const empty = { ...draft, root: { ...root, children: [] } };
-    const invalid = await fetch(`${API}/segments`, { method: 'POST', headers: auth('marketer'), body: JSON.stringify(empty) });
+    const invalid = await fetch(`${API}/segments`, {
+      method: 'POST',
+      headers: auth('marketer'),
+      body: JSON.stringify(empty),
+    });
     expect(invalid.status).toBe(422);
     expect(((await invalid.json()) as { code: string }).code).toBe('segment_emptyGroup');
 
-    const forbidden = await fetch(`${API}/segments`, { method: 'POST', headers: auth('viewer'), body: JSON.stringify(draft) });
+    const forbidden = await fetch(`${API}/segments`, {
+      method: 'POST',
+      headers: auth('viewer'),
+      body: JSON.stringify(draft),
+    });
     expect(forbidden.status).toBe(403);
   });
 
@@ -139,7 +151,15 @@ describe('estimate', () => {
     const events: SegmentGroup = {
       ...root,
       children: [
-        { kind: 'condition', id: 'e', fieldType: 'event', field: 'event.purchase', operator: 'atLeast', value: 1, withinDays: 120 },
+        {
+          kind: 'condition',
+          id: 'e',
+          fieldType: 'event',
+          field: 'event.purchase',
+          operator: 'atLeast',
+          value: 1,
+          withinDays: 120,
+        },
       ],
     };
     const first = estimateAudience(events, 0);

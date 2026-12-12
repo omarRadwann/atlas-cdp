@@ -9,10 +9,12 @@
 
 ```mermaid
 flowchart LR
-  files["lessons/&lt;track&gt;/&lt;slug&gt;.lesson.tsx<br/>export default defineLesson({...})"] -->|import.meta.glob, eager| registry[registry.ts<br/>validate id prefix + uniqueness, sort]
+  files["lessons/&lt;track&gt;/&lt;slug&gt;.lesson.tsx<br/>export default defineLesson({...})"] -->|"glob ?lesson-meta (build plugin), eager"| registry[registry.ts<br/>light index: id, track, title, summary, order]
+  files -->|"glob, lazy: one chunk per lesson"| loader[loadLesson id]
   registry --> layout[LearnLayout<br/>TrackNav sidebar + Outlet]
   layout --> home[LearnHomePage<br/>?q= search + useDeferredValue]
-  layout --> lesson[LessonPage<br/>key=lesson.id]
+  layout --> lesson[LessonPage<br/>Suspense key=lesson.id]
+  loader -->|"use(promise)"| lesson
   lesson --> boundary[DemoBoundary + Suspense] --> demo[lesson.demo]
   lesson --> quiz[Quiz]
   progress[(localStorage)] <--> store[lib/progress.ts<br/>external store] -->|useSyncExternalStore| hook[useProgress]
@@ -33,7 +35,8 @@ flowchart LR
 | Progress in localStorage via `useSyncExternalStore`                 | Redux slice, or useState + effect         | Not global app state; cross-tab sync and tear-free reads come for free.                                                                 |
 | Search text in `?q=` with `useDeferredValue`                        | Local state + debounce                    | Shareable, survives reload; typing stays instant.                                                                                       |
 | Our own tiny highlighter (`lib/highlight.ts`)                       | Shiki or Prism                            | Stage 2 adds no dependencies; the snippets are small.                                                                                   |
-| React Flow demos are `lazy()` imports                               | Importing `@xyflow/react` in lesson files | The registry is eager, so a static import would put React Flow into the Learn chunk.                                                    |
+| Light index + one lazy chunk per lesson                             | One eager registry chunk (1.5 MB)         | Lists and search need titles only; a lesson's code loads when it is opened, and the next one is prefetched.                             |
+| React Flow demos are `lazy()` imports                               | Importing `@xyflow/react` in lesson files | A lesson's chunk should hold its text; the canvas loads only when that demo renders.                                                    |
 | Lesson text and demos in English, page chrome in English and Arabic | Translating every lesson                  | It is interview-preparation content in English; the body is marked `lang="en" dir="ltr"` so RTL layout and screen readers stay correct. |
 
 ## 4. File map
@@ -60,9 +63,11 @@ flowchart LR
 ## 5. Interview questions
 
 **1. How does the Learn hub find lessons without a central list?**
-Vite's `import.meta.glob('./lessons/**/*.lesson.tsx', { eager: true })` returns every matching module
-at build time. Each file default-exports a lesson made with `defineLesson`. The registry checks that
-the id starts with the track and is unique, then sorts. Adding a lesson means adding a file; no shared
+Vite's `import.meta.glob('./lessons/**/*.lesson.tsx')` finds every matching file at build time. Each
+file default-exports a lesson made with `defineLesson`. The registry uses the glob twice: with the
+`?lesson-meta` query (a small build plugin returns only id, track, title, summary and order) for the
+list, and lazily for the full lesson, one chunk per file. The registry checks that the id starts with
+the track and is unique, then sorts. Adding a lesson means adding a file; no shared
 file changes, which is the open/closed principle and makes parallel work safe.
 _Pocket:_ "Files register themselves by convention; the registry only validates and sorts."
 
@@ -88,11 +93,10 @@ caught by boundaries, so demos handle those themselves.
 _Pocket:_ "One boundary per demo keeps a failure local."
 
 **5. How do you keep React Flow out of the Learn bundle?**
-The lesson registry is eager, so anything a lesson file imports statically ships with the Learn chunk.
-React Flow lessons therefore import their demos with `lazy(() => import('./demos/X.tsx'))`. The lesson
+Anything a lesson file imports statically ships with that lesson's chunk. React Flow lessons therefore import their demos with `lazy(() => import('./demos/X.tsx'))`. The lesson
 page already wraps demos in `Suspense`, so the canvas loads on first view of that demo, and Vite's
 `react-flow` chunk group keeps the library in its own file.
-_Pocket:_ "Lazy demo components keep heavy libraries out of the eager registry."
+_Pocket:_ "Lazy demo components keep heavy libraries out of the lesson chunk."
 
 **6. Why is search state in the URL, and why `useDeferredValue`?**
 Search text in `?q=` can be shared, survives reload and works with the back button; we use
@@ -124,10 +128,11 @@ inside the Arabic page.
 _Pocket:_ "Landmarks, aria-current, focus on navigation, real buttons and labels."
 
 **10. What would you change for a much bigger course?**
-I would switch the glob to lazy (`eager: false`) and load each lesson on demand, keeping a small
-generated index of titles and summaries for the sidebar and search. Progress would move to the server
-for signed-in users. Lesson text could move to MDX with translations per language.
-_Pocket:_ "Lazy lessons, a generated index, server-side progress."
+Lessons already load on demand: the glob is lazy (one chunk per lesson) and a build plugin extracts a
+small index of titles and summaries for the sidebar and search (a test checks it equals the real
+lessons). For a much bigger course, search would move to a prebuilt search index, progress would move
+to the server for signed-in users, and lesson text could move to MDX with translations per language.
+_Pocket:_ "Lazy lessons, an extracted index, server-side progress."
 
 ## 6. Try it
 

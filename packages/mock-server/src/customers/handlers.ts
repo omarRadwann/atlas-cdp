@@ -78,7 +78,8 @@ export const handlers: AnyHandler[] = [
         const query = CustomerCursorQuerySchema.safeParse(raw);
         if (!query.success) return errorResponse(400, 'bad_request', describeIssues(query.error));
         const start = query.data.cursor === undefined ? 0 : decodeListCursor(query.data.cursor, query.data.sort);
-        if (start === null) return errorResponse(400, 'bad_cursor', 'The cursor is invalid or was made for another sort.');
+        if (start === null)
+          return errorResponse(400, 'bad_cursor', 'The cursor is invalid or was made for another sort.');
         const { indexes, next } = await queryCustomerCursor(query.data, start, query.data.limit);
         const body: CustomerCursorPage = {
           items: indexes.flatMap((i) => {

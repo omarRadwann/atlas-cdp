@@ -109,10 +109,16 @@ async function send(path: string, overrides: Overrides): Promise<Outcome> {
     const answeredBy = hits.at(-1) ?? 'none';
     if (!response) {
       // No handler matched. In tests this is the "unhandled request" error.
-      return { line: `GET ${path} -> no handler matched (${String(ms)} ms)`, body: 'Unhandled request. Atlas tests fail on this (onUnhandledFrame: error).' };
+      return {
+        line: `GET ${path} -> no handler matched (${String(ms)} ms)`,
+        body: 'Unhandled request. Atlas tests fail on this (onUnhandledFrame: error).',
+      };
     }
     const text = await response.text();
-    return { line: `GET ${path} -> ${String(response.status)} (${String(ms)} ms), answered by ${answeredBy}`, body: text };
+    return {
+      line: `GET ${path} -> ${String(response.status)} (${String(ms)} ms), answered by ${answeredBy}`,
+      body: text,
+    };
   } catch (error) {
     return { line: `GET ${path} -> failed`, body: error instanceof Error ? error.message : 'Unknown error' };
   }
@@ -178,12 +184,7 @@ function Demo() {
 
       <Toolbar label="Request">
         <div className="min-w-64">
-          <Select<PathChoice>
-            aria-label="Request URL"
-            options={PATH_OPTIONS}
-            value={path}
-            onValueChange={setPath}
-          />
+          <Select<PathChoice> aria-label="Request URL" options={PATH_OPTIONS} value={path} onValueChange={setPath} />
         </div>
         <Button
           loading={sending}
@@ -228,8 +229,8 @@ function Explanation() {
     <Prose>
       <p>
         <strong>MSW</strong> (Mock Service Worker) answers network requests with mock responses. Your app still calls{' '}
-        <code>fetch('/api/customers')</code>. MSW catches the call and returns the response from a handler. The app
-        code is not changed and nothing inside it is mocked.
+        <code>fetch('/api/customers')</code>. MSW catches the call and returns the response from a handler. The app code
+        is not changed and nothing inside it is mocked.
       </p>
       <h3>One set of handlers, two runtimes</h3>
       <ul>
@@ -255,9 +256,9 @@ export const handlers = [
       />
       <h3>Overrides in a test</h3>
       <p>
-        A test often needs a case the defaults do not show: an error or an empty list.{' '}
-        <code>server.use(...)</code> puts a handler in front of the defaults for that one test.{' '}
-        <code>server.resetHandlers()</code> in <code>afterEach</code> removes it, so tests do not affect each other.
+        A test often needs a case the defaults do not show: an error or an empty list. <code>server.use(...)</code> puts
+        a handler in front of the defaults for that one test. <code>server.resetHandlers()</code> in{' '}
+        <code>afterEach</code> removes it, so tests do not affect each other.
       </p>
       <Compare
         beforeNote="Mocking fetch or the API module by hand. The real request code (URL, headers, parsing) is never run."
@@ -272,9 +273,9 @@ render(<CustomersPage />);
 expect(await screen.findByText('No customers')).toBeVisible();`}
       />
       <p>
-        The demo uses <code>getResponse(handlers, request)</code>. It is the function MSW uses inside to pick a
-        handler, so you can see the resolution without a worker. A resolver that returns nothing passes the request on to
-        the next handler. The "slow" override uses this: it waits, then lets the default answer.
+        The demo uses <code>getResponse(handlers, request)</code>. It is the function MSW uses inside to pick a handler,
+        so you can see the resolution without a worker. A resolver that returns nothing passes the request on to the
+        next handler. The "slow" override uses this: it waits, then lets the default answer.
       </p>
     </Prose>
   );
@@ -284,7 +285,8 @@ export default defineLesson({
   id: 'testing/msw',
   track: 'testing',
   title: 'MSW: mock the network, not the code',
-  summary: 'Handlers with http and HttpResponse, runtime overrides like server.use, and one handler set shared by the browser and Node.',
+  summary:
+    'Handlers with http and HttpResponse, runtime overrides like server.use, and one handler set shared by the browser and Node.',
   sayIt: 'Mock the network, not your own code: the same handlers serve the browser and the tests.',
   order: 30,
   explanation: Explanation,
@@ -293,7 +295,10 @@ export default defineLesson({
     { path: 'packages/mock-server/src/handlers.ts', note: 'Collects every feature handler by file convention.' },
     { path: 'packages/mock-server/src/node.ts', note: 'setupServer: the same handlers in Vitest.' },
     { path: 'packages/mock-server/src/browser.ts', note: 'setupWorker: the same handlers in the browser.' },
-    { path: 'apps/portal/src/test/setup.ts', note: 'Starts the server, errors on unhandled requests, resets overrides after each test.' },
+    {
+      path: 'apps/portal/src/test/setup.ts',
+      note: 'Starts the server, errors on unhandled requests, resets overrides after each test.',
+    },
   ],
   questions: [
     {

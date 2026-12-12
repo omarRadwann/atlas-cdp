@@ -134,15 +134,39 @@ function Demo() {
       <form className="flex flex-wrap items-end gap-2" onSubmit={submitAddress} aria-label="Simulated address bar">
         <div className="grid min-w-64 flex-1 gap-1">
           <Label htmlFor="url-address">Address (simulated): /customers + search</Label>
-          <Input id="url-address" dir="ltr" className="font-mono" value={draft ?? search} onChange={(e) => setDraft(e.target.value)} />
+          <Input
+            id="url-address"
+            dir="ltr"
+            className="font-mono"
+            value={draft ?? search}
+            onChange={(e) => setDraft(e.target.value)}
+          />
         </div>
         <Button type="submit" size="sm">
           Go
         </Button>
-        <Button type="button" size="sm" variant="secondary" disabled={!canBack} onClick={() => { setHistory(back); setDraft(null); }}>
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          disabled={!canBack}
+          onClick={() => {
+            setHistory(back);
+            setDraft(null);
+          }}
+        >
           Back
         </Button>
-        <Button type="button" size="sm" variant="secondary" disabled={!canForward} onClick={() => { setHistory(forward); setDraft(null); }}>
+        <Button
+          type="button"
+          size="sm"
+          variant="secondary"
+          disabled={!canForward}
+          onClick={() => {
+            setHistory(forward);
+            setDraft(null);
+          }}
+        >
           Forward
         </Button>
       </form>
@@ -151,7 +175,11 @@ function Demo() {
         <div className="grid gap-1">
           <Label htmlFor="url-q">Name contains</Label>
           {/* WHY replace: typing makes one history entry per key otherwise, and Back becomes useless. */}
-          <Input id="url-q" value={filters.q} onChange={(e) => go('replace', { ...filters, q: e.target.value, page: 1 })} />
+          <Input
+            id="url-q"
+            value={filters.q}
+            onChange={(e) => go('replace', { ...filters, q: e.target.value, page: 1 })}
+          />
         </div>
         <div className="grid gap-1">
           <Label htmlFor="url-city">City</Label>
@@ -163,10 +191,20 @@ function Demo() {
             onValueChange={(city) => go('push', { ...filters, city, page: 1 })}
           />
         </div>
-        <Button size="sm" variant="outline" disabled={view.page <= 1} onClick={() => go('push', { ...filters, page: view.page - 1 })}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={view.page <= 1}
+          onClick={() => go('push', { ...filters, page: view.page - 1 })}
+        >
           Previous page
         </Button>
-        <Button size="sm" variant="outline" disabled={view.page >= view.pages} onClick={() => go('push', { ...filters, page: view.page + 1 })}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={view.page >= view.pages}
+          onClick={() => go('push', { ...filters, page: view.page + 1 })}
+        >
           Next page
         </Button>
       </Toolbar>
@@ -174,14 +212,19 @@ function Demo() {
       <div className="flex flex-wrap items-center gap-2 text-sm" aria-live="polite">
         <Badge tone="outline">q = &quot;{filters.q}&quot;</Badge>
         <Badge tone="outline">city = {filters.city}</Badge>
-        <Badge tone="outline">page = {view.page} of {view.pages}</Badge>
+        <Badge tone="outline">
+          page = {view.page} of {view.pages}
+        </Badge>
         <span className="text-muted-foreground">{view.matches.length} match(es)</span>
       </div>
 
       <ul className="grid gap-1" aria-label="Filtered customers (invented)">
         {view.rows.length === 0 ? <li className="text-sm text-muted-foreground">No customers match.</li> : null}
         {view.rows.map((c) => (
-          <li key={c.name} className="flex items-center justify-between rounded-md border bg-background px-3 py-1 text-sm">
+          <li
+            key={c.name}
+            className="flex items-center justify-between rounded-md border bg-background px-3 py-1 text-sm"
+          >
             <span>{c.name}</span>
             <Badge tone="neutral">{c.city}</Badge>
           </li>
@@ -203,9 +246,9 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        <strong>URL state</strong> means the filters, search text, page and selected item live in the address.
-        Then a link opens the same view, a refresh keeps it, and the back button moves between views. In
-        ARCHITECTURE.md section 6, search text, page, filters and selected node all live in search params.
+        <strong>URL state</strong> means the filters, search text, page and selected item live in the address. Then a
+        link opens the same view, a refresh keeps it, and the back button moves between views. In ARCHITECTURE.md
+        section 6, search text, page, filters and selected node all live in search params.
       </p>
       <h3>How Atlas uses it</h3>
       <ul>
@@ -214,12 +257,10 @@ function Explanation() {
           <code>useCustomerListState</code>. Each field is parsed on its own with a fallback, and any filter change
           resets the page to 1.
         </li>
+        <li>The filters become part of the TanStack Query key, so each filter set has its own cache entry.</li>
         <li>
-          The filters become part of the TanStack Query key, so each filter set has its own cache entry.
-        </li>
-        <li>
-          Typing in a search box uses <strong>replace</strong> (no new history entry per key), and the Customers
-          search also debounces the write. Paging uses <strong>push</strong>, so Back returns to the earlier view.
+          Typing in a search box uses <strong>replace</strong> (no new history entry per key), and the Customers search
+          also debounces the write. Paging uses <strong>push</strong>, so Back returns to the earlier view.
         </li>
       </ul>
       <CodeBlock
@@ -243,9 +284,9 @@ const setCity = (c: string) =>
   setParams({ city: c, page: '1' });   // push`}
       />
       <p>
-        <strong>PITFALL:</strong> when a filter changes, reset <code>page</code> to 1; otherwise page 5 of a
-        shorter list is empty. <strong>PITFALL:</strong> never put secrets or personal data in the URL: it ends up in
-        history, logs and shared links.
+        <strong>PITFALL:</strong> when a filter changes, reset <code>page</code> to 1; otherwise page 5 of a shorter
+        list is empty. <strong>PITFALL:</strong> never put secrets or personal data in the URL: it ends up in history,
+        logs and shared links.
       </p>
     </Prose>
   );
@@ -263,8 +304,14 @@ export default defineLesson({
   sourceLinks: [
     { path: 'apps/portal/src/app/router.tsx', note: 'The real routes that the URL state belongs to.' },
     { path: 'docs/ARCHITECTURE.md', note: 'Section 6: URL state is the home of search, page and filters.' },
-    { path: 'apps/portal/src/features/customers/hooks/useCustomerListState.ts', note: 'The hook that reads and writes the customer filters with useSearchParams.' },
-    { path: 'apps/portal/src/features/customers/components/CustomerFilters.tsx', note: 'The search box: a debounced write to the URL with replace.' },
+    {
+      path: 'apps/portal/src/features/customers/hooks/useCustomerListState.ts',
+      note: 'The hook that reads and writes the customer filters with useSearchParams.',
+    },
+    {
+      path: 'apps/portal/src/features/customers/components/CustomerFilters.tsx',
+      note: 'The search box: a debounced write to the URL with replace.',
+    },
   ],
   questions: [
     {

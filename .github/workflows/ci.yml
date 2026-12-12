@@ -1,4 +1,4 @@
-# WHAT   Continuous integration: type check, lint, unit/component tests, build, Playwright.
+# WHAT   Continuous integration: type check, lint, format check, unit/component tests, build, Playwright.
 # TOPIC  CI with GitHub Actions and pnpm; a bundle size budget.
 # HOW    Runs on every push and pull request. Playwright installs Chromium only.
 name: CI
@@ -25,6 +25,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
+      # Fails if any file is not formatted with Prettier (run `pnpm format` to fix).
+      - run: pnpm format:check
       - run: pnpm test
       - run: pnpm build
       # Fails if the first page load grows past its budget or a heavy library leaks into it.

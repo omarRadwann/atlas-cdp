@@ -147,7 +147,10 @@ function EditorBody({ segment }: { segment: Segment }) {
   const version = useBuilder((s) => s.version);
   const dirty = useBuilder(selectIsDirty);
   const [autosaveOn, setAutosaveOn] = useState(true);
-  const { status, save, keepMine, takeTheirs, valid, conflictOpen, resolving } = useAutosave({ segmentId: segment.id, enabled: autosaveOn });
+  const { status, save, keepMine, takeTheirs, valid, conflictOpen, resolving } = useAutosave({
+    segmentId: segment.id,
+    enabled: autosaveOn,
+  });
   const ids = { name: useId(), description: useId(), status: useId(), autosave: useId() };
 
   // --- Unsaved-changes guard -----------------------------------------------------------
@@ -246,7 +249,14 @@ function EditorBody({ segment }: { segment: Segment }) {
       <SegmentBuilder segmentId={segment.id} />
 
       <div className="flex flex-wrap items-center gap-2 rounded-md border border-dashed p-3 text-sm">
-        <Button variant="outline" size="sm" loading={simulate.isPending} onClick={() => { simulate.mutate(); }}>
+        <Button
+          variant="outline"
+          size="sm"
+          loading={simulate.isPending}
+          onClick={() => {
+            simulate.mutate();
+          }}
+        >
           {t('editor.simulate')}
         </Button>
         <span className="text-muted-foreground">{t('editor.simulateHelp')}</span>

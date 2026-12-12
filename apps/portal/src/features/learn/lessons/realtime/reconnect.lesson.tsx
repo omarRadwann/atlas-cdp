@@ -164,13 +164,18 @@ class ReconnectSim {
   /** The cable is cut: no close event. Only the heartbeat can find out. */
   dropSilently(): void {
     if (this.status !== 'open') return;
-    this.write(`Network cut. No close event: the socket still looks open. Heartbeat ping sent (waits ${HEARTBEAT.timeoutMs} ms for a pong).`);
-    this.later(() => {
-      this.write('No pong in time: the client closes the socket itself (code 4001).');
-      this.send('LOST');
-      this.scheduleReconnect();
-      this.publish();
-    }, Math.round(HEARTBEAT.timeoutMs / SCALE));
+    this.write(
+      `Network cut. No close event: the socket still looks open. Heartbeat ping sent (waits ${HEARTBEAT.timeoutMs} ms for a pong).`,
+    );
+    this.later(
+      () => {
+        this.write('No pong in time: the client closes the socket itself (code 4001).');
+        this.send('LOST');
+        this.scheduleReconnect();
+        this.publish();
+      },
+      Math.round(HEARTBEAT.timeoutMs / SCALE),
+    );
     this.publish();
   }
 
@@ -289,7 +294,11 @@ function HerdPlot({ result }: { result: HerdResult }) {
           <span className="text-xs text-muted-foreground">
             Retry {row.attempt}: from {Math.min(...row.times)} ms to {Math.max(...row.times)} ms after the drop
           </span>
-          <div className="relative h-5 rounded bg-muted" role="img" aria-label={`Retry ${row.attempt} times of ${HERD_CLIENTS} clients`}>
+          <div
+            className="relative h-5 rounded bg-muted"
+            role="img"
+            aria-label={`Retry ${row.attempt} times of ${HERD_CLIENTS} clients`}
+          >
             {row.times.map((time, i) => (
               <span
                 key={i}
@@ -326,16 +335,42 @@ function Demo() {
       instructions="Press Connect, then 'Drop the connection'. Switch the server off to see the delays grow. Switch it on to see the resync."
     >
       <Toolbar label="Connection controls">
-        <Button size="sm" disabled={view.status !== 'idle' && view.status !== 'closed'} onClick={() => { sim.connect(); }}>
+        <Button
+          size="sm"
+          disabled={view.status !== 'idle' && view.status !== 'closed'}
+          onClick={() => {
+            sim.connect();
+          }}
+        >
           Connect
         </Button>
-        <Button size="sm" variant="outline" disabled={view.status !== 'open'} onClick={() => { sim.drop(); }}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={view.status !== 'open'}
+          onClick={() => {
+            sim.drop();
+          }}
+        >
           Drop the connection
         </Button>
-        <Button size="sm" variant="outline" disabled={view.status !== 'open'} onClick={() => { sim.dropSilently(); }}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={view.status !== 'open'}
+          onClick={() => {
+            sim.dropSilently();
+          }}
+        >
           Cut the network silently (half-open)
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => { sim.disconnect(); }}>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            sim.disconnect();
+          }}
+        >
           Disconnect
         </Button>
         <Badge tone={tone}>Status: {view.status}</Badge>
@@ -387,7 +422,11 @@ function Demo() {
             Simulate {HERD_CLIENTS} clients (jitter {jitter ? 'on' : 'off'})
           </Button>
         </Toolbar>
-        {herd ? <HerdPlot result={herd} /> : <p className="text-xs text-muted-foreground">Press the button to plot the retries.</p>}
+        {herd ? (
+          <HerdPlot result={herd} />
+        ) : (
+          <p className="text-xs text-muted-foreground">Press the button to plot the retries.</p>
+        )}
       </section>
 
       <section aria-label="State machine table" className="grid gap-1">
@@ -409,10 +448,11 @@ function Explanation() {
       </p>
       <h3>1. A state machine for the status</h3>
       <p>
-        Atlas has five statuses: <code>idle</code>, <code>connecting</code>, <code>open</code>, <code>reconnecting</code>{' '}
-        and <code>closed</code>. The function <code>transition(status, event)</code> returns the next status, or the same
-        one when the event is not allowed. Two booleans such as <code>isConnected</code> and <code>isRetrying</code> can be
-        true together, which makes no sense. The table above cannot be in an impossible state.
+        Atlas has five statuses: <code>idle</code>, <code>connecting</code>, <code>open</code>,{' '}
+        <code>reconnecting</code> and <code>closed</code>. The function <code>transition(status, event)</code> returns
+        the next status, or the same one when the event is not allowed. Two booleans such as <code>isConnected</code>{' '}
+        and <code>isRetrying</code> can be true together, which makes no sense. The table above cannot be in an
+        impossible state.
       </p>
       <h3>2. Exponential backoff</h3>
       <p>
@@ -423,16 +463,17 @@ function Explanation() {
       <p>
         If a server restarts, thousands of clients lose the connection at the same moment. With plain backoff they all
         retry at the same moment too, again and again: a &quot;thundering herd&quot;. Atlas uses{' '}
-        <strong>equal jitter</strong>: half of the delay is fixed and half is random (<code>exp/2 + exp/2 * random</code>
+        <strong>equal jitter</strong>: half of the delay is fixed and half is random (
+        <code>exp/2 + exp/2 * random</code>
         ). The retries spread over time, and the delay is never zero.
       </p>
       <h3>4. Resync after reconnect</h3>
       <p>
-        While the socket was down, events were missed. After <code>open</code> the client sends{' '}
-        <code>subscribe</code> again for every topic and asks for a <code>snapshot</code>. The topic listener then
-        replaces its data. The snapshot also sets the client&apos;s <code>lastSeq</code> for the topic to the
-        snapshot&apos;s <code>seq</code>. This matters in Atlas, because the mock server counts <code>seq</code> per
-        connection, so a new connection starts again from 1.
+        While the socket was down, events were missed. After <code>open</code> the client sends <code>subscribe</code>{' '}
+        again for every topic and asks for a <code>snapshot</code>. The topic listener then replaces its data. The
+        snapshot also sets the client&apos;s <code>lastSeq</code> for the topic to the snapshot&apos;s <code>seq</code>.
+        This matters in Atlas, because the mock server counts <code>seq</code> per connection, so a new connection
+        starts again from 1.
       </p>
       <h3>Heartbeats and half-open sockets</h3>
       <p>
@@ -465,14 +506,21 @@ export default defineLesson({
   id: 'realtime/reconnect',
   track: 'realtime',
   title: 'Reconnect: state machine, backoff and jitter',
-  summary: 'Walk the real connection state machine and backoff function, and see why jitter spreads retries and why a resync follows.',
+  summary:
+    'Walk the real connection state machine and backoff function, and see why jitter spreads retries and why a resync follows.',
   sayIt: 'Retry with exponential backoff plus jitter, and after any reconnect re-subscribe and ask for a snapshot.',
   order: 40,
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'apps/portal/src/shared/realtime/connection-machine.ts', note: 'transition table and backoffDelay (equal jitter).' },
-    { path: 'apps/portal/src/shared/realtime/realtime-client.ts', note: 'scheduleReconnect, onopen resubscribe and snapshot, heartbeat.' },
+    {
+      path: 'apps/portal/src/shared/realtime/connection-machine.ts',
+      note: 'transition table and backoffDelay (equal jitter).',
+    },
+    {
+      path: 'apps/portal/src/shared/realtime/realtime-client.ts',
+      note: 'scheduleReconnect, onopen resubscribe and snapshot, heartbeat.',
+    },
     { path: 'apps/portal/src/shell/ConnectionStatus.tsx', note: 'The status indicator that reads useRealtimeStatus.' },
   ],
   questions: [

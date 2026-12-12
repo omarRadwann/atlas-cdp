@@ -83,7 +83,8 @@ function startStopwatch(): () => number {
 const WORKER_SUPPORTED = typeof Worker !== 'undefined';
 
 function Demo() {
-  const [limitMillions, setLimitMillions] = useState(2);
+  // The slider counts in steps of 100,000 (1 to 30 means 100,000 to 3,000,000), and the name says so.
+  const [limitInHundredThousands, setLimitInHundredThousands] = useState(2);
   const [mode, setMode] = useState<Mode>('main');
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
@@ -99,7 +100,7 @@ function Demo() {
     [],
   );
 
-  const limit = Math.round(limitMillions * 100_000);
+  const limit = Math.round(limitInHundredThousands * 100_000);
 
   const runOnMainThread = () => {
     setRunning(true);
@@ -150,12 +151,17 @@ function Demo() {
           type="range"
           min={1}
           max={30}
-          value={limitMillions}
-          onChange={(e) => setLimitMillions(Number(e.target.value))}
+          value={limitInHundredThousands}
+          onChange={(e) => setLimitInHundredThousands(Number(e.target.value))}
         />
       </div>
       <Toolbar label="Mode">
-        <Button size="sm" variant={mode === 'main' ? 'primary' : 'outline'} aria-pressed={mode === 'main'} onClick={() => setMode('main')}>
+        <Button
+          size="sm"
+          variant={mode === 'main' ? 'primary' : 'outline'}
+          aria-pressed={mode === 'main'}
+          onClick={() => setMode('main')}
+        >
           Main thread
         </Button>
         <Button
@@ -180,8 +186,9 @@ function Demo() {
       <div aria-live="polite" className="text-sm">
         {result ? (
           <p>
-            <strong>{result.mode === 'main' ? 'Main thread' : 'Web worker'}</strong>: {result.count.toLocaleString('en-US')} primes up to{' '}
-            {result.limit.toLocaleString('en-US')}, took {result.ms.toFixed(0)} ms (measured).
+            <strong>{result.mode === 'main' ? 'Main thread' : 'Web worker'}</strong>:{' '}
+            {result.count.toLocaleString('en-US')} primes up to {result.limit.toLocaleString('en-US')}, took{' '}
+            {result.ms.toFixed(0)} ms (measured).
           </p>
         ) : (
           <p className="text-muted-foreground">No run yet.</p>
@@ -216,10 +223,10 @@ worker.terminate();`}
       />
       <h3>A typed message protocol</h3>
       <p>
-        Messages cross a thread boundary, so write them as a <strong>discriminated union</strong>: every message has
-        a <code>type</code>, and TypeScript narrows the rest of the fields from it. Also check the data at runtime
-        with a type guard, because the compiler cannot see across the boundary. Add an <code>id</code> so a late
-        answer from an old request can be ignored.
+        Messages cross a thread boundary, so write them as a <strong>discriminated union</strong>: every message has a{' '}
+        <code>type</code>, and TypeScript narrows the rest of the fields from it. Also check the data at runtime with a
+        type guard, because the compiler cannot see across the boundary. Add an <code>id</code> so a late answer from an
+        old request can be ignored.
       </p>
       <CodeBlock
         code={`type WorkerResponse =
@@ -246,10 +253,10 @@ worker.onmessage = (e) => setResult(e.data.count);`}
       </ul>
       <p>
         <strong>In Atlas:</strong> the identity graph runs its d3 force layout in a module worker, so dragging and
-        zooming stay smooth while positions are computed. The worker sends positions as a <code>Float32Array</code>{' '}
-        and <em>transfers</em> its buffer instead of copying it, and every run has an id so stale results are dropped.
-        When workers are not available (for example in jsdom), <code>layout-client.ts</code> runs the same engine on
-        the main thread.
+        zooming stay smooth while positions are computed. The worker sends positions as a <code>Float32Array</code> and{' '}
+        <em>transfers</em> its buffer instead of copying it, and every run has an id so stale results are dropped. When
+        workers are not available (for example in jsdom), <code>layout-client.ts</code> runs the same engine on the main
+        thread.
       </p>
     </Prose>
   );
@@ -259,16 +266,29 @@ export default defineLesson({
   id: 'performance/web-workers',
   track: 'performance',
   title: 'Web Workers: keep the main thread free',
-  summary: 'Run a heavy function on the main thread and in a worker, and watch the animation freeze in one case and not in the other.',
+  summary:
+    'Run a heavy function on the main thread and in a worker, and watch the animation freeze in one case and not in the other.',
   sayIt: 'A worker moves the heavy loop to another thread, so input and animation never wait for it.',
   order: 40,
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'apps/portal/src/features/learn/lessons/performance/web-workers.worker.ts', note: 'The module worker used by this demo, with its typed protocol.' },
-    { path: 'apps/portal/src/features/identity-graph/worker/protocol.ts', note: 'The identity graph worker protocol: typed messages, run ids, transferred Float32Arrays.' },
-    { path: 'apps/portal/src/features/identity-graph/worker/layout-engine.ts', note: 'The force-layout engine that runs inside the worker.' },
-    { path: 'apps/portal/src/features/identity-graph/worker/layout-client.ts', note: 'The page-side port, with a main-thread fallback when there is no Worker.' },
+    {
+      path: 'apps/portal/src/features/learn/lessons/performance/web-workers.worker.ts',
+      note: 'The module worker used by this demo, with its typed protocol.',
+    },
+    {
+      path: 'apps/portal/src/features/identity-graph/worker/protocol.ts',
+      note: 'The identity graph worker protocol: typed messages, run ids, transferred Float32Arrays.',
+    },
+    {
+      path: 'apps/portal/src/features/identity-graph/worker/layout-engine.ts',
+      note: 'The force-layout engine that runs inside the worker.',
+    },
+    {
+      path: 'apps/portal/src/features/identity-graph/worker/layout-client.ts',
+      note: 'The page-side port, with a main-thread fallback when there is no Worker.',
+    },
   ],
   questions: [
     {

@@ -120,7 +120,13 @@ export function ControlsBar({
         <RateSlider />
         <div className="grid gap-1">
           <Label htmlFor="live-range">{t('controls.range')}</Label>
-          <Select<MetricsRange> id="live-range" className="w-40" value={range} onValueChange={onRangeChange} options={rangeOptions} />
+          <Select<MetricsRange>
+            id="live-range"
+            className="w-40"
+            value={range}
+            onValueChange={onRangeChange}
+            options={rangeOptions}
+          />
         </div>
         <Button
           variant="outline"
@@ -134,7 +140,12 @@ export function ControlsBar({
         </Button>
         <div className="grid max-w-xs gap-1">
           <div className="flex items-center gap-2">
-            <Switch id="live-naive" checked={naive} onCheckedChange={onNaiveChange} aria-describedby="live-naive-help" />
+            <Switch
+              id="live-naive"
+              checked={naive}
+              onCheckedChange={onNaiveChange}
+              aria-describedby="live-naive-help"
+            />
             <Label htmlFor="live-naive">{t('controls.naive')}</Label>
           </div>
           <p id="live-naive-help" className="text-xs text-muted-foreground">

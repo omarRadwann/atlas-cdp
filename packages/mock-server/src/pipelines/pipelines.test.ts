@@ -56,18 +56,30 @@ describe('pipelines REST', () => {
 
   it('lets a marketer read but not write (403)', async () => {
     expect((await fetch(`${API}/pipelines/pip_seed1`, { headers: marketer })).status).toBe(200);
-    const res = await fetch(`${API}/pipelines`, { method: 'POST', headers: marketer, body: JSON.stringify({ name: 'x' }) });
+    const res = await fetch(`${API}/pipelines`, {
+      method: 'POST',
+      headers: marketer,
+      body: JSON.stringify({ name: 'x' }),
+    });
     expect(res.status).toBe(403);
   });
 
   it('saves with the right base version and answers 409 for a stale one', async () => {
     const current = await json<Pipeline>(await fetch(`${API}/pipelines/pip_seed1`, { headers: analyst }));
     const body = { name: 'Renamed', nodes: current.nodes, edges: current.edges, baseVersion: current.version };
-    const ok = await fetch(`${API}/pipelines/pip_seed1`, { method: 'PUT', headers: analyst, body: JSON.stringify(body) });
+    const ok = await fetch(`${API}/pipelines/pip_seed1`, {
+      method: 'PUT',
+      headers: analyst,
+      body: JSON.stringify(body),
+    });
     expect(ok.status).toBe(200);
     expect((await json<Pipeline>(ok)).version).toBe(current.version + 1);
 
-    const stale = await fetch(`${API}/pipelines/pip_seed1`, { method: 'PUT', headers: analyst, body: JSON.stringify(body) });
+    const stale = await fetch(`${API}/pipelines/pip_seed1`, {
+      method: 'PUT',
+      headers: analyst,
+      body: JSON.stringify(body),
+    });
     expect(stale.status).toBe(409);
     expect(await json<{ code: string }>(stale)).toMatchObject({ code: 'version_conflict' });
   });

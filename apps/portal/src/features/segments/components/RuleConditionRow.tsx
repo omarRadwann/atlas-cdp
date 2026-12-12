@@ -41,7 +41,15 @@ export interface RuleConditionRowProps {
 type Shared = Omit<ValueEditorProps<never>, 'condition' | 'onChange'>;
 
 /** Chooses the registry's value editor for the condition's type (type-safe, no casts). */
-function ConditionValue({ condition, shared, onChange }: { condition: SegmentCondition; shared: Shared; onChange: (next: SegmentCondition) => void }): ReactNode {
+function ConditionValue({
+  condition,
+  shared,
+  onChange,
+}: {
+  condition: SegmentCondition;
+  shared: Shared;
+  onChange: (next: SegmentCondition) => void;
+}): ReactNode {
   switch (condition.fieldType) {
     case 'string': {
       const Editor = FIELD_TYPE_REGISTRY.string.ValueEditor;
@@ -96,7 +104,10 @@ export const RuleConditionRow = memo(function RuleConditionRow({
   const codes = issueCodes ? issueCodes.split(',') : [];
   const invalid = codes.length > 0;
 
-  const fieldOptions = fields.map((f) => ({ value: f.key, label: `${f.label[locale]} · ${t(`categories.${f.category}`)}` }));
+  const fieldOptions = fields.map((f) => ({
+    value: f.key,
+    label: `${f.label[locale]} · ${t(`categories.${f.category}`)}`,
+  }));
   const operatorOptions = FIELD_TYPE_REGISTRY[condition.fieldType].operators.map((op: string) => ({
     value: op,
     label: t(`operators.${condition.fieldType}.${op}`),

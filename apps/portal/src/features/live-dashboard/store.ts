@@ -22,7 +22,12 @@
  *        apps/portal/src/features/live-dashboard/live-pipeline.ts, learn/state/zustand
  */
 import { CHANNELS, RingBuffer, type CustomerEvent } from '@atlas/domain';
-import { SecondBuckets, emptyChannelCounts, type ChannelCounts, type EventsSnapshot } from '@atlas/domain/live-dashboard';
+import {
+  SecondBuckets,
+  emptyChannelCounts,
+  type ChannelCounts,
+  type EventsSnapshot,
+} from '@atlas/domain/live-dashboard';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 
 /** A parsed live event plus its time as epoch ms (parsed once, used by every view). */

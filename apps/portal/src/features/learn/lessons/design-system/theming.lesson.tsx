@@ -5,8 +5,9 @@
  * TOPIC  Design system: theming with CSS variables; `color-mix()`; WCAG contrast ratio.
  * HOW    The demo calls the REAL `applyBrandColor(color, element)` from @atlas/ui on a LOCAL preview
  *        element (never on <html>, so the app around the lesson keeps its brand). The preview
- *        re-declares the role variables, because `var()` in a custom property resolves where it is
- *        declared (on :root), not where it is used. It shows the
+ *        is a `brand-scope` (tokens.css), which re-declares the role variables there, because
+ *        `var()` in a custom property resolves where it is declared (on :root), not where it is
+ *        used. It shows the
  *        contrast ratios computed by `contrastRatio` and AA pass/fail. The preview is a memoised
  *        component with a RenderCounter: changing the brand does not re-render it at all.
  * TRADE-OFF  Derived shades (color-mix) are approximate; a designer-made palette per brand looks
@@ -30,31 +31,19 @@ const PRESETS = [
 ] as const;
 
 /**
- * PITFALL: tokens.css declares the roles (`--primary: var(--brand)`, the `--brand-50` shades...) on
- * :root, and a `var()` inside a custom property is resolved on the element that declares it.
- * Children inherit the finished colour, so a new `--brand` on this box alone would change nothing.
- * A scoped theme must re-declare the roles on the scope element. These arbitrary-property classes
- * copy the formulas from tokens.css (light, plus the two shades that differ in dark mode).
- * On <html>, which is what the app does, no re-declaring is needed.
- */
-const SCOPED_ROLES = [
-  '[--primary:var(--brand)] [--primary-foreground:var(--brand-foreground)] [--ring:var(--brand)]',
-  '[--brand-50:color-mix(in_oklch,var(--brand)_8%,white)] [--brand-100:color-mix(in_oklch,var(--brand)_16%,white)]',
-  '[--brand-200:color-mix(in_oklch,var(--brand)_32%,white)] [--brand-700:color-mix(in_oklch,var(--brand)_80%,black)]',
-  '[--brand-900:color-mix(in_oklch,var(--brand)_50%,black)]',
-  'dark:[--brand-50:color-mix(in_oklch,var(--brand)_18%,#0b1120)] dark:[--brand-900:color-mix(in_oklch,var(--brand)_30%,white)]',
-  '[--primary-soft:var(--brand-50)] [--primary-soft-foreground:var(--brand-900)]',
-].join(' ');
-
-/**
  * The themed preview. Memoised and prop-stable: it never re-renders when the brand changes,
  * because the brand reaches it through a CSS variable, not through React.
+ * PITFALL: tokens.css declares the roles (`--primary: var(--brand)`, the `--brand-50` shades...) on
+ * :root, and a `var()` inside a custom property is resolved on the element that declares it.
+ * Without help, a new `--brand` on this box alone would change nothing inside it. The
+ * `brand-scope` class (tokens.css) re-declares the roles here. `applyBrandColor(color, element)`
+ * adds that class itself; we also write it in the markup so the first paint is already scoped.
  */
 const BrandPreview = memo(function BrandPreview({ ref }: { ref: Ref<HTMLDivElement> }) {
   return (
     <div
       ref={ref}
-      className={`grid gap-3 rounded-lg border bg-background p-4 text-foreground ${SCOPED_ROLES}`}
+      className="brand-scope grid gap-3 rounded-lg border bg-background p-4 text-foreground"
       data-testid="brand-preview"
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -184,9 +173,10 @@ function Explanation() {
       </p>
       <CodeBlock
         title="packages/ui/src/theme/brand.ts (shortened)"
-        highlight={[3, 4]}
+        highlight={[4, 5]}
         code={`export function applyBrandColor(color: string, element = document.documentElement) {
   if (!isHexColor(color)) return;                                   // never trust input
+  if (element !== element.ownerDocument.documentElement) element.classList.add('brand-scope');
   element.style.setProperty('--brand', color);
   element.style.setProperty('--brand-foreground', readableForeground(color));
 }`}
@@ -208,13 +198,15 @@ function Explanation() {
       </Callout>
       <h3>Scoped themes</h3>
       <p>
-        <code>applyBrandColor(color, element)</code> can set <code>--brand</code> on any element, and variables
-        inherit. But there is a catch: <code>--primary: var(--brand)</code> is declared on <code>:root</code>, and a{' '}
+        <code>applyBrandColor(color, element)</code> can set <code>--brand</code> on any element, and variables inherit.
+        But there is a catch: <code>--primary: var(--brand)</code> is declared on <code>:root</code>, and a{' '}
         <code>var()</code> inside a custom property is resolved on the element that declares it. Children inherit the
-        finished colour, not the formula. So a scoped theme must also re-declare the roles on the scope element. The
-        demo&apos;s preview does that with a few arbitrary-property classes, which lets it show a brand without
-        changing the app around it. The app itself sets <code>--brand</code> on <code>&lt;html&gt;</code>, where the
-        roles live, so it needs no extra step.
+        finished colour, not the formula. So a scoped theme must also re-declare the roles on the scope element.
+        tokens.css has a rule for that: <code>:root, .brand-scope {'{ --primary: var(--brand); ... }'}</code>. When{' '}
+        <code>applyBrandColor</code> gets an element other than <code>&lt;html&gt;</code>, it adds the{' '}
+        <code>brand-scope</code> class, so the formulas run again on that element with its own <code>--brand</code>.
+        That is how the preview shows a brand without changing the app around it. The app itself sets{' '}
+        <code>--brand</code> on <code>&lt;html&gt;</code>, where the roles live, so it needs no class.
       </p>
     </>
   );

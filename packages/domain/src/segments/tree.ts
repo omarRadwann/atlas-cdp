@@ -166,17 +166,18 @@ export function getGroupAt(root: SegmentGroup, path: NodePath): SegmentGroup | u
  * Returns the same root when the path does not exist or nothing changed.
  * @example updateNodeAt(root, [0], (n) => ({ ...n, not: true }))
  */
-export function updateNodeAt(
-  root: SegmentGroup,
-  path: NodePath,
-  fn: (node: SegmentNode) => SegmentNode,
-): SegmentGroup {
+export function updateNodeAt(root: SegmentGroup, path: NodePath, fn: (node: SegmentNode) => SegmentNode): SegmentGroup {
   const next = updateRec(root, path, 0, fn);
   // WHY the check: the root must stay a group; an edit that replaces it with a condition is a bug.
   return next.kind === 'group' ? next : root;
 }
 
-function updateRec(node: SegmentNode, path: NodePath, depth: number, fn: (node: SegmentNode) => SegmentNode): SegmentNode {
+function updateRec(
+  node: SegmentNode,
+  path: NodePath,
+  depth: number,
+  fn: (node: SegmentNode) => SegmentNode,
+): SegmentNode {
   if (depth === path.length) return fn(node);
   if (node.kind !== 'group') return node;
   const index = path[depth];
@@ -319,7 +320,12 @@ function fitsDepth(node: SegmentNode, parentPath: NodePath): boolean {
  * @example
  * moveNode(root, [0], [], 3) // first child to the end of the root
  */
-export function moveNode(root: SegmentGroup, from: NodePath, toParentPath: NodePath, toIndex: number): MoveResult | null {
+export function moveNode(
+  root: SegmentGroup,
+  from: NodePath,
+  toParentPath: NodePath,
+  toIndex: number,
+): MoveResult | null {
   if (from.length === 0) return null;
   const node = getNodeAt(root, from);
   if (!node) return null;

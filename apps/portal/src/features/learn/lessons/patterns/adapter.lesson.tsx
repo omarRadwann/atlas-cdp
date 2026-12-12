@@ -164,15 +164,15 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        An <strong>Adapter</strong> wraps one API so it looks like another. You write the interface your app wants,
-        then a small adapter per outside API that translates to it. The rest of the app never sees the outside shape.
+        An <strong>Adapter</strong> wraps one API so it looks like another. You write the interface your app wants, then
+        a small adapter per outside API that translates to it. The rest of the app never sees the outside shape.
       </p>
       <h3>How Atlas uses it</h3>
       <ul>
         <li>
-          <code>WebSocketRealtimeClient</code> adapts the browser <code>WebSocket</code> (<code>onmessage</code>,
-          string payloads, no topics) to <code>RealtimeClient</code> (<code>subscribe(topic, listener)</code>,
-          typed events, reconnect).
+          <code>WebSocketRealtimeClient</code> adapts the browser <code>WebSocket</code> (<code>onmessage</code>, string
+          payloads, no topics) to <code>RealtimeClient</code> (<code>subscribe(topic, listener)</code>, typed events,
+          reconnect).
         </li>
         <li>
           <code>FetchHttpClient</code> adapts <code>fetch</code> (whose promise resolves even on a 404, and which
@@ -188,8 +188,8 @@ function Explanation() {
           error mapping. The adapter part is the translation; the rest is extra behaviour behind the same interface.
         </li>
         <li>
-          Features import the interface only. Tests pass a fake that implements the same interface, which is
-          dependency inversion.
+          Features import the interface only. Tests pass a fake that implements the same interface, which is dependency
+          inversion.
         </li>
       </ul>
       <Compare
@@ -220,9 +220,9 @@ useEffect(() => feed.subscribe(
 });`}
       />
       <p>
-        Adapter is not Facade. An adapter makes one existing thing match an interface that the client already
-        expects; the work is translation. A facade gives a new, simpler front door to a subsystem of many parts; the
-        work is simplification. A proxy keeps the same interface as the real object and controls access to it.
+        Adapter is not Facade. An adapter makes one existing thing match an interface that the client already expects;
+        the work is translation. A facade gives a new, simpler front door to a subsystem of many parts; the work is
+        simplification. A proxy keeps the same interface as the real object and controls access to it.
       </p>
     </Prose>
   );
@@ -232,15 +232,26 @@ export default defineLesson({
   id: 'patterns/adapter',
   track: 'patterns',
   title: 'Adapter pattern (WebSocket and fetch)',
-  summary: 'Wrap awkward outside APIs behind your own small interface so the app code never changes when the transport does.',
-  sayIt: 'An adapter translates an awkward outside API into the small interface my code wants, so only the adapter changes when the outside changes.',
+  summary:
+    'Wrap awkward outside APIs behind your own small interface so the app code never changes when the transport does.',
+  sayIt:
+    'An adapter translates an awkward outside API into the small interface my code wants, so only the adapter changes when the outside changes.',
   order: 30,
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'apps/portal/src/shared/realtime/realtime-client.ts', note: 'WebSocketRealtimeClient adapts WebSocket to the RealtimeClient interface.' },
-    { path: 'apps/portal/src/shared/api/http-client.ts', note: 'FetchHttpClient adapts fetch to the HttpClient interface.' },
-    { path: 'apps/portal/src/features/pipelines/layout/dagre-strategy.ts', note: 'dagreLayout adapts the dagre library to the LayoutStrategy interface.' },
+    {
+      path: 'apps/portal/src/shared/realtime/realtime-client.ts',
+      note: 'WebSocketRealtimeClient adapts WebSocket to the RealtimeClient interface.',
+    },
+    {
+      path: 'apps/portal/src/shared/api/http-client.ts',
+      note: 'FetchHttpClient adapts fetch to the HttpClient interface.',
+    },
+    {
+      path: 'apps/portal/src/features/pipelines/layout/dagre-strategy.ts',
+      note: 'dagreLayout adapts the dagre library to the LayoutStrategy interface.',
+    },
   ],
   questions: [
     {

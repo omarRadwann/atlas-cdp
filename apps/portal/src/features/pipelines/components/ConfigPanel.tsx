@@ -106,7 +106,13 @@ function SingleNode({ nodeId }: { nodeId: string }) {
         <h3 id="config-settings" className="text-sm font-semibold">
           {t('config.settings')}
         </h3>
-        <SchemaForm key={`${nodeId}-${String(formKey)}`} schema={spec.configSchema} value={data.config} onCommit={onCommit} disabled={readOnly} />
+        <SchemaForm
+          key={`${nodeId}-${String(formKey)}`}
+          schema={spec.configSchema}
+          value={data.config}
+          onCommit={onCommit}
+          disabled={readOnly}
+        />
       </section>
 
       <section aria-labelledby="config-links" className="grid gap-2">
@@ -118,7 +124,9 @@ function SingleNode({ nodeId }: { nodeId: string }) {
           {links.map((entry) => {
             const [edgeId = '', source = '', target = ''] = entry.split('|');
             const text =
-              source === nodeId ? t('config.to', { node: labels[target] ?? target }) : t('config.from', { node: labels[source] ?? source });
+              source === nodeId
+                ? t('config.to', { node: labels[target] ?? target })
+                : t('config.from', { node: labels[source] ?? source });
             return (
               <li key={edgeId} className="flex items-center justify-between gap-2 rounded-md border px-2 py-1 text-sm">
                 <span className="truncate">{text}</span>
@@ -203,7 +211,9 @@ export function ConfigPanel() {
   return (
     <div className="grid gap-3">
       <h2 className="font-semibold">{t('config.emptyTitle')}</h2>
-      <p className="text-sm text-muted-foreground">{readOnly ? t('config.emptyReadOnly') : t('config.emptyDescription')}</p>
+      <p className="text-sm text-muted-foreground">
+        {readOnly ? t('config.emptyReadOnly') : t('config.emptyDescription')}
+      </p>
       <h3 className="text-sm font-semibold">{t('help.title')}</h3>
       <Shortcuts />
     </div>

@@ -59,7 +59,10 @@ function Demo() {
         <Badge tone={shown ? 'success' : 'neutral'}>{shown ? 'panel mounted' : 'panel not loaded'}</Badge>
       </Toolbar>
       <div className="flex flex-wrap gap-2" aria-live="polite">
-        <Stat label="Click to ready (measured)" value={loadMs === null ? 'not loaded yet' : `${loadMs.toFixed(1)} ms`} />
+        <Stat
+          label="Click to ready (measured)"
+          value={loadMs === null ? 'not loaded yet' : `${loadMs.toFixed(1)} ms`}
+        />
         <Stat label="Times loaded" value={loads} />
       </div>
       {error ? (
@@ -72,11 +75,13 @@ function Demo() {
           <HeavyPanel />
         </Suspense>
       ) : (
-        <p className="text-sm text-muted-foreground">Nothing here yet. The panel&apos;s code has not been downloaded.</p>
+        <p className="text-sm text-muted-foreground">
+          Nothing here yet. The panel&apos;s code has not been downloaded.
+        </p>
       )}
       <p className="text-xs text-muted-foreground">
-        Honest note: with the dev server the file is a single module request on localhost, so the time is very small.
-        A production build on a real network shows a larger number. The demo only reports what it measures.
+        Honest note: with the dev server the file is a single module request on localhost, so the time is very small. A
+        production build on a real network shows a larger number. The demo only reports what it measures.
       </p>
     </DemoFrame>
   );
@@ -86,9 +91,9 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        A bundler normally joins all your code into one file. A big app then makes every visitor download code for
-        pages they may never open. <strong>Code splitting</strong> cuts the code into chunks and loads a chunk only
-        when it is needed.
+        A bundler normally joins all your code into one file. A big app then makes every visitor download code for pages
+        they may never open. <strong>Code splitting</strong> cuts the code into chunks and loads a chunk only when it is
+        needed.
       </p>
       <h3>The three parts</h3>
       <ul>
@@ -160,7 +165,8 @@ export default defineLesson({
   id: 'performance/code-splitting',
   track: 'performance',
   title: 'Code splitting: lazy, Suspense and chunks',
-  summary: 'Load heavy code only when the reader asks for it, using dynamic import, React.lazy and Suspense, and measure how long it takes.',
+  summary:
+    'Load heavy code only when the reader asks for it, using dynamic import, React.lazy and Suspense, and measure how long it takes.',
   sayIt: 'I split at the route, so the first load carries only the first page.',
   order: 30,
   explanation: Explanation,

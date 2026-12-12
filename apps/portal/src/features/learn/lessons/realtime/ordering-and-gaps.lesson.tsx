@@ -281,7 +281,11 @@ function Demo() {
 
       <div className="flex flex-wrap gap-2" aria-live="polite">
         <Stat label="Sent by server" value={view.serverSeq} />
-        <Stat label="Lost in network" value={view.lostInNetwork} {...(view.lostInNetwork > 0 ? { tone: 'bad' as const } : {})} />
+        <Stat
+          label="Lost in network"
+          value={view.lostInNetwork}
+          {...(view.lostInNetwork > 0 ? { tone: 'bad' as const } : {})}
+        />
         <Stat label="Applied" value={client.applied} tone="good" />
         <Stat label="Dropped as old" value={client.droppedOld} />
         <Stat label="Gaps found" value={client.gaps} {...(client.gaps > 0 ? { tone: 'bad' as const } : {})} />
@@ -297,12 +301,12 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        Inside one WebSocket connection, TCP keeps messages in order and does not repeat them. But the app on top of
-        it can still see wrong data. Messages sent while the connection was down are lost. A server that replays or
-        retries after a reconnect can send the same message twice. Messages that reach the client by two paths (for
-        example two servers, or a socket plus an HTTP refetch) can arrive in a different order. Without a check, the
-        screen is wrong and no error appears. The Atlas dev panel can also make the mock server drop a share of
-        messages on purpose, so you can watch the gap rule work.
+        Inside one WebSocket connection, TCP keeps messages in order and does not repeat them. But the app on top of it
+        can still see wrong data. Messages sent while the connection was down are lost. A server that replays or retries
+        after a reconnect can send the same message twice. Messages that reach the client by two paths (for example two
+        servers, or a socket plus an HTTP refetch) can arrive in a different order. Without a check, the screen is wrong
+        and no error appears. The Atlas dev panel can also make the mock server drop a share of messages on purpose, so
+        you can watch the gap rule work.
       </p>
       <h3>The protocol rule</h3>
       <p>
@@ -370,9 +374,15 @@ export default defineLesson({
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'apps/portal/src/shared/realtime/realtime-client.ts', note: 'handleMessage: drop old seq, count gaps, request a snapshot.' },
+    {
+      path: 'apps/portal/src/shared/realtime/realtime-client.ts',
+      note: 'handleMessage: drop old seq, count gaps, request a snapshot.',
+    },
     { path: 'packages/domain/src/realtime/protocol.ts', note: 'zod schemas for event and snapshot messages with seq.' },
-    { path: 'apps/portal/src/shared/realtime/realtime-client.test.ts', note: 'Tests for gaps and duplicates with a fake socket.' },
+    {
+      path: 'apps/portal/src/shared/realtime/realtime-client.test.ts',
+      note: 'Tests for gaps and duplicates with a fake socket.',
+    },
   ],
   questions: [
     {

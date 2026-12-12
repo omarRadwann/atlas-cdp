@@ -63,7 +63,14 @@ export function NumberField({ value, onValue, className, ...props }: NumberField
 }
 
 /** Text value; nothing for "is set" / "is empty". @example <StringValueEditor {...props} /> */
-export function StringValueEditor({ condition, fieldLabel, onChange, onCommit, invalid, describedBy }: ValueEditorProps<ConditionOf<'string'>>) {
+export function StringValueEditor({
+  condition,
+  fieldLabel,
+  onChange,
+  onCommit,
+  invalid,
+  describedBy,
+}: ValueEditorProps<ConditionOf<'string'>>) {
   const { t } = useTranslation('segments');
   // `value === null` narrows to the isSet / isNotSet variants, which need no input.
   if (condition.value === null) return null;
@@ -84,20 +91,37 @@ export function StringValueEditor({ condition, fieldLabel, onChange, onCommit, i
 }
 
 /** One number, or a min/max pair for "between". @example <NumberValueEditor {...props} /> */
-export function NumberValueEditor({ condition, fieldLabel, onChange, onCommit, invalid, describedBy }: ValueEditorProps<ConditionOf<'number'>>) {
+export function NumberValueEditor({
+  condition,
+  fieldLabel,
+  onChange,
+  onCommit,
+  invalid,
+  describedBy,
+}: ValueEditorProps<ConditionOf<'number'>>) {
   const { t } = useTranslation('segments');
   const common = { onBlur: onCommit, 'aria-invalid': invalid || undefined, 'aria-describedby': describedBy };
   if (condition.operator === 'between') {
     const [min, max] = condition.value;
     return (
       <span className="flex items-center gap-2">
-        <NumberField {...common} aria-label={t('value.min', { field: fieldLabel })} value={min} onValue={(v) => {
-          onChange({ ...condition, value: [v, max] });
-        }} />
+        <NumberField
+          {...common}
+          aria-label={t('value.min', { field: fieldLabel })}
+          value={min}
+          onValue={(v) => {
+            onChange({ ...condition, value: [v, max] });
+          }}
+        />
         <span className="text-sm text-muted-foreground">{t('value.and')}</span>
-        <NumberField {...common} aria-label={t('value.max', { field: fieldLabel })} value={max} onValue={(v) => {
-          onChange({ ...condition, value: [min, v] });
-        }} />
+        <NumberField
+          {...common}
+          aria-label={t('value.max', { field: fieldLabel })}
+          value={max}
+          onValue={(v) => {
+            onChange({ ...condition, value: [min, v] });
+          }}
+        />
       </span>
     );
   }
@@ -114,7 +138,14 @@ export function NumberValueEditor({ condition, fieldLabel, onChange, onCommit, i
 }
 
 /** A day, a day range, or a number of days. @example <DateValueEditor {...props} /> */
-export function DateValueEditor({ condition, fieldLabel, onChange, onCommit, invalid, describedBy }: ValueEditorProps<ConditionOf<'date'>>) {
+export function DateValueEditor({
+  condition,
+  fieldLabel,
+  onChange,
+  onCommit,
+  invalid,
+  describedBy,
+}: ValueEditorProps<ConditionOf<'date'>>) {
   const { t } = useTranslation('segments');
   const common = { onBlur: onCommit, 'aria-invalid': invalid || undefined, 'aria-describedby': describedBy };
   switch (condition.operator) {
@@ -122,9 +153,14 @@ export function DateValueEditor({ condition, fieldLabel, onChange, onCommit, inv
     case 'notInLastDays':
       return (
         <span className="flex items-center gap-2">
-          <NumberField {...common} aria-label={t('value.days', { field: fieldLabel })} value={condition.value} onValue={(v) => {
-            onChange({ ...condition, value: v });
-          }} />
+          <NumberField
+            {...common}
+            aria-label={t('value.days', { field: fieldLabel })}
+            value={condition.value}
+            onValue={(v) => {
+              onChange({ ...condition, value: v });
+            }}
+          />
           <span className="text-sm text-muted-foreground">{t('value.daysUnit')}</span>
         </span>
       );
@@ -132,28 +168,56 @@ export function DateValueEditor({ condition, fieldLabel, onChange, onCommit, inv
       const [from, to] = condition.value;
       return (
         <span className="flex flex-wrap items-center gap-2">
-          <Input {...common} type="date" className="w-40" aria-label={t('value.from', { field: fieldLabel })} value={from} onChange={(e) => {
-            onChange({ ...condition, value: [e.target.value, to] });
-          }} />
+          <Input
+            {...common}
+            type="date"
+            className="w-40"
+            aria-label={t('value.from', { field: fieldLabel })}
+            value={from}
+            onChange={(e) => {
+              onChange({ ...condition, value: [e.target.value, to] });
+            }}
+          />
           <span className="text-sm text-muted-foreground">{t('value.and')}</span>
-          <Input {...common} type="date" className="w-40" aria-label={t('value.to', { field: fieldLabel })} value={to} onChange={(e) => {
-            onChange({ ...condition, value: [from, e.target.value] });
-          }} />
+          <Input
+            {...common}
+            type="date"
+            className="w-40"
+            aria-label={t('value.to', { field: fieldLabel })}
+            value={to}
+            onChange={(e) => {
+              onChange({ ...condition, value: [from, e.target.value] });
+            }}
+          />
         </span>
       );
     }
     case 'before':
     case 'after':
       return (
-        <Input {...common} type="date" className="w-40" aria-label={t('value.value', { field: fieldLabel })} value={condition.value} onChange={(e) => {
-          onChange({ ...condition, value: e.target.value });
-        }} />
+        <Input
+          {...common}
+          type="date"
+          className="w-40"
+          aria-label={t('value.value', { field: fieldLabel })}
+          value={condition.value}
+          onChange={(e) => {
+            onChange({ ...condition, value: e.target.value });
+          }}
+        />
       );
   }
 }
 
 /** Several enum values. @example <EnumValueEditor {...props} /> */
-export function EnumValueEditor({ condition, field, fieldLabel, onChange, invalid, describedBy }: ValueEditorProps<ConditionOf<'enum'>>) {
+export function EnumValueEditor({
+  condition,
+  field,
+  fieldLabel,
+  onChange,
+  invalid,
+  describedBy,
+}: ValueEditorProps<ConditionOf<'enum'>>) {
   const { t } = useTranslation('segments');
   const locale = useLocale();
   const options = (field?.options ?? []).map((option) => ({ value: option.value, label: option.label[locale] }));
@@ -173,18 +237,37 @@ export function EnumValueEditor({ condition, field, fieldLabel, onChange, invali
 }
 
 /** "at least [2] times in the last [30] days". @example <EventValueEditor {...props} /> */
-export function EventValueEditor({ condition, fieldLabel, onChange, onCommit, invalid, describedBy }: ValueEditorProps<ConditionOf<'event'>>) {
+export function EventValueEditor({
+  condition,
+  fieldLabel,
+  onChange,
+  onCommit,
+  invalid,
+  describedBy,
+}: ValueEditorProps<ConditionOf<'event'>>) {
   const { t } = useTranslation('segments');
   const common = { onBlur: onCommit, 'aria-invalid': invalid || undefined, 'aria-describedby': describedBy };
   return (
     <span className="flex flex-wrap items-center gap-2">
-      <NumberField {...common} className="w-20" aria-label={t('value.count', { field: fieldLabel })} value={condition.value} onValue={(v) => {
-        onChange({ ...condition, value: v });
-      }} />
+      <NumberField
+        {...common}
+        className="w-20"
+        aria-label={t('value.count', { field: fieldLabel })}
+        value={condition.value}
+        onValue={(v) => {
+          onChange({ ...condition, value: v });
+        }}
+      />
       <span className="text-sm text-muted-foreground">{t('value.timesInLast')}</span>
-      <NumberField {...common} className="w-20" aria-label={t('value.window', { field: fieldLabel })} value={condition.withinDays} onValue={(v) => {
-        onChange({ ...condition, withinDays: v });
-      }} />
+      <NumberField
+        {...common}
+        className="w-20"
+        aria-label={t('value.window', { field: fieldLabel })}
+        value={condition.withinDays}
+        onValue={(v) => {
+          onChange({ ...condition, withinDays: v });
+        }}
+      />
       <span className="text-sm text-muted-foreground">{t('value.daysUnit')}</span>
     </span>
   );

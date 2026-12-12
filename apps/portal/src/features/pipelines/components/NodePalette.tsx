@@ -37,7 +37,10 @@ export function NodePalette({ onAdd }: { onAdd: (kind: NodeKind) => void }) {
       <p className="text-xs text-muted-foreground">{t('palette.hint')}</p>
       {NODE_CATEGORIES.map((category) => (
         <section key={category} aria-labelledby={`palette-${category}`} className="grid gap-1.5">
-          <h2 id={`palette-${category}`} className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+          <h2
+            id={`palette-${category}`}
+            className="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+          >
             {t(`categories.${category}`)}
           </h2>
           <ul className="grid gap-1">
@@ -60,7 +63,10 @@ export function NodePalette({ onAdd }: { onAdd: (kind: NodeKind) => void }) {
                   >
                     <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                     <span className="min-w-0 flex-1 truncate">{t(`kinds.${spec.kind}.name`)}</span>
-                    <Plus className="size-3.5 shrink-0 opacity-0 group-hover:opacity-60 group-focus-visible:opacity-60" aria-hidden />
+                    <Plus
+                      className="size-3.5 shrink-0 opacity-0 group-hover:opacity-60 group-focus-visible:opacity-60"
+                      aria-hidden
+                    />
                   </button>
                 </li>
               );

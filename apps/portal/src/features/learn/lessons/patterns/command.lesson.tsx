@@ -136,9 +136,9 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        The <strong>Command pattern</strong> turns a request into an object. Because it is an object, you can store
-        it, queue it, log it, send it, or run it later. For undo, the object also knows how to <code>revert</code>{' '}
-        itself. Undo then becomes simple: keep a stack of commands, pop the last one, and call <code>revert</code>.
+        The <strong>Command pattern</strong> turns a request into an object. Because it is an object, you can store it,
+        queue it, log it, send it, or run it later. For undo, the object also knows how to <code>revert</code> itself.
+        Undo then becomes simple: keep a stack of commands, pop the last one, and call <code>revert</code>.
       </p>
       <h3>How Atlas uses it</h3>
       <ul>
@@ -148,8 +148,8 @@ function Explanation() {
           one history and write their own commands.
         </li>
         <li>
-          <code>features/pipelines/model/commands.ts</code> has one command per canvas edit: add, delete, move,
-          connect, rename and more. Moves use a <code>coalesceKey</code>.
+          <code>features/pipelines/model/commands.ts</code> has one command per canvas edit: add, delete, move, connect,
+          rename and more. Moves use a <code>coalesceKey</code>.
         </li>
         <li>A new command clears the redo stack, because the old future no longer makes sense.</li>
         <li>
@@ -212,7 +212,10 @@ export default defineLesson({
       path: 'apps/portal/src/features/pipelines/store.ts',
       note: 'The canvas store: run(command), undo, redo and breakCoalescing after a drag.',
     },
-    { path: 'apps/portal/src/features/segments/store.ts', note: 'The segment builder uses the same engine with its own commands.' },
+    {
+      path: 'apps/portal/src/features/segments/store.ts',
+      note: 'The segment builder uses the same engine with its own commands.',
+    },
   ],
   questions: [
     {

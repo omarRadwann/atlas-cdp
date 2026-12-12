@@ -67,7 +67,9 @@ export function AudienceEstimate({ result, valid }: AudienceEstimateProps) {
         <CardTitle as="h3" className="text-base">
           {t('estimate.heading')}
         </CardTitle>
-        {valid && isStale ? <span className="ms-auto text-xs text-muted-foreground">{t('estimate.updating')}</span> : null}
+        {valid && isStale ? (
+          <span className="ms-auto text-xs text-muted-foreground">{t('estimate.updating')}</span>
+        ) : null}
       </CardHeader>
       <CardContent>{body}</CardContent>
       {/* Announce only settled numbers: a polite region that changes once per result. */}

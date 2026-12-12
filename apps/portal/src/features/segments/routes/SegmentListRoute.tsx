@@ -66,7 +66,10 @@ export function Component() {
     );
     return { previous };
   };
-  const rollback = (context: { previous: [readonly unknown[], SegmentList | undefined][] } | undefined, error: unknown) => {
+  const rollback = (
+    context: { previous: [readonly unknown[], SegmentList | undefined][] } | undefined,
+    error: unknown,
+  ) => {
     for (const [key, data] of context?.previous ?? []) queryClient.setQueryData(key, data);
     const apiError = toApiError(error);
     const description = apiError.kind === 'aborted' ? '' : apiError.message;
@@ -136,7 +139,9 @@ export function Component() {
       </div>
     );
   } else if (list.isError) {
-    content = <ErrorState title={t('list.errorTitle')} description={list.error.message} onRetry={() => void list.refetch()} />;
+    content = (
+      <ErrorState title={t('list.errorTitle')} description={list.error.message} onRetry={() => void list.refetch()} />
+    );
   } else if (list.data.items.length === 0) {
     content = deferredQ ? (
       <EmptyState title={t('list.noResultsTitle', { q: deferredQ })} description={t('list.noResultsDescription')} />
@@ -150,12 +155,26 @@ export function Component() {
           <caption className="sr-only">{t('list.caption')}</caption>
           <thead className="bg-muted text-start text-xs text-muted-foreground">
             <tr>
-              <th scope="col" className="p-3 text-start font-medium">{t('list.columns.name')}</th>
-              <th scope="col" className="p-3 text-start font-medium">{t('list.columns.status')}</th>
-              <th scope="col" className="p-3 text-end font-medium">{t('list.columns.size')}</th>
-              <th scope="col" className="p-3 text-start font-medium">{t('list.columns.owner')}</th>
-              <th scope="col" className="p-3 text-start font-medium">{t('list.columns.updated')}</th>
-              {canWrite ? <th scope="col" className="p-3 text-end font-medium">{t('list.columns.actions')}</th> : null}
+              <th scope="col" className="p-3 text-start font-medium">
+                {t('list.columns.name')}
+              </th>
+              <th scope="col" className="p-3 text-start font-medium">
+                {t('list.columns.status')}
+              </th>
+              <th scope="col" className="p-3 text-end font-medium">
+                {t('list.columns.size')}
+              </th>
+              <th scope="col" className="p-3 text-start font-medium">
+                {t('list.columns.owner')}
+              </th>
+              <th scope="col" className="p-3 text-start font-medium">
+                {t('list.columns.updated')}
+              </th>
+              {canWrite ? (
+                <th scope="col" className="p-3 text-end font-medium">
+                  {t('list.columns.actions')}
+                </th>
+              ) : null}
             </tr>
           </thead>
           <tbody>

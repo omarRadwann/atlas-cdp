@@ -41,7 +41,9 @@ describe('parseCustomerListSearch', () => {
 describe('serializeCustomerListState', () => {
   it('omits defaults, so the plain list has a clean URL', () => {
     expect(serializeCustomerListState(DEFAULT_LIST_STATE).toString()).toBe('');
-    expect(serializeCustomerListState({ ...DEFAULT_LIST_STATE, tier: 'gold', page: 2 }).toString()).toBe('tier=gold&page=2');
+    expect(serializeCustomerListState({ ...DEFAULT_LIST_STATE, tier: 'gold', page: 2 }).toString()).toBe(
+      'tier=gold&page=2',
+    );
   });
 
   it('round-trips through parse', () => {

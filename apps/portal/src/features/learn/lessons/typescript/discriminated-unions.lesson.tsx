@@ -235,8 +235,8 @@ switch (error.kind) {
         </li>
         <li>
           Narrowing does not survive a callback that runs later, if the variable can be reassigned. (Since TypeScript
-          5.4 it does survive when the callback is created after the last assignment.) Copying to a{' '}
-          <code>const</code> first always works.
+          5.4 it does survive when the callback is created after the last assignment.) Copying to a <code>const</code>{' '}
+          first always works.
         </li>
       </ul>
       <Callout tone="info">

@@ -46,49 +46,57 @@ const SCENARIOS: readonly Scenario[] = [
     id: 's1',
     text: 'evaluateSegment returns the right customers for a nested OR group',
     answer: 'unit',
-    reason: 'It is a pure function in packages/domain. No DOM and no network are needed, so a unit test is fastest and clearest.',
+    reason:
+      'It is a pure function in packages/domain. No DOM and no network are needed, so a unit test is fastest and clearest.',
   },
   {
     id: 's2',
     text: 'The consent toggle goes back to its old value when the server answers 500',
     answer: 'integration',
-    reason: 'This needs the real query client (optimistic update and rollback) and a mocked 500 from MSW. One component alone cannot show it.',
+    reason:
+      'This needs the real query client (optimistic update and rollback) and a mocked 500 from MSW. One component alone cannot show it.',
   },
   {
     id: 's3',
     text: 'The Button shows a spinner and is disabled while loading is true',
     answer: 'component',
-    reason: 'It depends only on props. Render the component, check the role and the disabled state. No providers are needed.',
+    reason:
+      'It depends only on props. Render the component, check the role and the disabled state. No providers are needed.',
   },
   {
     id: 's4',
     text: 'Build a pipeline on the canvas, save it, reload the page and see it again',
     answer: 'e2e',
-    reason: 'Saving and reloading crosses the service worker, storage and the real browser. Only a real browser proves the whole path.',
+    reason:
+      'Saving and reloading crosses the service worker, storage and the real browser. Only a real browser proves the whole path.',
   },
   {
     id: 's5',
     text: 'Undo after three coalesced moves restores the first position',
     answer: 'unit',
-    reason: 'createHistory is pure TypeScript. A unit test can check this in a few lines, and see every edge case cheaply.',
+    reason:
+      'createHistory is pure TypeScript. A unit test can check this in a few lines, and see every edge case cheaply.',
   },
   {
     id: 's6',
     text: 'A dialog closes when the user presses Escape',
     answer: 'component',
-    reason: 'It is the behaviour of one component. RTL with user-event can press the key in jsdom without the whole app.',
+    reason:
+      'It is the behaviour of one component. RTL with user-event can press the key in jsdom without the whole app.',
   },
   {
     id: 's7',
     text: 'Sign in as a viewer and the Pipelines link is missing from the navigation',
     answer: 'integration',
-    reason: 'It needs the real session, router and role filter together, with the mock API. renderWithProviders does this in jsdom.',
+    reason:
+      'It needs the real session, router and role filter together, with the mock API. renderWithProviders does this in jsdom.',
   },
   {
     id: 's8',
     text: 'The service worker serves the mock API from the production build under /atlas-cdp/',
     answer: 'e2e',
-    reason: 'Service workers and the base path do not exist in jsdom. Only a browser that loads the built app can test them.',
+    reason:
+      'Service workers and the base path do not exist in jsdom. Only a browser that loads the built app can test them.',
   },
 ];
 
@@ -143,8 +151,20 @@ function Demo() {
     >
       <Toolbar label="Score">
         <Stat label="Answered" value={`${String(answered)} / ${String(SCENARIOS.length)}`} />
-        <Stat label="Matches Atlas" value={correct} {...(answered > 0 && correct === answered ? { tone: 'good' as const } : {})} />
-        <Button size="sm" variant="outline" onClick={() => { setChoices({}); }}>Start again</Button>
+        <Stat
+          label="Matches Atlas"
+          value={correct}
+          {...(answered > 0 && correct === answered ? { tone: 'good' as const } : {})}
+        />
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            setChoices({});
+          }}
+        >
+          Start again
+        </Button>
       </Toolbar>
 
       <div className="grid gap-3">
@@ -210,7 +230,8 @@ function Explanation() {
           detection, history and batching. No DOM.
         </li>
         <li>
-          <strong>Component (RTL)</strong>: one component with plain props, in <code>packages/ui</code>. jsdom is enough.
+          <strong>Component (RTL)</strong>: one component with plain props, in <code>packages/ui</code>. jsdom is
+          enough.
         </li>
         <li>
           <strong>Integration (RTL + MSW)</strong>: a feature flow with the real providers, store, router and a real
@@ -236,8 +257,8 @@ function Explanation() {
       <h3>How to choose</h3>
       <p>
         Ask: what is the cheapest test that would fail if this behaviour broke? If a pure function can fail alone, write
-        a unit test. Do not test the same rule again at a higher level. A higher level should test the wiring, not repeat
-        every edge case.
+        a unit test. Do not test the same rule again at a higher level. A higher level should test the wiring, not
+        repeat every edge case.
       </p>
       <Compare
         beforeNote="Every edge case of the rule goes through the browser. Slow, and one failure does not say which layer broke."
@@ -261,7 +282,8 @@ export default defineLesson({
   id: 'testing/pyramid',
   track: 'testing',
   title: 'The testing pyramid',
-  summary: 'Unit, component, integration and end-to-end tests: what each level proves, what it costs, and how to choose.',
+  summary:
+    'Unit, component, integration and end-to-end tests: what each level proves, what it costs, and how to choose.',
   sayIt: 'Test each behaviour at the cheapest level that can still fail for the right reason.',
   order: 10,
   explanation: Explanation,
@@ -269,9 +291,15 @@ export default defineLesson({
   sourceLinks: [
     { path: 'vitest.config.ts', note: 'One root config with four projects (domain, mock-server, ui, portal).' },
     { path: 'packages/domain/src/history/history.test.ts', note: 'A unit test of pure code: no DOM, no network.' },
-    { path: 'apps/portal/src/shared/test/render.tsx', note: 'renderWithProviders: the integration level (real providers, mocked network).' },
+    {
+      path: 'apps/portal/src/shared/test/render.tsx',
+      note: 'renderWithProviders: the integration level (real providers, mocked network).',
+    },
     { path: 'apps/portal/e2e/smoke.spec.ts', note: 'The end-to-end level: real browser, production build.' },
-    { path: 'apps/portal/e2e/pipelines.spec.ts', note: 'Scenario s4 for real: build a pipeline, save, reload and see it again.' },
+    {
+      path: 'apps/portal/e2e/pipelines.spec.ts',
+      note: 'Scenario s4 for real: build a pipeline, save, reload and see it again.',
+    },
     { path: 'docs/ARCHITECTURE.md', note: 'Section 12: the pyramid table for Atlas.' },
   ],
   questions: [

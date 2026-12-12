@@ -187,9 +187,9 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        A <strong>factory</strong> is a function that builds an object so the caller does not need to know the
-        exact type. A <strong>registry</strong> is the lookup table behind it: a map from an id to a definition. Put
-        them together and you can add a new kind by adding one entry.
+        A <strong>factory</strong> is a function that builds an object so the caller does not need to know the exact
+        type. A <strong>registry</strong> is the lookup table behind it: a map from an id to a definition. Put them
+        together and you can add a new kind by adding one entry.
       </p>
       <h3>How Atlas uses it</h3>
       <ul>
@@ -213,8 +213,8 @@ function Explanation() {
         </li>
       </ul>
       <p>
-        One difference from the demo: Atlas&apos;s node kinds and field types are a <em>closed</em> set, fixed at
-        build time and typed as a union. The demo registers kinds at run time, which is what a plugin system needs.
+        One difference from the demo: Atlas&apos;s node kinds and field types are a <em>closed</em> set, fixed at build
+        time and typed as a union. The demo registers kinds at run time, which is what a plugin system needs.
       </p>
       <Compare
         beforeNote="Every new kind edits the factory, the palette and the renderer. Easy to forget one."
@@ -261,10 +261,22 @@ export default defineLesson({
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'packages/domain/src/pipelines/catalogue.ts', note: 'The node kind registry, createCatalogue and defaultConfig.' },
-    { path: 'apps/portal/src/features/pipelines/registry/presentation.ts', note: 'Icons per node kind: a Record keyed by the NodeKind union.' },
-    { path: 'apps/portal/src/features/segments/field-registry.ts', note: 'FIELD_TYPE_REGISTRY: operators and value editor per field type.' },
-    { path: 'apps/portal/src/app/features/registry.ts', note: 'A glob-based registry of feature manifests, validated at start-up.' },
+    {
+      path: 'packages/domain/src/pipelines/catalogue.ts',
+      note: 'The node kind registry, createCatalogue and defaultConfig.',
+    },
+    {
+      path: 'apps/portal/src/features/pipelines/registry/presentation.ts',
+      note: 'Icons per node kind: a Record keyed by the NodeKind union.',
+    },
+    {
+      path: 'apps/portal/src/features/segments/field-registry.ts',
+      note: 'FIELD_TYPE_REGISTRY: operators and value editor per field type.',
+    },
+    {
+      path: 'apps/portal/src/app/features/registry.ts',
+      note: 'A glob-based registry of feature manifests, validated at start-up.',
+    },
     { path: 'apps/portal/src/features/learn/registry.ts', note: 'The Learn hub finds every lesson file the same way.' },
   ],
   questions: [

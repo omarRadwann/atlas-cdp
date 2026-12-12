@@ -166,7 +166,9 @@ export function createBuilderStore(init: BuilderInit): BuilderStore {
         edit('Duplicate', (root) => duplicateNodeAt(root, path));
       },
       setGroupOp(path, op) {
-        edit(op === 'and' ? 'Match all' : 'Match any', (root) => updateGroupAt(root, path, (g) => (g.op === op ? g : { ...g, op })));
+        edit(op === 'and' ? 'Match all' : 'Match any', (root) =>
+          updateGroupAt(root, path, (g) => (g.op === op ? g : { ...g, op })),
+        );
       },
       toggleNot(path) {
         edit('Toggle NOT', (root) => updateGroupAt(root, path, (g) => ({ ...g, not: !g.not })));

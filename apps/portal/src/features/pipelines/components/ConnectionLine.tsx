@@ -56,9 +56,9 @@ export function ConnectionLine({
     const { nodes, edges } = store.getState();
     const result = checkConnection(toGraphLike(nodes, edges), {
       source: backwards ? toNode.id : fromNode.id,
-      sourcePort: backwards ? toHandle.id ?? null : fromHandle.id ?? null,
+      sourcePort: backwards ? (toHandle.id ?? null) : (fromHandle.id ?? null),
       target: backwards ? fromNode.id : toNode.id,
-      targetPort: backwards ? fromHandle.id ?? null : toHandle.id ?? null,
+      targetPort: backwards ? (fromHandle.id ?? null) : (toHandle.id ?? null),
     });
     if (!result.ok) {
       const message = describeRejection(result.error, (type: PortType) => t(`ports.${type}`));

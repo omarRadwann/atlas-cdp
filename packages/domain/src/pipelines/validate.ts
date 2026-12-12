@@ -62,7 +62,12 @@ export type ValidationIssue =
     }
   | { readonly code: 'missing-input'; readonly severity: 'error'; readonly nodeId: string; readonly port: string }
   | { readonly code: 'too-many-inputs'; readonly severity: 'error'; readonly nodeId: string; readonly port: string }
-  | { readonly code: 'invalid-config'; readonly severity: 'error'; readonly nodeId: string; readonly fields: readonly string[] }
+  | {
+      readonly code: 'invalid-config';
+      readonly severity: 'error';
+      readonly nodeId: string;
+      readonly fields: readonly string[];
+    }
   | { readonly code: 'dead-end'; readonly severity: 'error'; readonly nodeId: string }
   | {
       readonly code: 'duplicate-path';
@@ -86,7 +91,10 @@ const portKey = (nodeId: string, portId: string) => `${nodeId}\u0000${portId}`;
  * const types = resolvePortTypes(graph);
  * types.get(outputKey('filter-1', 'out')); // 'events'
  */
-export function resolvePortTypes(graph: GraphLike, catalogue: NodeCatalogue = nodeCatalogue): Map<string, PortType | null> {
+export function resolvePortTypes(
+  graph: GraphLike,
+  catalogue: NodeCatalogue = nodeCatalogue,
+): Map<string, PortType | null> {
   const nodesById = new Map(graph.nodes.map((node) => [node.id, node]));
   const resolved = new Map<string, PortType | null>();
   const visiting = new Set<string>();
@@ -132,7 +140,11 @@ export function outputKey(nodeId: string, portId: string): string {
 function findInput(spec: NodeKindSpec | undefined, portId: string | null): InputPortSpec | undefined {
   if (!spec) return undefined;
   // A node with one input may be targeted without a handle id.
-  return portId === null ? (spec.inputs.length === 1 ? spec.inputs[0] : undefined) : spec.inputs.find((p) => p.id === portId);
+  return portId === null
+    ? spec.inputs.length === 1
+      ? spec.inputs[0]
+      : undefined
+    : spec.inputs.find((p) => p.id === portId);
 }
 
 /**
@@ -155,7 +167,11 @@ export function checkConnection(
   const sourceSpec = catalogue.find(source.kind);
   const outputs = sourceSpec?.outputs ?? [];
   const output =
-    attempt.sourcePort === null ? (outputs.length === 1 ? outputs[0] : undefined) : outputs.find((p) => p.id === attempt.sourcePort);
+    attempt.sourcePort === null
+      ? outputs.length === 1
+        ? outputs[0]
+        : undefined
+      : outputs.find((p) => p.id === attempt.sourcePort);
   const input = findInput(catalogue.find(target.kind), attempt.targetPort);
   if (!output || !input) return err({ reason: 'unknown-port' });
 
@@ -206,7 +222,8 @@ export function validatePipeline(graph: GraphLike, catalogue: NodeCatalogue = no
   const order = topologicalSort(adjacency);
   if (!order.ok) {
     const [first] = order.error.remaining;
-    if (first !== undefined) issues.push({ code: 'cycle', severity: 'error', nodeId: first, nodeIds: order.error.remaining });
+    if (first !== undefined)
+      issues.push({ code: 'cycle', severity: 'error', nodeId: first, nodeIds: order.error.remaining });
   }
 
   // 2-4. Per-node checks: port types, inputs, settings.
@@ -225,7 +242,14 @@ export function validatePipeline(graph: GraphLike, catalogue: NodeCatalogue = no
       for (const edge of incoming) {
         const from = types.get(portKey(edge.source, edge.sourcePort)) ?? null;
         if (from !== null && !isPortCompatible(from, input.accepts)) {
-          issues.push({ code: 'type-mismatch', severity: 'error', nodeId: node.id, edgeId: edge.id, from, accepts: input.accepts });
+          issues.push({
+            code: 'type-mismatch',
+            severity: 'error',
+            nodeId: node.id,
+            edgeId: edge.id,
+            from,
+            accepts: input.accepts,
+          });
         }
       }
     }
@@ -281,7 +305,8 @@ function checkRoutes(
     }
     if (category === 'source' && counts) {
       for (const [destinationId, paths] of counts) {
-        if (paths > 1) issues.push({ code: 'duplicate-path', severity: 'warning', nodeId: node.id, destinationId, paths });
+        if (paths > 1)
+          issues.push({ code: 'duplicate-path', severity: 'warning', nodeId: node.id, destinationId, paths });
       }
     }
   }

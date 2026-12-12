@@ -34,6 +34,7 @@ import {
 import { useMemo, useRef, type DragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
+import { INITIAL_FIT_VIEW_OPTIONS } from '../model/fit-view.ts';
 import { NODE_KIND_MIME, type PipelineFlowEdge, type PipelineFlowNode } from '../model/flow-types.ts';
 import { CATEGORY_MINIMAP_COLOR } from '../registry/presentation.ts';
 import { useEditorStore } from '../store.ts';
@@ -47,7 +48,6 @@ const nodeTypes: NodeTypes = { pipeline: PipelineNode };
 const edgeTypes: EdgeTypes = { pipeline: PipelineEdge };
 const SNAP_GRID: [number, number] = [16, 16];
 const DELETE_KEYS = ['Delete', 'Backspace'];
-const FIT_VIEW_OPTIONS = { padding: 0.2, maxZoom: 1.1 };
 
 const minimapColor = (node: PipelineFlowNode) => CATEGORY_MINIMAP_COLOR[getNodeKindSpec(node.data.kind).category];
 
@@ -154,7 +154,7 @@ export function PipelineCanvas({
       snapToGrid
       snapGrid={SNAP_GRID}
       fitView
-      fitViewOptions={FIT_VIEW_OPTIONS}
+      fitViewOptions={INITIAL_FIT_VIEW_OPTIONS}
       minZoom={0.25}
       maxZoom={2}
       ariaLabelConfig={ariaLabelConfig}

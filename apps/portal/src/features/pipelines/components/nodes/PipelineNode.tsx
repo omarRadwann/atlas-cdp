@@ -52,7 +52,8 @@ function PipelineNodeView({ id, data, selected, isConnectable }: NodeProps<Pipel
   const issues = useValidation().byNode.get(id);
   const hasError = issues?.some((issue) => issue.severity === 'error') ?? false;
   const number = numberFormat(i18n.language);
-  const typeName = (types: readonly PortType[]) => (types.length > 0 ? types.map((type) => t(`ports.${type}`)).join(' / ') : t('ports.any'));
+  const typeName = (types: readonly PortType[]) =>
+    types.length > 0 ? types.map((type) => t(`ports.${type}`)).join(' / ') : t('ports.any');
 
   return (
     <div
@@ -71,12 +72,18 @@ function PipelineNodeView({ id, data, selected, isConnectable }: NodeProps<Pipel
           <p className="truncate text-xs text-muted-foreground">{t(`kinds.${data.kind}.name`)}</p>
         </div>
         {hasError ? (
-          <TriangleExclamationPoint className="size-4 shrink-0 text-danger" aria-label={t('node.hasProblems')} role="img" />
+          <TriangleExclamationPoint
+            className="size-4 shrink-0 text-danger"
+            aria-label={t('node.hasProblems')}
+            role="img"
+          />
         ) : null}
       </div>
       {run ? (
         <div className="flex items-center gap-1.5 border-t px-3 py-1.5 text-xs" data-testid="node-run-status">
-          {run.status === 'running' ? <LoaderCircle className="size-3 animate-spin motion-reduce:animate-none" aria-hidden /> : null}
+          {run.status === 'running' ? (
+            <LoaderCircle className="size-3 animate-spin motion-reduce:animate-none" aria-hidden />
+          ) : null}
           {run.status === 'done' ? <CircleCheck className="size-3 text-success" aria-hidden /> : null}
           <span>
             {run.status === 'done'

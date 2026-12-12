@@ -173,9 +173,9 @@ function Explanation() {
   return (
     <>
       <p>
-        If a component throws while React renders it and nothing catches the error, React (since version 16) unmounts the whole root.
-        The user sees a blank page. An <strong>error boundary</strong> is a class component that catches errors from its
-        subtree and renders a fallback instead.
+        If a component throws while React renders it and nothing catches the error, React (since version 16) unmounts
+        the whole root. The user sees a blank page. An <strong>error boundary</strong> is a class component that catches
+        errors from its subtree and renders a fallback instead.
       </p>
       <CodeBlock
         title="The two methods"

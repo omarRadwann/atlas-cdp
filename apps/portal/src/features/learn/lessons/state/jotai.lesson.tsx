@@ -57,7 +57,13 @@ function PriceField() {
   return (
     <Card title="PriceField (reads price)">
       <Label htmlFor="jotai-price">Price</Label>
-      <Input id="jotai-price" type="number" min={0} value={price} onChange={(e) => setPrice(toNumber(e.target.value))} />
+      <Input
+        id="jotai-price"
+        type="number"
+        min={0}
+        value={price}
+        onChange={(e) => setPrice(toNumber(e.target.value))}
+      />
     </Card>
   );
 }
@@ -67,7 +73,13 @@ function QuantityField() {
   return (
     <Card title="QuantityField (reads quantity)">
       <Label htmlFor="jotai-quantity">Quantity</Label>
-      <Input id="jotai-quantity" type="number" min={0} value={quantity} onChange={(e) => setQuantity(toNumber(e.target.value))} />
+      <Input
+        id="jotai-quantity"
+        type="number"
+        min={0}
+        value={quantity}
+        onChange={(e) => setQuantity(toNumber(e.target.value))}
+      />
     </Card>
   );
 }
@@ -129,8 +141,8 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        <strong>Jotai</strong> builds state from <strong>atoms</strong>. An atom is a small description of one
-        piece of state. A component calls <code>useAtom</code> (read and write), <code>useAtomValue</code> (read) or{' '}
+        <strong>Jotai</strong> builds state from <strong>atoms</strong>. An atom is a small description of one piece of
+        state. A component calls <code>useAtom</code> (read and write), <code>useAtomValue</code> (read) or{' '}
         <code>useSetAtom</code> (write) and subscribes to only that atom.
       </p>
       <h3>Three kinds of atom</h3>
@@ -150,9 +162,9 @@ function Explanation() {
       <h3>Jotai and Zustand</h3>
       <p>
         Zustand is <strong>top-down</strong>: one store object, and selectors pick pieces from it. Jotai is{' '}
-        <strong>bottom-up</strong>: many atoms, and the dependency graph is built by <code>get</code> calls. Atoms
-        fit a form-like web of connected values. A store fits one big document with actions, like the pipeline canvas.
-        Atlas uses Zustand for features and Redux for global state, so this lesson is for comparison and interviews.
+        <strong>bottom-up</strong>: many atoms, and the dependency graph is built by <code>get</code> calls. Atoms fit a
+        form-like web of connected values. A store fits one big document with actions, like the pipeline canvas. Atlas
+        uses Zustand for features and Redux for global state, so this lesson is for comparison and interviews.
       </p>
       <Compare
         beforeNote="The total is stored next to its inputs. Every place that changes price or quantity must remember to update it too."
@@ -175,8 +187,8 @@ const store = createStore();
 <Provider store={store}>...</Provider>`}
       />
       <p>
-        <strong>PITFALL:</strong> do not create an atom inside a component body; it would be a new atom on every
-        render. Create atoms at module scope, or memoize them.
+        <strong>PITFALL:</strong> do not create an atom inside a component body; it would be a new atom on every render.
+        Create atoms at module scope, or memoize them.
       </p>
     </Prose>
   );
@@ -186,15 +198,23 @@ export default defineLesson({
   id: 'state/jotai',
   track: 'state',
   title: 'Jotai',
-  summary: 'Atoms, derived atoms and write-only action atoms: bottom-up state, compared with the top-down Zustand store.',
-  sayIt: 'Jotai is bottom-up: many small atoms, derived values follow automatically, and a component re-renders only for atoms it reads.',
+  summary:
+    'Atoms, derived atoms and write-only action atoms: bottom-up state, compared with the top-down Zustand store.',
+  sayIt:
+    'Jotai is bottom-up: many small atoms, derived values follow automatically, and a component re-renders only for atoms it reads.',
   order: 40,
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
     { path: 'docs/ARCHITECTURE.md', note: 'Section 6: which kind of state lives where (Jotai is a comparison here).' },
-    { path: 'apps/portal/src/features/learn/lessons/state/zustand.lesson.tsx', note: 'The top-down counterpart: the same re-render idea with a store.' },
-    { path: 'apps/portal/src/features/pipelines/store.ts', note: 'The pipeline editor store: the top-down Zustand choice for the canvas.' },
+    {
+      path: 'apps/portal/src/features/learn/lessons/state/zustand.lesson.tsx',
+      note: 'The top-down counterpart: the same re-render idea with a store.',
+    },
+    {
+      path: 'apps/portal/src/features/pipelines/store.ts',
+      note: 'The pipeline editor store: the top-down Zustand choice for the canvas.',
+    },
   ],
   questions: [
     {
