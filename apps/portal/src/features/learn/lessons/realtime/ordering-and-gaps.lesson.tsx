@@ -15,7 +15,7 @@
 import { Badge, Button, Label, Switch } from '@atlas/ui';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, LogView, Prose, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, LogView, Prose, Stat, Toolbar } from '../../components/index.ts';
 
 interface ClientState {
   /** The highest seq the client accepted, or null before the first message. */
@@ -235,7 +235,7 @@ function Demo() {
   return (
     <DemoFrame
       title="A stream with numbered messages (simulated)"
-      hint="Turn on 'lose messages' and watch a gap trigger a snapshot. Turn on 'repeat and reorder' and watch old numbers get dropped."
+      instructions="Turn on 'lose messages' and watch a gap trigger a snapshot. Turn on 'repeat and reorder' and watch old numbers get dropped."
     >
       <div className="grid gap-2">
         <div className="flex items-center gap-2">
@@ -297,9 +297,12 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        A WebSocket looks reliable, but the app on top of it can still see wrong data. A message can be lost when the
-        connection drops for a moment. A proxy or a retry can send the same message twice. Two paths can deliver
-        messages in a different order. Without a check, the screen is wrong and no error appears.
+        Inside one WebSocket connection, TCP keeps messages in order and does not repeat them. But the app on top of
+        it can still see wrong data. Messages sent while the connection was down are lost. A server that replays or
+        retries after a reconnect can send the same message twice. Messages that reach the client by two paths (for
+        example two servers, or a socket plus an HTTP refetch) can arrive in a different order. Without a check, the
+        screen is wrong and no error appears. The Atlas dev panel can also make the mock server drop a share of
+        messages on purpose, so you can watch the gap rule work.
       </p>
       <h3>The protocol rule</h3>
       <p>
@@ -349,7 +352,7 @@ lastSeq.set(topic, message.seq);
 notifyListeners(message);`}
       />
       <CodeBlock
-        label="The message shape (packages/domain/src/realtime/protocol.ts)"
+        title="The message shape (packages/domain/src/realtime/protocol.ts)"
         code={`{ type: 'event', topic: 'events', seq: 42, sentAt: 1700000000000, payload: { ... } }
 { type: 'snapshot', topic: 'events', seq: 42, data: { ... } } // seq of the last event it includes`}
       />

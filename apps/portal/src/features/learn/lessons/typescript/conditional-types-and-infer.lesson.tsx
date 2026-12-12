@@ -1,6 +1,6 @@
 /**
  * WHAT   Lesson: conditional types, `infer`, and distribution over unions, with a step-by-step evaluator.
- * WHY    `ReturnType`, `Awaited`, `NonNullable`, `z.infer` and `Parameters` are all conditional types.
+ * WHY    `ReturnType`, `Awaited`, `Exclude`, `z.infer` and `Parameters` are all conditional types.
  *        Reading and writing them is a classic senior TypeScript interview task.
  * TOPIC  Advanced TypeScript: `T extends U ? X : Y`, `infer`, distributive conditional types,
  *        `[T] extends [U]` to stop distribution, `never` as the empty union.
@@ -207,8 +207,9 @@ type Route<T>       = T extends \`/\${infer Section}/\${string}\` ? Section : ne
       </Callout>
       <h3>Reading the built-ins</h3>
       <p>
-        <code>ReturnType</code>, <code>Parameters</code>, <code>Awaited</code> (recursive), <code>NonNullable</code>,{' '}
-        <code>Extract</code> and <code>Exclude</code> are all conditional types in <code>lib.es5.d.ts</code>. zod&apos;s{' '}
+        <code>ReturnType</code>, <code>Parameters</code>, <code>Awaited</code> (recursive), <code>Extract</code> and{' '}
+        <code>Exclude</code> are all conditional types in <code>lib.es5.d.ts</code>. <code>NonNullable</code> used to
+        be one too; since TypeScript 4.8 it is simply <code>T &amp; &#123;&#125;</code>. zod&apos;s{' '}
         <code>z.infer&lt;typeof schema&gt;</code> and <code>z.output&lt;S&gt;</code> are too. Atlas uses{' '}
         <code>z.output&lt;S&gt;</code> as the return type of every HTTP call.
       </p>

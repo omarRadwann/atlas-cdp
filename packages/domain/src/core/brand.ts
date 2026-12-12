@@ -44,11 +44,6 @@ function checkPrefix(value: string, prefix: string, label: string): string {
 }
 
 /**
- * Creates a CustomerId after checking its prefix.
- * @example
- * const id = makeCustomerId('cus_42');
- */
-/**
  * Id makers: check the prefix, then brand the string.
  * WHY casts: these makers are the only trusted places where a checked string becomes a brand.
  * @example makeCustomerId('cus_42')
@@ -68,7 +63,7 @@ export const makeIdentityNodeId = (value: string) =>
  * @example
  * CustomerIdSchema.parse('cus_7'); // CustomerId
  */
-export const CustomerIdSchema = z.string().startsWith(ID_PREFIX.customer).transform(makeCustomerId);
-export const SegmentIdSchema = z.string().startsWith(ID_PREFIX.segment).transform(makeSegmentId);
-export const PipelineIdSchema = z.string().startsWith(ID_PREFIX.pipeline).transform(makePipelineId);
-export const IdentityNodeIdSchema = z.string().startsWith(ID_PREFIX.identityNode).transform(makeIdentityNodeId);
+export const CustomerIdSchema = z.string().startsWith(ID_PREFIX.customer).min(ID_PREFIX.customer.length + 1).transform(makeCustomerId);
+export const SegmentIdSchema = z.string().startsWith(ID_PREFIX.segment).min(ID_PREFIX.segment.length + 1).transform(makeSegmentId);
+export const PipelineIdSchema = z.string().startsWith(ID_PREFIX.pipeline).min(ID_PREFIX.pipeline.length + 1).transform(makePipelineId);
+export const IdentityNodeIdSchema = z.string().startsWith(ID_PREFIX.identityNode).min(ID_PREFIX.identityNode.length + 1).transform(makeIdentityNodeId);

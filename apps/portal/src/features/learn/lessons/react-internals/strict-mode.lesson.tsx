@@ -4,7 +4,7 @@
  * WHY    "My effect runs twice!" is the most asked React question since React 18. The right
  *        answer is "good, fix the cleanup", not "remove Strict Mode".
  * TOPIC  React internals: development-only checks, purity, effect setup/cleanup symmetry,
- *        reusable state (future Activity / offscreen).
+ *        reusable state (the `<Activity>` component, stable since React 19.2).
  * HOW    A switch wraps the demo widget in its own <StrictMode>. The widget counts render calls
  *        (impure on purpose) and logs effect setup and cleanup. A second switch "forgets" the
  *        cleanup so the double mount exposes a leak.
@@ -138,7 +138,10 @@ function Explanation() {
         <li>
           <strong>Runs ref callbacks twice</strong> on mount, for the same reason.
         </li>
-        <li>Warns about deprecated APIs.</li>
+        <li>
+          Warns about legacy class APIs such as <code>UNSAFE_componentWillMount</code>. (String refs and{' '}
+          <code>findDOMNode</code>, which it used to warn about, were removed in React 19.)
+        </li>
       </ul>
       <CodeBlock
         title="Bug found by the double mount"
@@ -152,8 +155,9 @@ function Explanation() {
       />
       <h3>Why React wants effects to survive a remount</h3>
       <p>
-        React can keep state for UI that is hidden and shown again (the <code>Activity</code> component, previously
-        &ldquo;offscreen&rdquo;). That unmounts and remounts effects without losing state. Code that only works when
+        React can keep state for UI that is hidden and shown again (the <code>&lt;Activity&gt;</code> component,
+        stable since React 19.2, earlier called &ldquo;offscreen&rdquo;). Hiding it cleans up its effects and showing
+        it runs them again, without losing state. Code that only works when
         mounted exactly once will break there, and Strict Mode simulates that today.
       </p>
       <Callout tone="tip">
@@ -184,8 +188,8 @@ export default defineLesson({
     },
     {
       q: 'What does Strict Mode check?',
-      a: 'It double-invokes component bodies, state initialisers, updater functions and useMemo callbacks to expose impure rendering. It mounts effects and ref callbacks twice to expose missing cleanups. It also warns about deprecated APIs such as legacy string refs or findDOMNode in older code. All checks run only in development builds.',
-      pocket: 'Double render, double effect mount, deprecation warnings, dev only.',
+      a: 'It double-invokes component bodies, state initialisers, updater functions and useMemo callbacks to expose impure rendering. It mounts effects and ref callbacks twice to expose missing cleanups. It also warns about legacy class lifecycles such as UNSAFE_componentWillMount. String refs and findDOMNode, which older versions warned about, are removed in React 19. All checks run only in development builds.',
+      pocket: 'Double render, double effect mount, legacy API warnings, dev only.',
     },
     {
       q: 'Does Strict Mode slow down production?',

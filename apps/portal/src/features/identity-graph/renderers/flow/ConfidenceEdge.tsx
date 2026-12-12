@@ -12,7 +12,7 @@
  * TRADE-OFF  Straight lines cross more than curves, but read better in a force or radial
  *        layout, where there is no main direction.
  * SAY IT "A custom edge turns a data value (confidence) into width, dash and a label."
- * SEE    apps/portal/src/features/identity-graph/model/node-style.ts, learn/react-flow/custom-nodes
+ * SEE    apps/portal/src/features/identity-graph/model/node-style.ts, learn/react-flow/custom-nodes-and-handles
  */
 import { BaseEdge, getStraightPath, type EdgeProps } from '@xyflow/react';
 import { memo, use } from 'react';

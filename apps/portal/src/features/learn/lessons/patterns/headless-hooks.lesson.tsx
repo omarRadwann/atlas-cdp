@@ -10,13 +10,14 @@
  * TRADE-OFF  The caller must wire the getters correctly. Atlas's own `DataTable` and `Combobox` hide
  *        that wiring for common cases.
  * SAY IT "A headless hook owns behaviour and accessibility, and leaves the markup to the caller."
- * SEE    packages/ui/src/components/combobox.tsx, packages/ui/src/data-table/data-table.tsx, learn/patterns/compound-components
+ * SEE    packages/ui/src/data-table/data-table.tsx, apps/portal/src/features/segments/components/wizard/PreviewList.tsx,
+ *        packages/ui/src/components/combobox.tsx, learn/patterns/compound-components
  */
 /* eslint-disable react-refresh/only-export-components -- a lesson file exports a lesson object by design; HMR does a full reload here. */
 import { Badge, Label, cn } from '@atlas/ui';
 import { useId, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, Prose, Stat } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, Prose, Stat } from '../../components/index.ts';
 
 // ---- The headless hook --------------------------------------------------------------------------
 
@@ -208,7 +209,7 @@ function Demo() {
   return (
     <DemoFrame
       title="One hook, two looks"
-      hint="Click in an input, type, use Arrow keys and Enter. Each look has its own hook instance. The behaviour and ARIA are identical because the code is the same."
+      instructions="Click in an input, type, use Arrow keys and Enter. Each look has its own hook instance. The behaviour and ARIA are identical because the code is the same."
     >
       <div className="grid gap-4 md:grid-cols-2">
         <ListPicker id={listId} />
@@ -255,13 +256,20 @@ function Explanation() {
       <h3>How Atlas uses it</h3>
       <ul>
         <li>
-          <code>DataTable</code> is built on TanStack Table, a headless library. It owns sorting and selection; Atlas
-          writes the table markup and the ARIA.
+          <code>DataTable</code> is built on TanStack Table, a headless library. Its <code>useTable</code> hook owns
+          sorting, column visibility and selection; Atlas writes the table markup and the ARIA.
         </li>
         <li>
-          <code>Combobox</code> composes Popover and a command list. Its behaviour is the same one you see here.
+          Virtual lists use TanStack Virtual&apos;s <code>useVirtualizer</code>. This is the hook that
+          ARCHITECTURE.md calls <code>useVirtualList</code>. It owns the scroll maths (which rows are visible, and
+          where) and returns numbers. The component draws the rows. See the segment preview list, the live event feed
+          and <code>DataTable</code> with <code>virtual</code>.
         </li>
-        <li>Planned: a <code>useVirtualList</code> hook (ARCHITECTURE.md section 8) that owns scroll maths, not rows.</li>
+        <li>
+          <code>Combobox</code> is a different style. It composes Popover with cmdk&apos;s unstyled{' '}
+          <em>components</em>, and it is single-select. cmdk owns filtering and arrow keys. This demo writes the same
+          kind of behaviour by hand, as a multi-select hook, so you can see every piece.
+        </li>
       </ul>
       <Compare
         beforeNote="A finished widget. The look is fixed inside, so a second design means a copy or more props."
@@ -281,7 +289,7 @@ function Explanation() {
 </ul>`}
       />
       <CodeBlock
-        label="Render prop: the same logic shared by a function child"
+        title="Render prop: the same logic shared by a function child"
         code={`<WithCombobox>
   {(state) => <p>{state.selectedIds.length} selected</p>}
 </WithCombobox>`}
@@ -309,9 +317,12 @@ export default defineLesson({
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'packages/ui/src/components/combobox.tsx', note: 'The real Combobox: the same behaviour, built from Popover and a command list.' },
-    { path: 'packages/ui/src/data-table/data-table.tsx', note: 'Headless TanStack Table with Atlas markup and ARIA.' },
-    { path: 'apps/portal/src/shared/hooks/use-virtual-list.ts', note: 'Planned (ARCHITECTURE.md section 8): useVirtualList.' },
+    { path: 'packages/ui/src/data-table/data-table.tsx', note: 'Headless TanStack Table (and useVirtualizer) with Atlas markup and ARIA.' },
+    {
+      path: 'apps/portal/src/features/segments/components/wizard/PreviewList.tsx',
+      note: 'useVirtualizer: a headless hook gives row positions; the component draws the rows.',
+    },
+    { path: 'packages/ui/src/components/combobox.tsx', note: 'The real Combobox: single-select, built from Popover and unstyled cmdk parts.' },
   ],
   questions: [
     {

@@ -9,7 +9,7 @@
  * HOW    Sign in as an analyst, open /live, wait for the feed to show events, check that the
  *        history reports "points in vs drawn", flip naive mode (URL changes), pause and
  *        resume (catch-up note), drop the connection (reconnect, then resync note), switch to
- *        Arabic (dir=rtl) and scan the page with axe.
+ *        Arabic (dir=rtl) and scan the page with axe; finally open a customer from an event.
  * TRADE-OFF  Live data makes exact numbers untestable; we assert on states and on patterns
  *        ("Showing N events" with N > 0), not on values.
  * SEE    apps/portal/e2e/smoke.spec.ts, apps/portal/src/features/live-dashboard/README.md
@@ -61,4 +61,15 @@ test('live dashboard streams, pauses, reconnects and passes axe', async ({ page 
   await page.getByRole('button', { name: 'Language' }).click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.getByRole('heading', { level: 1, name: 'لوحة المتابعة المباشرة' })).toBeVisible();
+  await page.getByRole('button', { name: 'اللغة' }).click();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+
+  // Cross-link: an event opens its customer's 360 page. Pause first, so the row stays put.
+  await page.getByRole('button', { name: 'Pause feed' }).click();
+  const eventLink = page.getByRole('region', { name: 'Live events' }).getByRole('link').first();
+  const customerId = /customer (cus_\d{6})$/.exec((await eventLink.textContent()) ?? '')?.[1] ?? '';
+  expect(customerId).toMatch(/^cus_\d{6}$/);
+  await eventLink.click();
+  await expect(page).toHaveURL(new RegExp(`/customers/${customerId}$`));
+  await expect(page.getByRole('region', { name: 'Customer 360' })).toBeVisible();
 });

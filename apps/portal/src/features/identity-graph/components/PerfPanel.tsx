@@ -10,10 +10,11 @@
  * TRADE-OFF  A panel that updates once a second costs a render per second; turning it off
  *        removes even that.
  * SAY IT "Show live, measured numbers, so the trade-off is visible, not claimed."
- * SEE    apps/portal/src/features/identity-graph/hooks/useFps.ts
+ * SEE    apps/portal/src/shared/perf/useFps.ts
  */
 import { useTranslation } from 'react-i18next';
 import type { RendererStats } from '../renderers/types.ts';
+import { numberFormat } from '@/shared/lib/intl.ts';
 
 export interface PerfPanelProps {
   readonly fps: number | null;
@@ -30,7 +31,7 @@ export interface PerfPanelProps {
  */
 export function PerfPanel({ fps, nodes, links, stats, layoutMode, layoutTick }: PerfPanelProps) {
   const { t, i18n } = useTranslation('identity-graph');
-  const number = new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 1 });
+  const number = numberFormat(i18n.language, { maximumFractionDigits: 1 });
   const show = (value: number | null | undefined) =>
     value === null || value === undefined ? '–' : number.format(value);
   const rows = [

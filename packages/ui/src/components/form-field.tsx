@@ -8,7 +8,7 @@
  *        The error has `role="alert"` so it is announced when it appears.
  * TRADE-OFF  A render prop is a little noisier than cloning the child, but it is explicit and typed.
  * SAY IT "The field owns the ids; the control just spreads the ARIA props it is given."
- * SEE    learn/patterns/render-props
+ * SEE    learn/patterns/compound-components
  */
 import { useId, type ReactNode } from 'react';
 import { cn } from '../lib/cn.ts';

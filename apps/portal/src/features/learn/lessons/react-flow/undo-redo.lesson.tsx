@@ -91,6 +91,10 @@ export default defineLesson({
       path: 'apps/portal/src/features/learn/lessons/react-flow/demos/UndoRedoDemo.tsx',
       note: 'Which React Flow events become commands.',
     },
+    {
+      path: 'apps/portal/src/features/pipelines/store.ts',
+      note: 'The real pipeline editor store: the same history, with breakCoalescing after a drag.',
+    },
   ],
   questions: [
     {

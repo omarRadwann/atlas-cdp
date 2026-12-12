@@ -31,7 +31,7 @@ import {
   type NodeTypes,
   type OnConnectEnd,
 } from '@xyflow/react';
-import { useMemo, type DragEvent } from 'react';
+import { useMemo, useRef, type DragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 import { NODE_KIND_MIME, type PipelineFlowEdge, type PipelineFlowNode } from '../model/flow-types.ts';
@@ -55,7 +55,11 @@ const minimapColor = (node: PipelineFlowNode) => CATEGORY_MINIMAP_COLOR[getNodeK
  * The pipeline canvas. Must be rendered inside `ReactFlowProvider` and `EditorStoreProvider`.
  * @example <PipelineCanvas onDropKind={(kind, position) => addNode(kind, label, position)} />
  */
-export function PipelineCanvas({ onDropKind }: { onDropKind: (kind: string, position: { x: number; y: number }) => void }) {
+export function PipelineCanvas({
+  onDropKind,
+}: {
+  onDropKind: (kind: string, position: { x: number; y: number }) => void;
+}) {
   const { t } = useTranslation('pipelines');
   const { screenToFlowPosition } = useReactFlow();
   // useShallow: re-render only when one of these fields changes, not on any store update.
@@ -98,6 +102,18 @@ export function PipelineCanvas({ onDropKind }: { onDropKind: (kind: string, posi
     });
   };
 
+  // PITFALL: deleting the focused node removes the focused element, so focus falls to <body>.
+  // A keyboard user is then outside the editor: Ctrl+Z (scoped to the editor) does nothing
+  // and Tab starts again from the top of the page. Move focus back onto the canvas instead.
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const onDelete: typeof actions.onDelete = (params) => {
+    actions.onDelete(params);
+    requestAnimationFrame(() => {
+      const wrapper = wrapperRef.current;
+      if (wrapper && !wrapper.contains(document.activeElement)) wrapper.focus();
+    });
+  };
+
   const onDragOver = (event: DragEvent) => {
     if (!event.dataTransfer.types.includes(NODE_KIND_MIME)) return;
     event.preventDefault();
@@ -113,6 +129,9 @@ export function PipelineCanvas({ onDropKind }: { onDropKind: (kind: string, posi
 
   return (
     <ReactFlow<PipelineFlowNode, PipelineFlowEdge>
+      ref={wrapperRef}
+      // -1: focusable from code (after a delete), but not an extra Tab stop.
+      tabIndex={-1}
       aria-label={t('canvas.label')}
       nodes={nodes}
       edges={edges}
@@ -122,7 +141,7 @@ export function PipelineCanvas({ onDropKind }: { onDropKind: (kind: string, posi
       onEdgesChange={actions.onEdgesChange}
       onConnect={actions.onConnect}
       onConnectEnd={onConnectEnd}
-      onDelete={actions.onDelete}
+      onDelete={onDelete}
       isValidConnection={actions.isValidConnection}
       connectionLineComponent={ConnectionLine}
       defaultEdgeOptions={{ type: 'pipeline' }}

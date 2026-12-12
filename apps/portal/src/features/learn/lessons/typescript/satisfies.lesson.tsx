@@ -206,7 +206,11 @@ export default defineLesson({
     },
     {
       path: 'apps/portal/src/shared/feature/manifest.ts',
-      note: 'defineFeature: the identity-function way to get the same check before satisfies existed.',
+      note: 'defineFeature(manifest: FeatureManifest): FeatureManifest checks the shape like an annotation, and it also widens like one.',
+    },
+    {
+      path: 'apps/portal/src/features/learn/types.ts',
+      note: 'defineLesson<const T extends Track>: a generic identity function, the pre-satisfies way to check a value and keep part of its precise type (the track).',
     },
   ],
   questions: [

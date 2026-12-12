@@ -193,12 +193,15 @@ function Explanation() {
       <p>
         Never build &ldquo;1,234.56&rdquo; or &ldquo;15/03/2026&rdquo; by hand. <code>Intl.NumberFormat</code> and{' '}
         <code>Intl.DateTimeFormat</code> know separators, digits (Arabic-Indic digits in <code>ar-EG</code>), currency
-        position and month names. Pass the current UI language, and store times in UTC.
+        position and month names. Pass the current UI language, and store times in UTC. Creating a formatter is
+        slow, so Atlas reuses cached ones from <code>shared/lib/intl.ts</code> (the demo above makes new ones only to
+        keep the example short).
       </p>
       <CodeBlock
-        code={`const { i18n } = useTranslation();
-new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'AED' }).format(total);
-new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(event.at));`}
+        code={`import { dateTimeFormat, numberFormat } from '@/shared/lib/intl.ts';
+const { i18n } = useTranslation();
+numberFormat(i18n.language, { style: 'currency', currency: 'AED' }).format(total);
+dateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(event.at));`}
       />
       <Callout tone="pitfall">
         Mixed text like an English product code inside an Arabic sentence can render in a confusing order. Use{' '}
@@ -231,6 +234,10 @@ export default defineLesson({
     {
       path: 'packages/ui/src/components/switch.tsx',
       note: 'The thumb uses `rtl:data-[state=checked]:-translate-x-4`.',
+    },
+    {
+      path: 'apps/portal/src/shared/lib/intl.ts',
+      note: 'Cached Intl.NumberFormat and Intl.DateTimeFormat objects, one per locale and options.',
     },
   ],
   questions: [

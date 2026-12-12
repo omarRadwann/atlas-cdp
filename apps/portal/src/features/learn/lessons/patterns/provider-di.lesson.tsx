@@ -16,7 +16,7 @@
 import { Button, Label, cn } from '@atlas/ui';
 import { createContext, use, useId, useMemo, useState, type ReactNode } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, LogView, Prose, RenderCounter, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, LogView, Prose, RenderCounter, Toolbar } from '../../components/index.ts';
 
 // ---- The dependency: an interface, a real version and a fake version ----------------------------
 
@@ -87,7 +87,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Swap the clock"
-      hint="Press 'Greet me' with the fake clock and move the hour. Then switch to the real clock. The Greeting component has no code change."
+      instructions="Press 'Greet me' with the fake clock and move the hour. Then switch to the real clock. The Greeting component has no code change."
     >
       <Toolbar label="Clock implementation">
         <Button size="sm" variant={useFake ? 'primary' : 'outline'} aria-pressed={useFake} onClick={() => setUseFake(true)}>
@@ -153,7 +153,15 @@ function Explanation() {
           <code>FakeRealtimeClient</code>. A test can call <code>emit</code> and <code>setStatus</code> to act as the
           server.
         </li>
-        <li>No module mocking is needed (no <code>vi.mock</code> of imports). The seam is a normal prop of the tree.</li>
+        <li>
+          The clients are never replaced with <code>vi.mock</code>. The seam is a normal value in the tree.
+        </li>
+        <li>
+          Injection does not always need context. <code>CopilotPanel</code> takes an <code>engine</code> prop of type{' '}
+          <code>CopilotEngine</code>, with the local parser engine as the default. Props are the simplest injection
+          when only one component needs the dependency. (The co-pilot page test still uses <code>vi.mock</code> to
+          speed up the engine, because it renders the whole page, where it cannot reach the prop.)
+        </li>
       </ul>
       <Compare
         beforeNote="The component creates its own dependency. A test must mock modules or wait for the real thing."
@@ -173,7 +181,7 @@ render(
 );`}
       />
       <CodeBlock
-        label="How an Atlas test injects a fake (shape only)"
+        title="How an Atlas test injects a fake (shape only)"
         code={`const realtime = new FakeRealtimeClient();
 const context = { ...createAppContext(config), realtime };
 render(<AppProviders context={context}>{ui}</AppProviders>);
@@ -204,6 +212,7 @@ export default defineLesson({
     { path: 'apps/portal/src/shared/api/ClientsProvider.tsx', note: 'The one place that puts the clients in context.' },
     { path: 'apps/portal/src/shared/test/render.tsx', note: 'renderWithProviders builds the same tree with injected fakes.' },
     { path: 'apps/portal/src/shared/test/fake-realtime-client.ts', note: 'A fake that tests drive with emit and setStatus.' },
+    { path: 'apps/portal/src/features/copilot/components/CopilotPanel.tsx', note: 'Injection by prop: the engine is a parameter with a default.' },
   ],
   questions: [
     {

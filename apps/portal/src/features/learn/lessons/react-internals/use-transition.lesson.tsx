@@ -128,8 +128,9 @@ function selectTab(next: Tab) {
       <h3>Rules</h3>
       <ul>
         <li>
-          The function you pass must call <code>setState</code> synchronously. In React 19 it can also be async (an
-          &ldquo;Action&rdquo;).
+          The function you pass should call <code>setState</code> synchronously. Since React 19 it can also be async (an
+          &ldquo;Action&rdquo;), and <code>isPending</code> stays true until it finishes. But a <code>setState</code>{' '}
+          after an <code>await</code> is not marked as a transition: wrap it in <code>startTransition</code> again.
         </li>
         <li>
           Do not update a controlled input&apos;s value in a transition: the text box would lag. Keep the input urgent,
@@ -161,7 +162,10 @@ export default defineLesson({
       path: 'apps/portal/src/features/learn/pages/LearnHomePage.tsx',
       note: 'The lesson search uses the sibling hook, useDeferredValue, for the same reason.',
     },
-    { path: 'docs/ARCHITECTURE.md', note: 'Section 9: useTransition for tab changes and useDeferredValue for search.' },
+    {
+      path: 'docs/ARCHITECTURE.md',
+      note: 'Section 9 (performance plan) names useTransition for tab changes. The app code does not call it yet; this demo is the working example.',
+    },
   ],
   questions: [
     {

@@ -81,17 +81,18 @@ const CHECKS: readonly Check[] = [
   { code: 'value !== null', narrowsTo: 'object', pass: (v) => v !== null },
   {
     code: "'id' in value && typeof value.id === 'string'",
-    narrowsTo: 'object & Record<"id", string>',
+    // WHY "unknown": `in` adds Record<"id", unknown>; typeof narrows the reference value.id, not the object type.
+    narrowsTo: 'object & Record<"id", unknown>, and value.id is string',
     pass: (v) => has(v, 'id', 'string'),
   },
   {
     code: "'name' in value && typeof value.name === 'string'",
-    narrowsTo: 'object & Record<"id" | "name", string>',
+    narrowsTo: '... & Record<"name", unknown>, and value.name is string',
     pass: (v) => has(v, 'name', 'string'),
   },
   {
     code: "'tags' in value && Array.isArray(value.tags)",
-    narrowsTo: '... & Record<"tags", any[]>',
+    narrowsTo: '... & Record<"tags", unknown>, and value.tags is any[]',
     pass: (v) => typeof v === 'object' && v !== null && 'tags' in v && Array.isArray(v.tags),
   },
   {

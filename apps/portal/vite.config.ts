@@ -37,6 +37,14 @@ export default defineConfig(({ mode }) => ({
       output: {
         codeSplitting: {
           groups: [
+            // PITFALL: a group also pulls in every module its matches import (React, zustand...).
+            // Without this first group, React landed inside the react-flow chunk, and the first
+            // page had to download all of React Flow just to get React. Higher priority wins.
+            {
+              name: 'react-vendor',
+              test: /node_modules[\\/](react|react-dom|scheduler|use-sync-external-store|zustand)[\\/]/,
+              priority: 40,
+            },
             { name: 'react-flow', test: /node_modules[\\/]@xyflow[\\/]/, priority: 30 },
             { name: 'echarts', test: /node_modules[\\/](echarts|zrender)[\\/]/, priority: 20 },
             { name: 'd3-force', test: /node_modules[\\/]d3-/, priority: 10 },
@@ -52,5 +60,7 @@ export default defineConfig(({ mode }) => ({
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['./src/test/setup.ts'],
+    // Full-app integration tests render the router, store and lazy chunks; give them room under load.
+    testTimeout: 15_000,
   },
 }));

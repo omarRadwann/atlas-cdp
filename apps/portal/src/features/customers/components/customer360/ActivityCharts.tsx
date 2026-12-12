@@ -15,7 +15,7 @@
  *        The time axis stays left-to-right in Arabic too: we keep the convention of the data,
  *        and say "oldest week first" in the text alternative.
  * SAY IT "Small static charts are a few lines of SVG; reach for a chart library when data is big or live."
- * SEE    apps/portal/src/features/customers/api.ts, learn/performance/canvas-vs-svg-vs-dom
+ * SEE    apps/portal/src/features/customers/api.ts, learn/performance/canvas-svg-dom
  */
 import { CHANNELS, type Channel } from '@atlas/domain';
 import { useSuspenseQuery } from '@tanstack/react-query';

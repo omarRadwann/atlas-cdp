@@ -18,7 +18,7 @@ import type { SegmentGroup } from '@atlas/domain/segments';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useHttpClient } from '@/shared/api/clients-context.ts';
 import { estimateQuery } from '../api.ts';
-import { useDebouncedValue } from './useDebouncedValue.ts';
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue.ts';
 
 export const ESTIMATE_DEBOUNCE_MS = 400;
 

@@ -216,9 +216,9 @@ function Explanation() {
         </li>
       </ul>
       <Callout tone="pitfall">
-        Two sibling components that each fetch on mount inside separate boundaries can still create a waterfall if the
-        second one only starts after the first finished. Start requests early (in a loader or event) and pass promises
-        down.
+        Suspense does not stop waterfalls. If a parent suspends on its data and its child starts its own fetch only
+        when it first renders, the child&apos;s request waits for the parent&apos;s request to finish. Start requests
+        early (in a loader or an event handler) and pass the promises down.
       </Callout>
     </>
   );

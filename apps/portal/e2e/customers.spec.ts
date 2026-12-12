@@ -53,10 +53,21 @@ test('browse, filter, page, scroll and open a Customer 360 profile', async ({ pa
   expect(await table.locator('tbody tr').count()).toBeLessThan(100);
 
   // Open a customer from the list.
-  const firstLink = table.getByRole('link').first();
-  const name = (await firstLink.textContent()) ?? '';
-  await firstLink.click();
-  await expect(page).toHaveURL(/\/customers\/cus_\d{6}/);
+  // WHY read the href first: the virtual list recycles rows while it settles, so "the first link"
+  // can be a different customer a moment later. A link found by its href stays the same customer.
+  // Back to the top first: rows there do not change while later pages load at the bottom.
+  await scrollBox.evaluate((el) => {
+    el.scrollTop = 0;
+  });
+  // The row with aria-rowindex 2 is data row 1; once it is drawn, the top of the list has settled.
+  const firstRow = table.locator('tbody tr[aria-rowindex="2"]');
+  await expect(firstRow).toBeVisible();
+  const href = (await firstRow.getByRole('link').getAttribute('href')) ?? '';
+  const customerId = href.split('/').pop() ?? '';
+  const link = table.locator(`a[href="${href}"]`);
+  const name = (await link.textContent()) ?? '';
+  await link.click();
+  await expect(page).toHaveURL(new RegExp(`/customers/${customerId}$`));
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 
   // Flip a consent switch (optimistic; the mock server accepts it).
@@ -69,4 +80,10 @@ test('browse, filter, page, scroll and open a Customer 360 profile', async ({ pa
   await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Customers' }).click();
   await expect(page).toHaveURL(/view=infinite/);
   await expect(page).toHaveURL(/tier=gold/);
+  // Cross-link: the profile opens this customer's identity graph (route owned by that feature).
+  await page.goBack();
+  await page.getByRole('link', { name: 'Open identity graph' }).click();
+  await expect(page).toHaveURL(new RegExp('/identity/' + customerId + '$'));
+  await expect(page.getByRole('heading', { level: 1, name: 'Identity graph' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Identity graph of ' + name })).toBeVisible();
 });

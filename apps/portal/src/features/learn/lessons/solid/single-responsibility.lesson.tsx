@@ -10,13 +10,14 @@
  *        small part. The live preview is built from the small parts, and you can swap the view.
  * TRADE-OFF  More files and props to pass. For a tiny component, one file is fine.
  * SAY IT "A component should have one reason to change: the route reads the URL, the hook gets data, the view draws."
- * SEE    docs/ARCHITECTURE.md section 5, learn/patterns/repository
+ * SEE    docs/ARCHITECTURE.md section 5, apps/portal/src/features/customers/routes/CustomerListRoute.tsx,
+ *        learn/patterns/repository
  */
 /* eslint-disable react-refresh/only-export-components -- a lesson file exports a lesson object by design; HMR does a full reload here. */
 import { Badge, Input, Label, Select } from '@atlas/ui';
 import { useId, useMemo, useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { Compare, DemoFrame, Prose, RenderCounter, Stat } from '../_shared-2g/kit.tsx';
+import { Compare, DemoFrame, Prose, RenderCounter, Stat } from '../../components/index.ts';
 
 // ---------- The "after" design: one job per piece ----------
 
@@ -115,7 +116,7 @@ function Demo() {
   return (
     <DemoFrame
       title="One reason to change"
-      hint="Pick a change request and see what must be edited in each design. Then swap the view: the search and data code do not change."
+      instructions="Pick a change request and see what must be edited in each design. Then swap the view: the search and data code do not change."
     >
       <div className="grid gap-2 sm:max-w-md">
         <Label htmlFor={`${searchId}-req`}>Change request from the product team</Label>
@@ -220,12 +221,19 @@ function Explanation() {
   return <table>{/* 150 lines of markup */}</table>;
 }`}
         afterNote="Each part has one job. A new look edits only the view; a new API edits only the hook."
-        after={`function CustomerSearchRoute() {           // URL
-  const filters = useCustomerFilters();
-  const query = useCustomers(filters);       // data
-  return <CustomerTable rows={query.data} />; // view
+        after={`// routes/CustomerListRoute.tsx (simplified): composes
+function Component() {
+  const [state, update] = useCustomerListState(); // URL state
+  return (
+    <>
+      <CustomerFilters state={state} update={update} />
+      <PagedCustomerList state={state} update={update} />
+    </>
+  );
 }
-// domain: filterCustomers(rows, rules) — pure`}
+// PagedCustomerList: useQuery(customerPageQuery(...))  (data)
+// CustomerGrid: the table, its columns and selection   (view)
+// parseCustomerListSearch(params): pure, unit tested`}
       />
       <p>
         Do not split for its own sake. A 40-line component with one job is already fine. Split when you see two
@@ -248,7 +256,10 @@ export default defineLesson({
     { path: 'docs/ARCHITECTURE.md', note: 'Section 5: the layers inside one feature.' },
     { path: 'apps/portal/src/shared/api/http-client.ts', note: 'Only talks to the network; components never call fetch.' },
     { path: 'packages/domain/src/graph/graph.ts', note: 'Pure graph logic with no React, tested on its own.' },
-    { path: 'apps/portal/src/features/customers/api.ts', note: 'Planned (2A): typed fetch functions and query options for the list.' },
+    { path: 'apps/portal/src/features/customers/routes/CustomerListRoute.tsx', note: 'The route composes the page from URL state; it fetches nothing.' },
+    { path: 'apps/portal/src/features/customers/hooks/useCustomerListState.ts', note: 'URL state in one hook, with pure parse and serialize functions.' },
+    { path: 'apps/portal/src/features/customers/components/CustomerGrid.tsx', note: 'The table view shared by both list modes.' },
+    { path: 'apps/portal/src/features/customers/api.ts', note: 'Query keys and query options: the data job, out of the components.' },
   ],
   questions: [
     {

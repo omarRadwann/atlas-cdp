@@ -14,7 +14,7 @@
  * TRADE-OFF  Force layouts are not stable (small changes can move many nodes) and cost
  *        O(n log n) per tick. Dagre is stable and readable for trees but ugly for dense graphs.
  * SAY IT "Force layout is a physics simulation; we run it off the main thread when the graph is big."
- * SEE    apps/portal/src/features/identity-graph/worker/layout-engine.ts, learn/performance/workers
+ * SEE    apps/portal/src/features/identity-graph/worker/layout-engine.ts, learn/performance/web-workers
  */
 import {
   forceCollide,

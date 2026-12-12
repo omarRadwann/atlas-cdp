@@ -270,7 +270,7 @@ export default defineLesson({
   sourceLinks: [
     {
       path: 'packages/domain/src/auth/permissions.ts',
-      note: 'ROLE_PERMISSIONS is a Record-like map from every Role to its permissions.',
+      note: 'ROLE_PERMISSIONS satisfies Record<Role, readonly Permission[]>: the mapped type Record demands an entry for every Role.',
     },
     {
       path: 'apps/portal/src/features/learn/components/CodeBlock.tsx',

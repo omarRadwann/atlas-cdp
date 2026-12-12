@@ -31,13 +31,13 @@ The app is hosted on **GitHub Pages**, which serves static files only. So:
 
 | Concern | Choice | Why this one | Alternative to be able to discuss |
 |---|---|---|---|
-| Build | Vite + React 19 + TypeScript (strict) | Fast, static output for Pages | Next.js (needs a server for most features) |
+| Build | Vite 8 (Rolldown) + React 19 + TypeScript 6 (strict) | Fast, static output for Pages | Next.js (needs a server for most features) |
 | Workspace | pnpm workspaces | Shared packages with real boundaries | Nx, Turborepo |
-| Routing | React Router (data router, lazy routes) | Route-level code splitting and loaders | TanStack Router |
+| Routing | React Router 8 (data router, lazy routes) | Route-level code splitting and loaders | TanStack Router |
 | Server state | TanStack Query v5 | Cache, dedupe, cancel, retry, pagination | RTK Query, SWR |
 | Global client state | Redux Toolkit | Session, flags, notifications; devtools, listener middleware | Context |
 | Feature-local state | Zustand | Canvas and builder state with fine selectors | Jotai (shown in one Learn demo) |
-| Node canvas | `@xyflow/react` (React Flow 12) | The library named in the job post | JointJS, Rete.js |
+| Node canvas | `@xyflow/react` (React Flow 13) | The library named in the job post | JointJS, Rete.js |
 | Large graph | d3-force + `<canvas>` renderer | 5,000 nodes do not fit in the DOM | Sigma.js, Cytoscape |
 | Styling | Tailwind CSS v4 + CSS variables as tokens | Named in the designer post | CSS Modules, MUI |
 | Components | shadcn/ui pattern on Radix primitives + `cva` | Accessible primitives, code we own | MUI, Ant |
@@ -51,6 +51,7 @@ The app is hosted on **GitHub Pages**, which serves static files only. So:
 | CI and deploy | GitHub Actions to GitHub Pages | Lint, types, tests, build, deploy | Vercel |
 
 Versions: use the latest stable release of each at build time and pin them in `package.json`.
+At Stage 3: React 19.3, React Router 8.5, React Flow 13.1, Vite 8.4, TypeScript 6.0, Tailwind 4.3.
 Check each library's current docs before using its API; do not rely on memory.
 
 ## 4. Workspace layout
@@ -113,8 +114,8 @@ Every feature folder has the same files:
 
 ```
 features/<name>/
-  index.ts            public surface (route manifest + a few types)
-  routes.tsx          lazy route definitions for this feature
+  index.ts            public surface: the manifest (with lazy routes) and a few helpers
+  routes/ or pages/   route components, each loaded with React Router `lazy`
   api.ts              fetch functions, query keys, query options
   store.ts            Zustand store (only if the feature has interactive local state)
   components/         view components
@@ -166,14 +167,14 @@ number so the client can detect loss; after a reconnect the client asks for a sn
 | **Factory / registry** | Pipeline node types registry; segment field-type registry |
 | **Composite** | Segment rule tree: a group contains rules or groups |
 | **Visitor / interpreter** | `evaluateSegment`, `segmentToText`, `segmentToQuery` walk the same tree |
-| **State machine** | Multi-step "create destination" wizard; realtime connection status |
+| **State machine** | Segment wizard (`segments/wizard-machine.ts`); realtime connection status; co-pilot reducer |
 | **Repository** | `api.ts` hides transport from components |
 | **Compound components** | `Tabs`, `Dialog`, `DataTable` in `packages/ui` |
-| **Render props / headless hooks** | `useVirtualList`, `useCombobox` |
+| **Render props / headless hooks** | TanStack `useVirtualizer` and `useReactTable` (headless libraries); the Learn lesson builds a small `useVirtualList` |
 | **Provider + dependency injection** | Clients passed by context so tests can swap them |
 | **S**ingle responsibility | Route vs container vs view split |
 | **O**pen/closed | Add a node type by registering it; no core file changes |
-| **L**iskov | Every `LayoutStrategy` and every chart adapter is swappable |
+| **L**iskov | Every `LayoutStrategy` and both identity graph renderers (`GraphRendererProps`) are swappable |
 | **I**nterface segregation | Small prop types; `Readable` vs `Writable` store slices |
 | **D**ependency inversion | Features depend on `HttpClient` and `RealtimeClient` interfaces |
 
@@ -181,17 +182,17 @@ number so the client can detect loss; after a reconnect the client asks for a sn
 
 - Route-level and component-level code splitting (`React.lazy`, dynamic `import()`); React Flow and ECharts load only with their features.
 - Virtualized table (100,000 rows), virtualized rule lists, viewport culling on the canvas graph.
-- `useDeferredValue` for search, `useTransition` for tab changes, Suspense boundaries per panel.
+- `useDeferredValue` for search (identity graph, segment list, Learn), Suspense boundaries per panel on Customer 360. (`useTransition` is taught in Learn but not used in the app.)
 - Stable references: `nodeTypes` outside components, memoized custom nodes, Zustand selectors with shallow compare.
-- Web Worker for the force layout and for segment evaluation over large samples.
-- A **Performance lab** page in Learn shows each fix with a before/after toggle and a render counter.
-- Bundle budget checked in CI.
+- Web Worker for the identity graph force layout. (Segment estimates are computed by the mock server over a 2,000-customer sample; no worker.)
+- The Learn performance and React internals lessons show each fix with a before/after toggle and a render counter.
+- Bundle budget checked in CI: `apps/portal/scripts/check-bundle.mjs` fails if first-load JS passes 300 kB gzip (measured 289.7 kB) or CSS passes 12 kB (measured 9.9 kB), or if React Flow, ECharts, d3, MSW or the lesson registry land on the first load. React, React Flow, ECharts and d3-force are named chunks (`codeSplitting.groups` in `vite.config.ts`).
 
 ## 10. Accessibility and RTL
 
 - WCAG 2.1 AA: keyboard path for every pointer action (including canvas: arrow keys move a node, Enter connects), focus management in dialogs, visible focus, 4.5:1 contrast, `aria-live` for live counts, reduced-motion support.
 - Arabic and English. `dir` on `<html>`, logical properties (`ms-`, `pe-`, `start`, `end`), mirrored icons, numbers and dates through `Intl`.
-- axe runs in component tests and in Playwright.
+- axe runs in component tests and in Playwright (every route in `e2e/a11y-routes.spec.ts`, plus each flow spec). A keyboard-only Playwright test covers the pipeline canvas.
 
 ## 11. Security posture (front end)
 

@@ -12,8 +12,10 @@
  * TRADE-OFF  A module-level cache lives for the whole session. It holds at most one entry per
  *        language (two here), so that is fine.
  * SAY IT "Store UTC, format at the edge with Intl, and cache the formatter objects."
- * SEE    apps/portal/src/features/live-dashboard/components/KpiTiles.tsx, learn/design-system/rtl
+ * SEE    apps/portal/src/features/live-dashboard/components/KpiTiles.tsx, apps/portal/src/shared/lib/intl.ts,
+ *        learn/design-system/rtl
  */
+import { dateTimeFormat, numberFormat } from '@/shared/lib/intl.ts';
 
 export interface Formatters {
   readonly integer: Intl.NumberFormat;
@@ -38,29 +40,23 @@ const cache = new Map<string, Formatters>();
 export function getFormatters(language: string): Formatters {
   const hit = cache.get(language);
   if (hit) return hit;
-  const percent = new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 1 });
-  const currencyCache = new Map<string, Intl.NumberFormat>();
+  const percent = numberFormat(language, { style: 'percent', maximumFractionDigits: 1 });
   const formatters: Formatters = {
-    integer: new Intl.NumberFormat(language, { maximumFractionDigits: 0 }),
-    decimal: new Intl.NumberFormat(language, { maximumFractionDigits: 1 }),
-    compact: new Intl.NumberFormat(language, { notation: 'compact', maximumFractionDigits: 1 }),
+    integer: numberFormat(language, { maximumFractionDigits: 0 }),
+    decimal: numberFormat(language, { maximumFractionDigits: 1 }),
+    compact: numberFormat(language, { notation: 'compact', maximumFractionDigits: 1 }),
     percentValue: (value) => percent.format(value / 100),
-    signedPercent: new Intl.NumberFormat(language, {
+    signedPercent: numberFormat(language, {
       style: 'percent',
       maximumFractionDigits: 1,
       signDisplay: 'exceptZero',
     }),
-    currency: (value, currency) => {
-      let f = currencyCache.get(currency);
-      if (!f) {
-        f = new Intl.NumberFormat(language, { style: 'currency', currency, maximumFractionDigits: 0 });
-        currencyCache.set(currency, f);
-      }
-      return f.format(value);
-    },
-    time: new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit' }),
-    timeWithSeconds: new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-    dateTime: new Intl.DateTimeFormat(language, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+    // The shared cache keeps one formatter per currency, so this stays cheap per call.
+    currency: (value, currency) =>
+      numberFormat(language, { style: 'currency', currency, maximumFractionDigits: 0 }).format(value),
+    time: dateTimeFormat(language, { hour: '2-digit', minute: '2-digit' }),
+    timeWithSeconds: dateTimeFormat(language, { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+    dateTime: dateTimeFormat(language, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
   };
   cache.set(language, formatters);
   return formatters;

@@ -97,8 +97,12 @@ export default defineLesson({
       note: 'Three node kinds, typed data, handles and an input with nodrag.',
     },
     {
-      path: 'apps/portal/src/features/pipelines/index.ts',
-      note: 'The pipelines feature, where Atlas uses its own node registry.',
+      path: 'apps/portal/src/features/pipelines/components/PipelineCanvas.tsx',
+      note: 'The real editor: nodeTypes is a module-level constant with one entry, { pipeline: PipelineNode }.',
+    },
+    {
+      path: 'apps/portal/src/features/pipelines/components/nodes/PipelineNode.tsx',
+      note: 'One custom node for every pipeline kind: the kind spec decides the handles, and each handle id is a port id.',
     },
   ],
   questions: [

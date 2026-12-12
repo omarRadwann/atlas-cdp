@@ -14,7 +14,7 @@
  *        not those of the input. For "total per hour" use aggregation, not LTTB.
  *        Min/max per bucket (M4) is the alternative when every spike must survive.
  * SAY IT "LTTB keeps the points that form the biggest triangles, so peaks survive while 10,000 points become 500."
- * SEE    apps/portal/src/features/live-dashboard/components/HistoryChart.tsx, learn/performance/canvas-vs-svg
+ * SEE    apps/portal/src/features/live-dashboard/components/HistoryChart.tsx, learn/performance/canvas-svg-dom
  */
 
 /** A point as `[x, y]`; x must grow from left to right (e.g. time). */

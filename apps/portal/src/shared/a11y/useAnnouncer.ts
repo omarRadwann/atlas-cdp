@@ -1,5 +1,5 @@
 /**
- * WHAT   `useAnnouncer`: lets any builder component speak a short message to screen readers.
+ * WHAT   `useAnnouncer`: lets any component under a `LiveAnnouncer` speak a short message to screen readers.
  * WHY    Moving a rule with the keyboard changes the page without moving focus to anything
  *        new. A blind user needs to hear "Moved to position 2 in group 1".
  * TOPIC  Accessibility: ARIA live regions; context for a cross-cutting service.
@@ -9,7 +9,7 @@
  * TRADE-OFF  One shared region avoids many competing live regions; messages that arrive in
  *        the same instant replace each other (fine for short status updates).
  * SAY IT "A live region announces changes that do not move focus."
- * SEE    apps/portal/src/features/segments/components/LiveAnnouncer.tsx
+ * SEE    apps/portal/src/shared/a11y/LiveAnnouncer.tsx
  */
 import { createContext, use } from 'react';
 

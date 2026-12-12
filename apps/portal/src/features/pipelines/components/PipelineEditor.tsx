@@ -18,10 +18,12 @@ import type { LayoutStrategy, NodeKind } from '@atlas/domain/pipelines';
 import { isNodeKind } from '@atlas/domain/pipelines';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@atlas/ui';
 import { ReactFlowProvider, useReactFlow } from '@xyflow/react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useFlag } from '@/app/store/hooks.ts';
 import { addToast } from '@/app/store/notifications-slice.ts';
+import { LiveAnnouncer } from '@/shared/a11y/LiveAnnouncer.tsx';
+import { useAnnouncer } from '@/shared/a11y/useAnnouncer.ts';
 import { toApiError } from '@/shared/api/api-exception.ts';
 import { useHttpClient } from '@/shared/api/clients-context.ts';
 import { simulateTeammateEdit } from '../api.ts';
@@ -57,16 +59,16 @@ function EditorBody() {
   const { exportFile, importFile } = useImportExport();
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
-  const [announcement, setAnnouncement] = useState('');
+  const announce = useAnnouncer();
   const rejection = lastRejection ? describeRejection(lastRejection, (type) => t(`ports.${type}`)) : null;
   const rejectionText = rejection ? t('connection.refused', { reason: t(rejection.key, { ...rejection.values }) }) : '';
 
   const onCopied = useCallback((count: number) => {
-    if (count > 0) setAnnouncement(t('announce.copied', { count }));
-  }, [t]);
+    if (count > 0) announce(t('announce.copied', { count }));
+  }, [announce, t]);
   const onPasted = useCallback((count: number) => {
-    if (count > 0) setAnnouncement(t('announce.pasted', { count }));
-  }, [t]);
+    if (count > 0) announce(t('announce.pasted', { count }));
+  }, [announce, t]);
   useEditorShortcuts(rootRef, store, { onCopied, onPasted });
 
   const addKind = useCallback(
@@ -85,22 +87,26 @@ function EditorBody() {
         at = { x: at.x + step * 32, y: at.y + step * 32 };
       }
       actions.addNode(kind, t(`kinds.${kind}.name`), at);
-      setAnnouncement(t('announce.added', { name: t(`kinds.${kind}.name`) }));
+      announce(t('announce.added', { name: t(`kinds.${kind}.name`) }));
     },
-    [actions, screenToFlowPosition, store, t],
+    [actions, announce, screenToFlowPosition, store, t],
   );
 
   const onLayout = (strategy: LayoutStrategy) => {
     actions.applyLayout(strategy);
-    // Wait one frame so React Flow has the new positions before fitting the view.
-    requestAnimationFrame(() => void fitView({ padding: 0.2, duration: 300 }));
+    // React Flow 13 queues fitView until the next nodes update is applied, so we call it right away.
+    // PITFALL: wrapping it in requestAnimationFrame (as older examples do) queues it AFTER that update,
+    // so it waits for the NEXT change and the view seems not to fit at all.
+    void fitView({ padding: 0.2, duration: 300 });
   };
 
   const onImport = (file: File) => {
+    // Queue the fit BEFORE the import: the queued fitView runs on the next nodes update, which is
+    // the imported graph. (If the file is rejected, it runs on the next edit instead; harmless.)
+    void fitView({ padding: 0.2 });
     void importFile(file).then((problems) => {
       if (problems.length === 0) {
-        setAnnouncement(t('announce.imported'));
-        requestAnimationFrame(() => void fitView({ padding: 0.2 }));
+        announce(t('announce.imported'));
       } else {
         dispatch(
           addToast({
@@ -188,9 +194,6 @@ function EditorBody() {
             </Tabs>
           </aside>
         </div>
-        <p aria-live="polite" className="sr-only">
-          {announcement}
-        </p>
         <ConflictDialog saveNow={saveNow} />
       </div>
     </ValidationContext>
@@ -205,7 +208,11 @@ function EditorBody() {
 export function PipelineEditor() {
   return (
     <ReactFlowProvider>
-      <EditorBody />
+      {/* WHY the shared announcer: copying the same nodes twice must be announced twice, and a
+          plain state string would not change the second time. */}
+      <LiveAnnouncer>
+        <EditorBody />
+      </LiveAnnouncer>
     </ReactFlowProvider>
   );
 }

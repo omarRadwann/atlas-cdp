@@ -9,7 +9,7 @@
  * TRADE-OFF  A class hierarchy (`class HttpError extends Error`) gives stack traces, but plain
  *        objects are serialisable (Redux, devtools) and work with exhaustive switches.
  * SAY IT "We normalise every failure at the boundary into one union, so the UI has one shape to handle."
- * SEE    apps/portal/src/shared/api/http-client.ts, learn/typescript/type-guards
+ * SEE    apps/portal/src/shared/api/http-client.ts, learn/typescript/type-guards-and-assertions
  */
 import { assertNever } from './assert-never.ts';
 

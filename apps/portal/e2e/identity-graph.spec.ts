@@ -32,7 +32,7 @@ test('explore an identity graph with both renderers', async ({ page }) => {
 
   // React Flow drew one button per node.
   const graph = page.getByRole('group', { name: `Identity graph of ${personName}` });
-  await expect(graph.getByRole('button', { name: `Person: ${personName}` })).toBeVisible();
+  await expect(graph.getByRole('button', { name: `${personName} Person` })).toBeVisible();
 
   // Search and focus: the person is selected and shown in the details panel.
   await page.getByRole('combobox', { name: 'Find a node' }).fill(personName.slice(0, 4));
@@ -41,7 +41,7 @@ test('explore an identity graph with both renderers', async ({ page }) => {
   await expect(page.getByRole('complementary', { name: personName })).toBeVisible();
 
   // Keyboard navigation: arrow keys move the selection to a neighbouring node.
-  const personNode = graph.getByRole('button', { name: `Person: ${personName}` });
+  const personNode = graph.getByRole('button', { name: `${personName} Person` });
   await personNode.focus();
   for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) {
     await page.keyboard.press(key);
@@ -49,6 +49,13 @@ test('explore an identity graph with both renderers', async ({ page }) => {
   }
   await expect(page).not.toHaveURL(/node=idn_person_000004/);
   await expect(page.locator(':focus')).toHaveAttribute('aria-pressed', 'true');
+
+  // Mouse: a click selects a node and the + button expands it. (This caught a real bug: with
+  // dragging, connecting and selecting all off, React Flow sets `pointer-events: none` on nodes.)
+  await personNode.click();
+  await expect(page).toHaveURL(/node=idn_person_000004/);
+  await graph.getByRole('button', { name: `Expand ${personName}` }).click();
+  await expect(page.getByText(/^Nodes added: \d+$/)).toBeVisible();
 
   const axe = await new AxeBuilder({ page }).include('main').analyze();
   expect(axe.violations.map((v) => v.id)).toEqual([]);
@@ -65,8 +72,8 @@ test('explore an identity graph with both renderers', async ({ page }) => {
   await expect(canvas).toBeVisible();
   await expect(page.getByText(/Layout finished after \d+ steps/)).toBeVisible({ timeout: 30_000 });
 
-  // Performance panel: the layout ran in a worker, not on the main thread.
-  await page.getByRole('switch', { name: 'Show performance' }).click();
+  // Performance panel (on by default): the layout ran in a worker, not on the main thread.
+  await expect(page.getByRole('switch', { name: 'Show performance' })).toBeChecked();
   await expect(page.getByText('Web Worker')).toBeVisible();
 
   // Keyboard on the canvas: an arrow key selects the node nearest the centre.

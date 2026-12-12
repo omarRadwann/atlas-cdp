@@ -17,7 +17,7 @@
 import { Badge, Button, Label, Switch } from '@atlas/ui';
 import { memo, useEffect, useId, useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { Compare, DemoFrame, Prose, RenderCounter, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { Compare, DemoFrame, Prose, RenderCounter, Stat, Toolbar } from '../../components/index.ts';
 
 interface Customer {
   readonly id: string;
@@ -97,7 +97,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Fat props vs slim props"
-      hint="Watch the counters while 'last seen' ticks. Both badges are memoized, but only the slim one can skip renders. Then promote the customer: now both must re-render, which is correct."
+      instructions="Watch the counters while 'last seen' ticks. Both badges are memoized, but only the slim one can skip renders. Then promote the customer: now both must re-render, which is correct."
     >
       <Toolbar label="Controls">
         <span className="flex items-center gap-2">
@@ -138,15 +138,22 @@ function Explanation() {
       <h3>Why it matters in React</h3>
       <ul>
         <li>
-          <strong>Rendering</strong>: <code>memo</code> compares props. A big object prop is a new object after any
-          change, so <code>memo</code> never helps. Small primitive props let it skip renders.
+          <strong>Rendering</strong>: <code>memo</code> compares props. With immutable updates, a big object prop
+          is a new object after a change to <em>any</em> field, so <code>memo</code> cannot skip renders caused by
+          fields the component never shows. Small primitive props let it skip them.
         </li>
         <li>
           <strong>Reuse</strong>: a badge that takes <code>name</code> and <code>tier</code> works for customers,
-          segments owners and audit rows. One that takes <code>Customer</code> works only for customers.
+          segment owners and audit rows. One that takes <code>Customer</code> works only for customers.
         </li>
         <li>
           <strong>Tests</strong>: a component that needs one callback needs one fake, not a whole mocked store.
+        </li>
+        <li>
+          <strong>Structural typing helps</strong>: TypeScript accepts any object that has the members an interface
+          lists. <code>WebSocketRealtimeClient</code> asks for a <code>SocketLike</code> (readyState, send, close and four
+          handlers), so a
+          real <code>WebSocket</code> fits, and a test fake only needs those few members.
         </li>
       </ul>
       <Compare
@@ -166,8 +173,10 @@ const promote = useCustomerStore((s) => s.promote); // Writable`}
       />
       <p>
         Atlas follows the same rule in its stores: components select one value with <code>useAppSelector</code> or a
-        Zustand selector, and the pipeline canvas splits read state (nodes, edges) from actions so dragging a node
-        does not re-render the side panel.
+        Zustand selector. The pipeline editor store gives readers <code>useEditorStore(selector)</code> and writers{' '}
+        <code>useEditorActions()</code>. The actions object never changes, so a component that only calls actions
+        does not re-render while a node is dragged. The pipeline validator also depends on a two-method{' '}
+        <code>NodeCatalogue</code> (<code>find</code> and <code>all</code>), not on the whole catalogue module.
       </p>
     </Prose>
   );
@@ -186,7 +195,8 @@ export default defineLesson({
     { path: 'apps/portal/src/app/store/hooks.ts', note: 'Typed hooks that select one value instead of the whole state.' },
     { path: 'packages/ui/src/components/badge.tsx', note: 'A primitive with a tiny props interface (tone + span props).' },
     { path: 'apps/portal/src/shared/realtime/realtime-client.ts', note: 'SocketLike: only the parts of WebSocket the client uses.' },
-    { path: 'apps/portal/src/features/pipelines/store.ts', note: 'Planned (2D): readable state and actions selected separately.' },
+    { path: 'apps/portal/src/features/pipelines/store.ts', note: 'useEditorStore(selector) for reads, useEditorActions() for writes.' },
+    { path: 'packages/domain/src/pipelines/catalogue.ts', note: 'NodeCatalogue: the two methods the validator needs.' },
   ],
   questions: [
     {

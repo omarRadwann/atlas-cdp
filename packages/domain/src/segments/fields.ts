@@ -11,7 +11,7 @@
  *        custom fields; the mock serves this list from `GET /api/segment-fields`, so the UI
  *        already reads it as data.
  * SAY IT "`satisfies` checks a constant against a type without widening its literal types."
- * SEE    packages/domain/src/segments/types.ts, apps/portal/src/features/segments/field-registry.tsx,
+ * SEE    packages/domain/src/segments/types.ts, apps/portal/src/features/segments/field-registry.ts,
  *        learn/typescript/satisfies
  */
 import { CUSTOMER_TIERS, EVENT_TYPES } from '../entities/customer.ts';

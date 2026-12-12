@@ -150,7 +150,6 @@ function FlowCanvas({
         language: i18n.language,
         typeName,
         expand: (nodeLabel) => t('node.expand', { label: nodeLabel }),
-        node: (nodeLabel, type) => t('node.label', { label: nodeLabel, type }),
       },
     }),
     [onSelect, onExpand, navigate, i18n, typeName, t],

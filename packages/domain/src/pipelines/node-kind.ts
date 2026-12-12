@@ -15,7 +15,7 @@
  *        the whole app stays generic: no component has a `switch (kind)`.
  * SAY IT "Each node kind is data: ports plus a zod schema, so the UI, the validator and the form are all generic."
  * SEE    packages/domain/src/pipelines/catalogue.ts, apps/portal/src/features/pipelines/components/nodes/PipelineNode.tsx,
- *        learn/react-flow/custom-nodes
+ *        learn/react-flow/custom-nodes-and-handles
  */
 import type { z } from 'zod';
 

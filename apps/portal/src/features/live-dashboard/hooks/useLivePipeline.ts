@@ -24,7 +24,7 @@ import { useRealtimeClient } from '@/shared/api/clients-context.ts';
 import { animationFrameScheduler } from '@/shared/realtime/schedulers.ts';
 import { connectLivePipeline } from '../live-pipeline.ts';
 import type { LiveStore } from '../store.ts';
-import type { PerfMeter } from '../lib/perf-meter.ts';
+import type { PerfMeter } from '@/shared/perf/perf-meter.ts';
 
 /**
  * Connects the live store to the `events` topic while the component is mounted.

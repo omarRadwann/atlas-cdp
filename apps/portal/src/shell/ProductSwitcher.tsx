@@ -30,13 +30,12 @@ export function ProductSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-label={`${t('shell.product')}: ${current ? t(current.titleKey) : t('nav.home')}`}
-        >
+        {/* WHY no aria-label: the name must contain the visible text (WCAG 2.5.3, "label in
+            name"), so speech users can say what they see. The sr-only prefix adds context. */}
+        <Button variant="ghost" size="sm">
           {current ? <current.icon aria-hidden /> : null}
-          <span className="hidden sm:inline">{current ? t(current.titleKey) : t('nav.products')}</span>
+          <span className="sr-only">{t('shell.product')}: </span>
+          <span className="max-sm:sr-only">{current ? t(current.titleKey) : t('nav.products')}</span>
           <ChevronsUpDown aria-hidden className="opacity-60" />
         </Button>
       </DropdownMenuTrigger>

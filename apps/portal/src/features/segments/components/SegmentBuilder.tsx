@@ -16,14 +16,14 @@ import { Button, Kbd } from '@atlas/ui';
 import { Redo2, Undo2 } from 'lucide-react';
 import { useCallback, useId, useRef, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAnnouncer } from '../hooks/useAnnouncer.ts';
+import { useAnnouncer } from '@/shared/a11y/useAnnouncer.ts';
 import { useAudienceEstimate } from '../hooks/useAudienceEstimate.ts';
 import { useBuilder, useBuilderActions } from '../hooks/useBuilder.ts';
 import { useFieldCatalog } from '../hooks/useFieldCatalog.ts';
 import { IssuesContext, useTreeIssues } from '../hooks/useIssues.ts';
 import { DragContext, usePointerDrag } from '../hooks/usePointerDrag.ts';
 import { AudienceEstimate } from './AudienceEstimate.tsx';
-import { LiveAnnouncer } from './LiveAnnouncer.tsx';
+import { LiveAnnouncer } from '@/shared/a11y/LiveAnnouncer.tsx';
 import { RuleGroupEditor } from './RuleGroupEditor.tsx';
 import { SegmentSummaryPanel } from './SegmentSummaryPanel.tsx';
 
@@ -149,7 +149,8 @@ function BuilderBody({ segmentId }: { segmentId: string | null }) {
           <Kbd>Ctrl</Kbd>+<Kbd>Z</Kbd> / <Kbd>Ctrl</Kbd>+<Kbd>Shift</Kbd>+<Kbd>Z</Kbd> · {t('builder.shortcuts')}
         </p>
       </section>
-      <aside className="grid content-start gap-4">
+      {/* Named, so it differs from the shell's complementary landmark (axe landmark-unique). */}
+      <aside aria-label={t('summary.tabSummary')} className="grid content-start gap-4">
         <AudienceEstimate result={estimate} valid={valid} />
         <SegmentSummaryPanel root={root} fields={fields} />
       </aside>

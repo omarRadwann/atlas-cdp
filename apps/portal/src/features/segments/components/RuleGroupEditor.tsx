@@ -20,7 +20,7 @@ import { Badge, Button, IconButton, Label, Select, Switch, cn } from '@atlas/ui'
 import { Copy, FolderPlus, Plus, Trash2 } from 'lucide-react';
 import { Fragment, memo, useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAnnouncer } from '../hooks/useAnnouncer.ts';
+import { useAnnouncer } from '@/shared/a11y/useAnnouncer.ts';
 import { useBuilderActions } from '../hooks/useBuilder.ts';
 import { useFieldCatalog } from '../hooks/useFieldCatalog.ts';
 import { focusLater, useIssueMap } from '../hooks/useIssues.ts';

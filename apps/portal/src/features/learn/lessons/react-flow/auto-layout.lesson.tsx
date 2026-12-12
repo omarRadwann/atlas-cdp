@@ -84,7 +84,14 @@ export default defineLesson({
       path: 'apps/portal/src/features/learn/lessons/react-flow/demos/AutoLayoutDemo.tsx',
       note: 'layoutWithDagre and the ReactFlowProvider around the toolbar.',
     },
-    { path: 'apps/portal/vite.config.ts', note: 'Heavy canvas code is split into named chunks.' },
+    {
+      path: 'apps/portal/src/features/identity-graph/layout/registry.ts',
+      note: 'Layouts as strategies in the app: dagre, force and radial behind one signature, picked by id.',
+    },
+    {
+      path: 'apps/portal/src/features/identity-graph/layout/dagre.ts',
+      note: 'dagre on an undirected graph: links are pointed outward from the root (BFS depth) first, and rankdir follows RTL.',
+    },
   ],
   questions: [
     {

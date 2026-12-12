@@ -16,7 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WebSocketRealtimeClient, type SocketLike } from '@/shared/realtime/realtime-client.ts';
 import { timeoutScheduler } from '@/shared/realtime/schedulers.ts';
 import { FakeRealtimeClient } from '@/shared/test/fake-realtime-client.ts';
-import { createPerfMeter } from '../lib/perf-meter.ts';
+import { createPerfMeter } from '@/shared/perf/perf-meter.ts';
 import { BATCH_MAX_WAIT_MS, connectLivePipeline } from '../live-pipeline.ts';
 import { selectCityCounts, selectFeed, selectRates } from '../selectors.ts';
 import { createLiveStore, type LiveStore } from '../store.ts';

@@ -16,7 +16,7 @@ import { createHistory, type Command } from '@atlas/domain';
 import { Badge, Button, Label } from '@atlas/ui';
 import { useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, LogView, Prose, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, LogView, Prose, Toolbar } from '../../components/index.ts';
 
 interface DemoNode {
   readonly id: number;
@@ -64,7 +64,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Undo stack playground"
-      hint="Add nodes, drag a slider, then press Undo. One whole drag undoes in one step because of coalescing."
+      instructions="Add nodes, drag a slider, then press Undo. One whole drag undoes in one step because of coalescing."
     >
       <Toolbar label="Commands">
         <Button
@@ -136,15 +136,20 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        The <strong>Command pattern</strong> turns a change into an object. The object knows how to <code>apply</code>{' '}
-        itself and how to <code>revert</code> itself. Undo then becomes simple: keep a stack of commands, pop the last
-        one, and call <code>revert</code>.
+        The <strong>Command pattern</strong> turns a request into an object. Because it is an object, you can store
+        it, queue it, log it, send it, or run it later. For undo, the object also knows how to <code>revert</code>{' '}
+        itself. Undo then becomes simple: keep a stack of commands, pop the last one, and call <code>revert</code>.
       </p>
       <h3>How Atlas uses it</h3>
       <ul>
         <li>
           <code>createHistory</code> in <code>packages/domain/src/history</code> is generic: it does not know about
-          pipelines or segments.
+          pipelines or segments. The pipeline canvas, the segment builder and the identity graph explorer each create
+          one history and write their own commands.
+        </li>
+        <li>
+          <code>features/pipelines/model/commands.ts</code> has one command per canvas edit: add, delete, move,
+          connect, rename and more. Moves use a <code>coalesceKey</code>.
         </li>
         <li>A new command clears the redo stack, because the old future no longer makes sense.</li>
         <li>
@@ -177,7 +182,7 @@ doc = history.execute(doc, move(1, 10, 40));
 doc = history.undo(doc);`}
       />
       <CodeBlock
-        label="Composite inside Command: two commands merge into one"
+        title="Macro command (combineCommands): two commands merge into one, and undo runs newest first"
         code={`revert: (state) => first.revert(second.revert(state)) // undo newest first`}
       />
     </Prose>
@@ -200,9 +205,14 @@ export default defineLesson({
     },
     { path: 'packages/domain/src/history/history.test.ts', note: 'Unit tests for undo, redo and merging.' },
     {
-      path: 'apps/portal/src/features/pipelines/store.ts',
-      note: 'Planned (2D): canvas changes go through the history.',
+      path: 'apps/portal/src/features/pipelines/model/commands.ts',
+      note: 'Every undoable canvas edit written as a command with apply and revert.',
     },
+    {
+      path: 'apps/portal/src/features/pipelines/store.ts',
+      note: 'The canvas store: run(command), undo, redo and breakCoalescing after a drag.',
+    },
+    { path: 'apps/portal/src/features/segments/store.ts', note: 'The segment builder uses the same engine with its own commands.' },
   ],
   questions: [
     {
@@ -219,6 +229,11 @@ export default defineLesson({
       q: 'A user drags a node and it creates 60 undo steps. How do you fix it?',
       a: 'I use coalescing. Commands with the same key that arrive within a short window merge into one step. When the pointer is released I break the merge, so the next drag starts a new step. Atlas does this with coalesceKey and breakCoalescing.',
       pocket: 'Merge same-key commands in a time window; break on pointer up.',
+    },
+    {
+      q: 'Is the Command pattern only for undo?',
+      a: 'No. The core idea is that a request becomes a plain object. An object can be queued, logged, retried, sent to a server or replayed later. A Redux action is close to a command, but it has no revert, so undo needs more work there. Undo is the most common front-end use, because each command can also store how to reverse itself.',
+      pocket: 'A request as an object: queue, log, replay, and with revert, undo.',
     },
   ],
 });

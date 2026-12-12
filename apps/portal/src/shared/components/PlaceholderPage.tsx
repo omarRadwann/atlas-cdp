@@ -4,7 +4,7 @@
  *        replace the page content inside their own folder.
  * TOPIC  Incremental delivery; i18n namespaces per feature.
  * HOW    Reads the feature's own namespace (`title`, `description`) and the shared `common` one.
- * SEE    apps/portal/src/features/customers/pages/CustomersPage.tsx
+ * SEE    apps/portal/src/features/customers/routes/CustomerListRoute.tsx
  * TRADE-OFF  A shared placeholder is throw-away code; it is tiny and replaced in Stage 2.
  * SAY IT "Ship the skeleton first so parallel teams can work inside it."
  */

@@ -13,7 +13,7 @@
  * SAY IT "Structural sharing copies only the path to the change, so unchanged branches keep
  *        their identity and memoised components skip work."
  * SEE    packages/domain/src/segments/tree.test.ts, apps/portal/src/features/segments/store.ts,
- *        learn/state/immutable-updates
+ *        learn/patterns/composite
  */
 import { findField, OPERATORS } from './fields.ts';
 import type { SegmentFieldDef } from './fields.ts';

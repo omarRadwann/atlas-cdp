@@ -29,23 +29,15 @@ export interface ConflictDialogProps {
 export function ConflictDialog({ open, busy, onKeepMine, onTakeTheirs }: ConflictDialogProps) {
   const { t } = useTranslation('segments');
   return (
-    // Escape and outside clicks are blocked: closing without a choice would leave the conflict
-    // unresolved. The corner close button is labelled "Take theirs" and does exactly that.
+    // `mustChoose`: Escape, outside clicks and a corner close button are all off; closing
+    // without a choice would leave the conflict unresolved.
     <Dialog
       open={open}
       onOpenChange={(next) => {
         if (!next && !busy) onTakeTheirs();
       }}
     >
-      <DialogContent
-        closeLabel={t('editor.conflictClose')}
-        onEscapeKeyDown={(event) => {
-          event.preventDefault();
-        }}
-        onInteractOutside={(event) => {
-          event.preventDefault();
-        }}
-      >
+      <DialogContent mustChoose>
         <DialogTitle>{t('editor.conflictTitle')}</DialogTitle>
         <DialogDescription>{t('editor.conflictDescription')}</DialogDescription>
         <DialogFooter>

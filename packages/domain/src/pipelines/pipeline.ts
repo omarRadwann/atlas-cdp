@@ -75,6 +75,8 @@ export const PipelineSummaryListSchema = z.array(PipelineSummarySchema);
 export const CreatePipelineBodySchema = z.object({
   name: z.string().trim().min(1).max(80),
   template: z.enum(['blank', 'starter']).default('blank'),
+  /** Starter only: the segment the last node writes to (from the segment -> pipeline link). */
+  segmentName: z.string().trim().min(1).max(60).optional(),
 });
 export type CreatePipelineBody = z.input<typeof CreatePipelineBodySchema>;
 

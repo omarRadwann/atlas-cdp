@@ -15,7 +15,7 @@
  *        SharedArrayBuffer avoids that, but needs cross-origin isolation headers that
  *        GitHub Pages cannot set.
  * SAY IT "Workers talk in messages; we transfer typed arrays and tag each run to drop stale results."
- * SEE    apps/portal/src/features/identity-graph/worker/layout-engine.ts, learn/performance/workers
+ * SEE    apps/portal/src/features/identity-graph/worker/layout-engine.ts, learn/performance/web-workers
  */
 import type { LayoutLink } from '../layout/types.ts';
 

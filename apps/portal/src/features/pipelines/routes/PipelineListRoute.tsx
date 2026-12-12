@@ -7,6 +7,8 @@
  * HOW    `useQuery(pipelineListQuery)` for the list. The dialog posts a new pipeline, puts it
  *        in the detail cache (so the editor opens with no second request), invalidates the list,
  *        then navigates to the editor.
+ *        `?segment=<name>` (the segment -> pipeline link) opens the dialog at once with a starter
+ *        pipeline whose last node writes to that segment.
  * TRADE-OFF  A plain controlled input instead of react-hook-form: one field does not need a form library.
  * SAY IT "Seed the detail cache from the create response, so navigation to the new item is instant."
  * SEE    apps/portal/src/features/pipelines/api.ts, apps/portal/src/features/pipelines/index.ts
@@ -37,22 +39,30 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Workflow } from 'lucide-react';
 import { useState, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useHasPermission } from '@/app/store/hooks.ts';
 import { useHttpClient } from '@/shared/api/clients-context.ts';
 import { createPipeline, pipelineKeys, pipelineListQuery } from '../api.ts';
+import { dateTimeFormat } from '@/shared/lib/intl.ts';
 
-function NewPipelineDialog() {
+/** The create dialog. `segmentName` comes from the segment -> pipeline link and pre-fills it. */
+function NewPipelineDialog({ segmentName }: { readonly segmentName: string | null }) {
   const { t } = useTranslation(['pipelines', 'common']);
   const http = useHttpClient();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState('');
+  // WHY initial state from the prop: the link opens the dialog once; closing it is then up to the user.
+  const [open, setOpen] = useState(segmentName !== null);
+  const [name, setName] = useState(segmentName === null ? '' : t('list.fromSegment.name', { segment: segmentName }));
   const [template, setTemplate] = useState<'blank' | 'starter'>('starter');
   const [touched, setTouched] = useState(false);
   const mutation = useMutation({
-    mutationFn: () => createPipeline(http, { name: name.trim(), template }),
+    mutationFn: () =>
+      createPipeline(http, {
+        name: name.trim(),
+        template,
+        ...(template === 'starter' && segmentName !== null ? { segmentName } : {}),
+      }),
     onSuccess: async (pipeline) => {
       queryClient.setQueryData(pipelineKeys.detail(pipeline.id), pipeline);
       await queryClient.invalidateQueries({ queryKey: pipelineKeys.lists() });
@@ -79,7 +89,9 @@ function NewPipelineDialog() {
       <DialogContent closeLabel={t('list.cancel')}>
         <form className="grid gap-4" onSubmit={onSubmit} noValidate>
           <DialogTitle>{t('list.newTitle')}</DialogTitle>
-          <DialogDescription>{t('list.newDescription')}</DialogDescription>
+          <DialogDescription>
+            {segmentName === null ? t('list.newDescription') : t('list.fromSegment.description', { segment: segmentName })}
+          </DialogDescription>
           <FormField label={t('list.name')} error={error} required>
             {(control) => (
               <Input
@@ -132,8 +144,12 @@ export function Component() {
   const { t, i18n } = useTranslation(['pipelines', 'common']);
   const http = useHttpClient();
   const canWrite = useHasPermission('pipelines:write');
+  const [params] = useSearchParams();
+  // Max 60 characters: the limit of the segment-store node's setting.
+  const requested = params.get('segment')?.trim().slice(0, 60) ?? '';
+  const segmentName = requested === '' ? null : requested;
   const query = useQuery(pipelineListQuery(http));
-  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+  const date = dateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
 
   return (
     <section aria-labelledby="page-title" className="grid gap-4">
@@ -144,7 +160,7 @@ export function Component() {
           </h1>
           <p className="text-sm text-muted-foreground">{t('description')}</p>
         </div>
-        {canWrite ? <NewPipelineDialog /> : <Badge tone="neutral">{t('list.readOnly')}</Badge>}
+        {canWrite ? <NewPipelineDialog segmentName={segmentName} /> : <Badge tone="neutral">{t('list.readOnly')}</Badge>}
       </div>
 
       {query.isPending ? (

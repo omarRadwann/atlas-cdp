@@ -10,7 +10,7 @@
  * TRADE-OFF  A first paint in the wrong theme is possible before the effect runs; an inline
  *        script in index.html could avoid that flash.
  * SAY IT "Effects are for syncing with systems outside React, like the <html> element."
- * SEE    apps/portal/src/app/store/preferences-slice.ts, learn/react-internals/effects-cleanup
+ * SEE    apps/portal/src/app/store/preferences-slice.ts, learn/react-internals/refs-and-effect-cleanup
  */
 import { applyBrandColor } from '@atlas/ui';
 import { useEffect } from 'react';

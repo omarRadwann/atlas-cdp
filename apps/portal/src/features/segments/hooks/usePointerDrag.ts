@@ -13,7 +13,7 @@
  *        no animation), but every step is visible. HTML5 drag and drop was not used because it
  *        does not work with touch and its events are hard to style.
  * SAY IT "Pointer events cover mouse, pen and touch; the keyboard path is a separate, equal way."
- * SEE    apps/portal/src/features/segments/components/RuleGroupEditor.tsx, learn/react-internals/refs-and-effects
+ * SEE    apps/portal/src/features/segments/components/RuleGroupEditor.tsx, learn/react-internals/refs-and-effect-cleanup
  */
 import { isPathPrefix, type NodePath } from '@atlas/domain/segments';
 import {

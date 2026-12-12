@@ -185,7 +185,9 @@ function Explanation() {
       <ul>
         <li>
           <strong>Dialog</strong>: focus moves inside on open, Tab is trapped, Escape closes, focus returns to the
-          trigger, the page behind is inert, <code>aria-modal</code> and the title/description links are set.
+          trigger, the page behind is hidden from screen readers (<code>aria-hidden</code>) and does not take pointer
+          events, and <code>role=&quot;dialog&quot;</code>, <code>aria-modal</code> and the title/description links are
+          set.
         </li>
         <li>
           <strong>Tabs</strong>: <code>role=&quot;tablist&quot;</code>, <code>tab</code>, <code>tabpanel</code>,{' '}

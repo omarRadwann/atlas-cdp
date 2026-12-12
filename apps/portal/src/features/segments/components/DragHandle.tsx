@@ -15,7 +15,7 @@
 import { cn } from '@atlas/ui';
 import { GripVertical } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useAnnouncer } from '../hooks/useAnnouncer.ts';
+import { useAnnouncer } from '@/shared/a11y/useAnnouncer.ts';
 import { useBuilderActions } from '../hooks/useBuilder.ts';
 import { focusLater } from '../hooks/useIssues.ts';
 import { fromPathKey, useDrag } from '../hooks/usePointerDrag.ts';

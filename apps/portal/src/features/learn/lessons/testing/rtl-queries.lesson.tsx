@@ -16,7 +16,7 @@ import { Button, Input, Label, Select } from '@atlas/ui';
 import { within } from '@testing-library/dom';
 import { useEffect, useRef, useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, Prose, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, Prose, Toolbar } from '../../components/index.ts';
 
 type QueryKind = 'getByRole' | 'getByLabelText' | 'getByText' | 'getByTestId' | 'queryByText' | 'findByText';
 
@@ -164,7 +164,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Run a real Testing Library query"
-      hint="Pick a query and press Run. Try a preset, then change one word. Click Save changes in the sandbox, then run findByText for Saved."
+      instructions="Pick a query and press Run. Try a preset, then change one word. Click Save changes in the sandbox, then run findByText for Saved."
     >
       <Toolbar label="Presets">
         {PRESETS.map((p) => (
@@ -218,7 +218,7 @@ function Demo() {
             />
           </div>
           <CodeBlock
-            label="The call the demo makes"
+            title="The call the demo makes"
             code={
               usesRole
                 ? `screen.getByRole('${spec.role}'${spec.value ? `, { name: '${spec.value}' }` : ''})`

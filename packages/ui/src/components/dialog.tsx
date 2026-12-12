@@ -7,6 +7,8 @@
  *        talk through context, so the caller arranges them freely.
  *        PITFALL: every dialog needs a `DialogTitle`, even a visually hidden one, or screen
  *        readers announce an unnamed dialog (Radix warns in the console).
+ *        `mustChoose` is for dialogs that need an answer (save conflicts): it turns off Escape,
+ *        outside clicks and the corner close button, so the only way out is a real choice.
  * TRADE-OFF  Compound APIs are flexible but wordier than `<Dialog title body />`.
  * SAY IT "Compound components share state through context so the caller controls the layout."
  * SEE    learn/patterns/compound-components
@@ -35,8 +37,18 @@ export function DialogContent({
   className,
   children,
   closeLabel = 'Close',
+  mustChoose = false,
+  onEscapeKeyDown,
+  onInteractOutside,
   ...props
-}: ComponentProps<typeof RadixDialog.Content> & { closeLabel?: string }) {
+}: ComponentProps<typeof RadixDialog.Content> & {
+  closeLabel?: string;
+  /**
+   * The user must pick one of the dialog's own buttons (e.g. a save conflict): Escape and
+   * clicks outside do nothing, and there is no corner close button.
+   */
+  mustChoose?: boolean;
+}) {
   return (
     <RadixDialog.Portal>
       <DialogOverlay />
@@ -45,15 +57,26 @@ export function DialogContent({
           'fixed start-1/2 top-1/2 z-(--z-modal) grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border bg-surface p-6 text-surface-foreground shadow-lg rtl:translate-x-1/2',
           className,
         )}
+        onEscapeKeyDown={(event) => {
+          // WHY preventDefault: Radix closes on Escape unless the event is cancelled.
+          if (mustChoose) event.preventDefault();
+          onEscapeKeyDown?.(event);
+        }}
+        onInteractOutside={(event) => {
+          if (mustChoose) event.preventDefault();
+          onInteractOutside?.(event);
+        }}
         {...props}
       >
         {children}
-        <RadixDialog.Close
-          aria-label={closeLabel}
-          className="absolute end-4 top-4 rounded-sm opacity-70 hover:opacity-100"
-        >
-          <X className="size-4" aria-hidden />
-        </RadixDialog.Close>
+        {mustChoose ? null : (
+          <RadixDialog.Close
+            aria-label={closeLabel}
+            className="absolute end-4 top-4 rounded-sm opacity-70 hover:opacity-100"
+          >
+            <X className="size-4" aria-hidden />
+          </RadixDialog.Close>
+        )}
       </RadixDialog.Content>
     </RadixDialog.Portal>
   );

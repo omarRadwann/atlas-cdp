@@ -13,7 +13,8 @@
  * TRADE-OFF  Debounce adds a small delay to every search. `useDeferredValue` has no fixed delay
  *        but still renders for each keystroke and does not reduce network requests.
  * SAY IT "Debounce reduces how many requests start; the query signal cancels the ones no longer needed."
- * SEE    apps/portal/src/features/customers/components/CustomerFilters.tsx, learn/performance/debounce-throttle-cancel
+ * SEE    apps/portal/src/features/customers/components/CustomerFilters.tsx, apps/portal/src/shared/hooks/useDebouncedValue.ts,
+ *        learn/performance/debounce-throttle-cancel
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 

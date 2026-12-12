@@ -7,7 +7,7 @@
  * TRADE-OFF  A simple "every word is a substring" search instead of fuzzy ranking: predictable,
  *        and the list is small (tens of lessons).
  * SAY IT "Business logic in pure functions; components only wire it to the screen."
- * SEE    apps/portal/src/features/learn/__tests__/lesson-utils.test.ts
+ * SEE    apps/portal/src/features/learn/__tests__/learn-lib.test.ts
  */
 import type { Lesson, LessonId } from '../types.ts';
 

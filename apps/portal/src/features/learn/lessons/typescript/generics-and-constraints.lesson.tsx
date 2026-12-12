@@ -260,7 +260,7 @@ export default defineLesson({
     },
     {
       q: 'How does TypeScript infer a type parameter, and when must you write it yourself?',
-      a: 'TypeScript looks at the arguments and finds candidate types for each parameter, then picks the best common type and checks it against the constraint. Literal types are kept when the parameter is constrained to primitives or is a `const` type parameter; otherwise they are widened. You must write the type argument when nothing in the arguments mentions it, for example `useState<User | null>(null)` or `new Map<string, number>()`. You may also write it to get a clearer error at the call site.',
+      a: 'TypeScript looks at the arguments and finds candidate types for each parameter, then picks the best common type and checks it against the constraint. A literal such as `"a"` is kept when T is returned directly, when T is constrained to a primitive, or when T is a `const` type parameter; when T only appears inside the return type, as in `T[]`, it is widened to `string`. You must write the type argument when nothing in the arguments mentions it, for example `useState<User | null>(null)` or `new Map<string, number>()`. You may also write it to get a clearer error at the call site.',
       pocket: 'Inference comes from arguments; write it explicitly when no argument carries the type.',
     },
     {

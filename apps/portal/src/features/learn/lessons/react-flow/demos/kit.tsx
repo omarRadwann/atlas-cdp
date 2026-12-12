@@ -7,8 +7,8 @@
  * HOW    This file imports the React Flow stylesheet. It is only reached through the lazy demo
  *        modules, so the CSS and the library load when a React Flow lesson opens, not before.
  *        The canvas keeps `dir="ltr"`: x grows to the right in a graph, in every language.
- * TRADE-OFF  We use the library's default stylesheet instead of theming every part with tokens;
- *        the pipelines feature can theme it later.
+ * TRADE-OFF  We use the library's default stylesheet instead of theming every part with tokens,
+ *        as the pipelines and identity-graph canvases also do.
  * SAY IT "A canvas needs a sized parent and a keyboard path for every drag."
  * SEE    apps/portal/vite.config.ts (react-flow chunk), learn/react-flow/controlled-flow
  */

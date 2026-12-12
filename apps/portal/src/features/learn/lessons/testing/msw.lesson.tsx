@@ -17,7 +17,7 @@ import { Badge, Button, Label, Select, Switch } from '@atlas/ui';
 import { delay, getResponse, http, HttpResponse, type AnyHandler, type RequestHandler } from 'msw';
 import { useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, LogView, Prose, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, LogView, Prose, Toolbar } from '../../components/index.ts';
 
 interface DemoCustomer {
   readonly id: number;
@@ -161,7 +161,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Handlers and runtime overrides"
-      hint="Send a request with no overrides. Then turn one on and send again. Overrides sit in front of the defaults, like server.use in a test."
+      instructions="Send a request with no overrides. Then turn one on and send again. Overrides sit in front of the defaults, like server.use in a test."
     >
       <div className="grid gap-2">
         <span className="text-xs font-medium text-muted-foreground">
@@ -246,7 +246,7 @@ function Explanation() {
         </li>
       </ul>
       <CodeBlock
-        label="A handler (the same shape as the demo above)"
+        title="A handler (the same shape as the demo above)"
         code={`import { http, HttpResponse } from 'msw';
 
 export const handlers = [
@@ -308,7 +308,7 @@ export default defineLesson({
     },
     {
       q: 'What happens when a request has no handler?',
-      a: 'You choose with the onUnhandledRequest option, or onUnhandledFrame in newer versions. Atlas sets it to error in tests, so a forgotten handler fails the test with a clear message. The alternative is to warn or to pass the request to the real network, which can hide mistakes and make tests slow or flaky.',
+      a: 'You choose with the onUnhandledFrame option. In MSW 3 it covers HTTP requests and WebSocket traffic; MSW 2 called it onUnhandledRequest. Atlas sets it to error in tests, so a forgotten handler fails the test with a clear message. The other choices are warn and bypass, which can let a request reach the real network and make tests slow or flaky.',
       pocket: 'Atlas errors on unhandled requests, so nothing hits a real network by accident.',
     },
     {

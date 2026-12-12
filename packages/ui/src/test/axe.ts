@@ -7,7 +7,8 @@
  *        `color-contrast` is skipped because jsdom does not compute styles; Storybook's a11y
  *        addon and Playwright check contrast in a real browser.
  * TRADE-OFF  We call axe-core directly instead of vitest-axe/jest-axe: vitest-axe is unmaintained
- *        and jest-axe brings Jest types. axe catches about a third of WCAG issues, not all.
+ *        and jest-axe brings Jest types. axe finds only the issues a machine can check;
+ *        many WCAG criteria need a person (focus order makes sense, text is clear).
  * SAY IT "axe in unit tests catches the cheap a11y mistakes early; manual checks catch the rest."
  * SEE    apps/portal/e2e/smoke.spec.ts
  */

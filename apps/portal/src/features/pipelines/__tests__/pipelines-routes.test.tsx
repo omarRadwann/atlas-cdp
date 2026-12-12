@@ -15,7 +15,7 @@
 import { getPipeline, resetPipelines, resetRuns } from '@atlas/mock-server/pipelines';
 import { screen, waitFor, within } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/shared/test/render.tsx';
 import { feature } from '../index.ts';
 
@@ -32,19 +32,6 @@ async function chooseOption(user: UserEvent, label: string, option: string) {
   await user.click(screen.getByRole('combobox', { name: label }));
   await user.click(await screen.findByRole('option', { name: option }));
 }
-
-beforeAll(() => {
-  // React Flow reads the viewport transform through DOMMatrixReadOnly, which jsdom lacks.
-  // A tiny identity-matrix stub is enough because jsdom never lays anything out.
-  if (!('DOMMatrixReadOnly' in globalThis)) {
-    class DOMMatrixReadOnlyStub {
-      readonly m22 = 1;
-      readonly a = 1;
-      readonly d = 1;
-    }
-    Object.defineProperty(globalThis, 'DOMMatrixReadOnly', { value: DOMMatrixReadOnlyStub, configurable: true });
-  }
-});
 
 afterEach(() => {
   // The global test setup does not know about this feature's mock data, so we reset it here.
@@ -80,6 +67,19 @@ describe('pipeline list', () => {
       expect(router.state.location.pathname).toMatch(/^\/pipelines\/pip_/);
     });
     expect(await screen.findByRole('toolbar', { name: 'Pipeline tools' })).toBeInTheDocument();
+  });
+
+  it('opens pre-filled from the segment link and writes into that segment', async () => {
+    const { user, router } = await renderWithProviders({ route: '/pipelines?segment=Gold%20fans', role: 'analyst', features });
+    const dialog = await screen.findByRole('dialog', { name: 'New pipeline' });
+    expect(within(dialog).getByRole('textbox', { name: 'Name' })).toHaveValue('Feed: Gold fans');
+    await user.click(within(dialog).getByRole('button', { name: 'Create' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toMatch(/^\/pipelines\/pip_/);
+    });
+    const id = router.state.location.pathname.split('/').pop() ?? '';
+    const segmentNode = getPipeline(id)?.nodes.find((node) => node.kind === 'segment-store');
+    expect(segmentNode?.config).toMatchObject({ segmentName: 'Gold fans' });
   });
 });
 

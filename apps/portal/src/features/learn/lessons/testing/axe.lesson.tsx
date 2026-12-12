@@ -16,7 +16,7 @@ import { Badge, Button, Checkbox, Label } from '@atlas/ui';
 import axe from 'axe-core';
 import { useRef, useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, Prose, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, Prose, Stat, Toolbar } from '../../components/index.ts';
 
 type BugKey = 'noLabel' | 'noAlt' | 'noName' | 'lowContrast';
 type Bugs = Readonly<Record<BugKey, boolean>>;
@@ -96,8 +96,8 @@ function isJsdom(): boolean {
 
 /**
  * Runs axe on one element and turns the result into plain data.
- * WHY disable `region`: that rule wants every part of a PAGE inside a landmark. Our sandbox is only
- *     a fragment, so the rule would report a problem that is not real here.
+ * WHY disable `region`: that rule wants every part of a PAGE inside a landmark. axe already skips
+ *     it when the context is one element (as here), so turning it off only makes that explicit.
  * PITFALL: axe.run must not run twice at the same time; the button is disabled while it runs.
  */
 async function runAxe(root: Element, bugs: Bugs): Promise<RunResult> {
@@ -149,7 +149,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Break it, then run axe"
-      hint="Run axe on the clean sandbox first (no violations). Then tick a bug and run again. Each bug maps to one axe rule."
+      instructions="Run axe on the clean sandbox first (no violations). Then tick a bug and run again. Each bug maps to one axe rule."
     >
       <fieldset className="grid gap-2">
         <legend className="text-xs font-medium text-muted-foreground">Introduce bugs</legend>
@@ -248,12 +248,14 @@ function Explanation() {
           <code>color-contrast</code> is off there, because jsdom has no layout.
         </li>
         <li>
-          <strong>End-to-end.</strong> The Playwright smoke test uses <code>@axe-core/playwright</code> on the{' '}
-          <code>main</code> region in a real browser, where colour contrast works.
+          <strong>End-to-end.</strong> Every Playwright spec in <code>apps/portal/e2e/</code> runs{' '}
+          <code>new AxeBuilder({'{ page }'}).include(&apos;main&apos;).analyze()</code> from{' '}
+          <code>@axe-core/playwright</code> on its pages, in a real browser where colour contrast works. Some specs
+          scan again after a change, for example after switching to Arabic.
         </li>
       </ul>
       <CodeBlock
-        label="packages/ui/src/test/axe.ts (shortened)"
+        title="packages/ui/src/test/axe.ts (shortened)"
         code={`const results = await axe.run(container, {
   rules: { 'color-contrast': { enabled: false } },
 });
@@ -276,8 +278,10 @@ expect(results.violations.map((v) => v.id)).toEqual([]);`}
 </button>`}
       />
       <p>
-        PITFALL: the <code>region</code> rule expects page content to sit in landmarks. When you scan a fragment, it
-        reports a problem that is not real, so Atlas and this demo turn it off.
+        Note on the <code>region</code> rule: it expects all page content to sit in landmarks. axe reports it only
+        when it scans the whole document. A scan of one element (a test container, this sandbox, or{' '}
+        <code>include(&apos;main&apos;)</code> in the e2e specs) does not report it, so Atlas leaves the rule on.
+        This demo turns it off only to be explicit that it scans a fragment.
       </p>
     </Prose>
   );
@@ -295,6 +299,7 @@ export default defineLesson({
   sourceLinks: [
     { path: 'packages/ui/src/test/axe.ts', note: 'expectNoAxeViolations: axe.run on a container, color-contrast off in jsdom.' },
     { path: 'apps/portal/e2e/smoke.spec.ts', note: 'AxeBuilder scans the main region in a real browser, where contrast is checked.' },
+    { path: 'apps/portal/e2e/segments.spec.ts', note: 'Two axe scans: the builder in English, then again in Arabic (right-to-left).' },
   ],
   questions: [
     {
@@ -309,13 +314,13 @@ export default defineLesson({
     },
     {
       q: 'What kinds of accessibility problems can axe not find?',
-      a: 'It cannot judge quality or meaning. It cannot tell if alt text describes the image well, if the focus order is logical, or if the keyboard can reach and use every control. It cannot hear what a screen reader says. Teams often say automatic tools find only about a third of issues, so manual checks are still needed.',
+      a: 'It cannot judge quality or meaning. It cannot tell if alt text describes the image well, if the focus order is logical, or if the keyboard can reach and use every control. It cannot hear what a screen reader says. Automatic tools find only part of the issues, so manual checks are still needed.',
       pocket: 'Quality, meaning, focus order and real screen reader behaviour.',
     },
     {
-      q: 'You scan one component with axe and get a region violation. What do you do?',
-      a: 'The region rule checks that page content is inside landmarks such as main. A single component is not a full page, so the result is not meaningful. I disable that rule when I scan a fragment. I keep it on for full-page scans in e2e tests, where it is a real signal.',
-      pocket: 'Disable region for fragments; keep it for whole pages.',
+      q: 'A full-page axe scan reports a region violation. What does it mean, and what do you do?',
+      a: 'The region rule checks that all page content is inside landmarks such as header, nav, main or footer. Screen reader users jump between landmarks, so content outside them is easy to miss. axe reports this rule only when it scans the whole document, not when it scans one element. I fix it in the page layout by moving the content into a landmark. I do not turn the rule off, because on a full page it is a real signal.',
+      pocket: 'Content sits outside every landmark; fix the layout, do not silence the rule.',
     },
   ],
 });

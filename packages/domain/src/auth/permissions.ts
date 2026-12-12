@@ -10,7 +10,7 @@
  * TRADE-OFF  RBAC is simple but coarse. Attribute-based rules (ABAC) are more flexible
  *        but much harder to reason about in a UI.
  * SAY IT "Check permissions, not roles; UI checks are for experience, the server is the real guard."
- * SEE    apps/portal/src/app/guards/RequirePermission.tsx, learn/typescript/satisfies
+ * SEE    apps/portal/src/app/guards/guards.tsx, learn/typescript/satisfies
  */
 import { z } from 'zod';
 

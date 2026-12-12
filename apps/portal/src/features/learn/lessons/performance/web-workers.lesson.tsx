@@ -1,7 +1,7 @@
 /**
  * WHAT   Lesson: Web Workers. Run heavy JavaScript on another thread so the page stays smooth.
  * WHY    JavaScript on the main thread shares one thread with rendering and input. A long loop
- *        freezes animations, typing and scrolling. Atlas will run its graph layout in a worker.
+ *        freezes animations, typing and scrolling. Atlas runs its identity graph layout in a worker.
  * TOPIC  Web Workers; main-thread blocking; `postMessage`; typed message protocol.
  * HOW    The demo counts primes. In "main thread" mode the loop runs in the click handler and
  *        the animation stops. In "worker" mode a module worker does the same loop and the
@@ -10,13 +10,14 @@
  * TRADE-OFF  A worker cannot touch the DOM, messages are copied, and starting one has a cost.
  *        It is worth it only for work that takes tens of milliseconds or more.
  * SAY IT "A worker moves the heavy loop to another thread, so input and animation never wait for it."
- * SEE    apps/portal/src/features/learn/lessons/performance/web-workers.worker.ts
+ * SEE    apps/portal/src/features/learn/lessons/performance/web-workers.worker.ts,
+ *        apps/portal/src/features/identity-graph/worker/protocol.ts
  */
 /* eslint-disable react-refresh/only-export-components -- a lesson file exports a lesson object by design; HMR does a full reload here. */
 import { Badge, Button, Label } from '@atlas/ui';
 import { useEffect, useRef, useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, Prose, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, Prose, Stat, Toolbar } from '../../components/index.ts';
 import { countPrimes, isWorkerResponse, type WorkerRequest } from './web-workers.work.ts';
 
 type Mode = 'main' | 'worker';
@@ -139,7 +140,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Main thread or worker?"
-      hint="Pick a mode and press Run. Watch the moving bar and the longest gap between frames. The bar stops in main-thread mode."
+      instructions="Pick a mode and press Run. Watch the moving bar and the longest gap between frames. The bar stops in main-thread mode."
     >
       <FrameMeter />
       <div className="flex flex-wrap items-center gap-3">
@@ -203,7 +204,7 @@ function Explanation() {
         talks to the page by messages. Heavy pure work (parsing, sorting, layout maths) belongs there.
       </p>
       <CodeBlock
-        label="Create the worker (Vite builds this exact pattern as a separate file)"
+        title="Create the worker (Vite builds this exact pattern as a separate file)"
         code={`const worker = new Worker(
   new URL('./web-workers.worker.ts', import.meta.url),
   { type: 'module' },
@@ -244,8 +245,11 @@ worker.onmessage = (e) => setResult(e.data.count);`}
         <li>A worker cannot read the DOM or React state. Pass it plain data.</li>
       </ul>
       <p>
-        <strong>In Atlas:</strong> the identity graph (stage 2B) will run its force layout in a worker, so dragging and
-        zooming stay smooth while positions are computed.
+        <strong>In Atlas:</strong> the identity graph runs its d3 force layout in a module worker, so dragging and
+        zooming stay smooth while positions are computed. The worker sends positions as a <code>Float32Array</code>{' '}
+        and <em>transfers</em> its buffer instead of copying it, and every run has an id so stale results are dropped.
+        When workers are not available (for example in jsdom), <code>layout-client.ts</code> runs the same engine on
+        the main thread.
       </p>
     </Prose>
   );
@@ -262,7 +266,9 @@ export default defineLesson({
   demo: Demo,
   sourceLinks: [
     { path: 'apps/portal/src/features/learn/lessons/performance/web-workers.worker.ts', note: 'The module worker used by this demo, with its typed protocol.' },
-    { path: 'apps/portal/src/features/identity-graph/', note: 'Planned (2B): the force-layout worker for the identity graph.' },
+    { path: 'apps/portal/src/features/identity-graph/worker/protocol.ts', note: 'The identity graph worker protocol: typed messages, run ids, transferred Float32Arrays.' },
+    { path: 'apps/portal/src/features/identity-graph/worker/layout-engine.ts', note: 'The force-layout engine that runs inside the worker.' },
+    { path: 'apps/portal/src/features/identity-graph/worker/layout-client.ts', note: 'The page-side port, with a main-thread fallback when there is no Worker.' },
   ],
   questions: [
     {

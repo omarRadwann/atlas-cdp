@@ -15,16 +15,16 @@
 import { render, screen, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { LessonModule } from '../../types.ts';
+import type { LessonModule } from '../types.ts';
 
 const modules = import.meta.glob<LessonModule>(
   [
-    '../state/*.lesson.tsx',
-    '../performance/*.lesson.tsx',
-    '../patterns/*.lesson.tsx',
-    '../solid/*.lesson.tsx',
-    '../testing/*.lesson.tsx',
-    '../realtime/*.lesson.tsx',
+    '../lessons/state/*.lesson.tsx',
+    '../lessons/performance/*.lesson.tsx',
+    '../lessons/patterns/*.lesson.tsx',
+    '../lessons/solid/*.lesson.tsx',
+    '../lessons/testing/*.lesson.tsx',
+    '../lessons/realtime/*.lesson.tsx',
   ],
   { eager: true },
 );

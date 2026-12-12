@@ -14,7 +14,7 @@
  *        so every chart also needs a text alternative. SVG is easier to style and inspect but
  *        slows down with many points.
  * SAY IT "Import the modular ECharts build, register only what you draw, and keep the library behind one module."
- * SEE    apps/portal/src/features/live-dashboard/charts/useEChart.ts, learn/performance/canvas-vs-svg
+ * SEE    apps/portal/src/features/live-dashboard/charts/useEChart.ts, learn/performance/canvas-svg-dom
  */
 import { BarChart, LineChart, type BarSeriesOption, type LineSeriesOption } from 'echarts/charts';
 import {

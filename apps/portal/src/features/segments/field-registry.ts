@@ -13,7 +13,7 @@
  *        but would hide mistakes.
  * SAY IT "A typed registry maps each variant to its handler; new variants plug in without touching the row."
  * SEE    apps/portal/src/features/segments/components/value-editors.tsx,
- *        apps/portal/src/features/segments/components/ConditionValue.tsx, learn/patterns/factory-registry
+ *        apps/portal/src/features/segments/components/RuleConditionRow.tsx, learn/patterns/factory-registry
  */
 import { OPERATORS, type ConditionOf, type FieldType, type OperatorFor, type SegmentFieldDef } from '@atlas/domain/segments';
 import { Calendar, CircleCheck, Hash, List, MousePointerClick, Type, type LucideIcon } from 'lucide-react';

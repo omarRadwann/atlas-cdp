@@ -16,7 +16,7 @@
 import { Button, Label, Switch } from '@atlas/ui';
 import { useEffect, useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, LogView, Prose, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, LogView, Prose, Toolbar } from '../../components/index.ts';
 
 // ---- The interface my app wants ------------------------------------------------------------
 
@@ -138,7 +138,7 @@ function Demo() {
   return (
     <DemoFrame
       title="One Feed, two transports"
-      hint="Press Push message, then flip the switch and push again. The consumer component is the same; only the adapter changes."
+      instructions="Press Push message, then flip the switch and push again. The consumer component is the same; only the adapter changes."
     >
       <Toolbar label="Transport">
         <Switch id="adapter-switch" checked={useEvents} onCheckedChange={setUseEvents} />
@@ -175,8 +175,17 @@ function Explanation() {
           typed events, reconnect).
         </li>
         <li>
-          <code>FetchHttpClient</code> adapts <code>fetch</code> (which treats 404 as success and returns untyped JSON) to{' '}
-          <code>HttpClient</code> (typed result, one error type).
+          <code>FetchHttpClient</code> adapts <code>fetch</code> (whose promise resolves even on a 404, and which
+          returns untyped JSON) to <code>HttpClient</code> (a typed result, one error type).
+        </li>
+        <li>
+          <code>dagreLayout</code> in the pipelines feature adapts the dagre library to Atlas&apos;s own{' '}
+          <code>LayoutStrategy</code> interface. It also converts dagre&apos;s centre points to the top-left corners
+          that React Flow wants.
+        </li>
+        <li>
+          Honest note: the realtime and HTTP clients do more than translate. They also add reconnect, heartbeats and
+          error mapping. The adapter part is the translation; the rest is extra behaviour behind the same interface.
         </li>
         <li>
           Features import the interface only. Tests pass a fake that implements the same interface, which is
@@ -201,7 +210,7 @@ useEffect(() => feed.subscribe(
 ), [feed]);`}
       />
       <CodeBlock
-        label="An adapter is mostly translation plus a cleanup"
+        title="An adapter is mostly translation plus a cleanup"
         code={`const adaptEventSocket = (socket: EventSocket): Feed => ({
   subscribe(listener) {
     const handler = (e: Event) => { /* narrow, then listener(...) */ };
@@ -211,8 +220,9 @@ useEffect(() => feed.subscribe(
 });`}
       />
       <p>
-        Adapter is not Facade. A facade simplifies a whole subsystem. An adapter makes one thing match an interface
-        you already decided on.
+        Adapter is not Facade. An adapter makes one existing thing match an interface that the client already
+        expects; the work is translation. A facade gives a new, simpler front door to a subsystem of many parts; the
+        work is simplification. A proxy keeps the same interface as the real object and controls access to it.
       </p>
     </Prose>
   );
@@ -230,6 +240,7 @@ export default defineLesson({
   sourceLinks: [
     { path: 'apps/portal/src/shared/realtime/realtime-client.ts', note: 'WebSocketRealtimeClient adapts WebSocket to the RealtimeClient interface.' },
     { path: 'apps/portal/src/shared/api/http-client.ts', note: 'FetchHttpClient adapts fetch to the HttpClient interface.' },
+    { path: 'apps/portal/src/features/pipelines/layout/dagre-strategy.ts', note: 'dagreLayout adapts the dagre library to the LayoutStrategy interface.' },
   ],
   questions: [
     {
@@ -239,7 +250,7 @@ export default defineLesson({
     },
     {
       q: 'Why wrap fetch or WebSocket instead of using them directly?',
-      a: 'The raw APIs are low level. Fetch treats a 404 as success, returns untyped JSON and throws a plain TypeError when offline. A wrapper fixes all of that once, in one place. It also lets tests pass a fake that has the same interface, and lets me change the transport later without touching features.',
+      a: 'The raw APIs are low level. The fetch promise resolves even on a 404, the JSON is untyped, and it throws a plain TypeError when offline. A wrapper fixes all of that once, in one place. It also lets tests pass a fake that has the same interface. And I can change the transport later without touching features.',
       pocket: 'One place for error handling and types, and a seam for tests.',
     },
     {

@@ -80,8 +80,7 @@
     "close": "Close"
   },
   "node": {
-    "expand": "Expand {{label}}",
-    "label": "{{type}}: {{label}}"
+    "expand": "Expand {{label}}"
   },
   "controls": {
     "label": "Graph controls",

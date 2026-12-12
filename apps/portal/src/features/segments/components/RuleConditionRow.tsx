@@ -13,7 +13,7 @@
  *        array path would break `memo` because a new array is created on every render.
  * SAY IT "memo only helps when props keep their identity; structural sharing gives us that."
  * SEE    apps/portal/src/features/segments/field-registry.ts, apps/portal/src/features/segments/components/RuleGroupEditor.tsx,
- *        learn/react-internals/memo
+ *        learn/react-internals/memo-and-friends
  */
 import { findField, type SegmentCondition, type SegmentFieldDef } from '@atlas/domain/segments';
 import { Combobox, IconButton, Select, cn } from '@atlas/ui';
@@ -21,7 +21,7 @@ import { Copy, Trash2 } from 'lucide-react';
 import { memo, useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FIELD_TYPE_REGISTRY, type ValueEditorProps } from '../field-registry.ts';
-import { useAnnouncer } from '../hooks/useAnnouncer.ts';
+import { useAnnouncer } from '@/shared/a11y/useAnnouncer.ts';
 import { useBuilderActions } from '../hooks/useBuilder.ts';
 import { useFieldCatalog, useLocale } from '../hooks/useFieldCatalog.ts';
 import { focusLater } from '../hooks/useIssues.ts';

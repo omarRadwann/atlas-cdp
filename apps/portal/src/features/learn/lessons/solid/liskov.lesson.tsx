@@ -1,8 +1,8 @@
 /**
  * WHAT   Lesson: the Liskov substitution principle, shown with swappable realtime sources.
  * WHY    Atlas swaps implementations everywhere: the WebSocket client and the fake test client,
- *        layout strategies, chart adapters. Swapping is only safe if every implementation keeps
- *        the same promises.
+ *        layout strategies, the two identity-graph renderers. Swapping is only safe if every
+ *        implementation keeps the same promises.
  * TOPIC  SOLID: L (Liskov substitution); interface contracts; test doubles.
  * HOW    One `EventSource`-like interface with a written contract: `subscribe` returns an
  *        unsubscribe function, events arrive in order, unsubscribe stops delivery, and it never
@@ -18,7 +18,7 @@
 import { Badge, Button, Label, Select } from '@atlas/ui';
 import { useId, useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { Compare, DemoFrame, LogView, Prose, Toolbar } from '../_shared-2g/kit.tsx';
+import { Compare, DemoFrame, LogView, Prose, Toolbar } from '../../components/index.ts';
 
 /**
  * The contract (in words, because types cannot say it):
@@ -160,7 +160,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Swap the implementation"
-      hint="Run the contract checks for each feed. Then subscribe, publish a few events, unsubscribe and publish again. The broken feed has the same TypeScript type but breaks the promises."
+      instructions="Run the contract checks for each feed. Then subscribe, publish a few events, unsubscribe and publish again. The broken feed has the same TypeScript type but breaks the promises."
     >
       <div className="grid gap-1 sm:max-w-xs">
         <Label htmlFor={selectId}>Implementation</Label>
@@ -209,6 +209,12 @@ function Explanation() {
         check the <em>behaviour</em>: order, errors, cleanup, timing. Those are the contract, and every implementation
         must keep it.
       </p>
+      <p>The classic rules, in plain words. A substitute must:</p>
+      <ul>
+        <li>accept at least every input the original accepts (do not demand more);</li>
+        <li>give at least what the original promised (do not return less, or throw new errors);</li>
+        <li>keep the same invariants (for example, &quot;unsubscribe really stops delivery&quot;).</li>
+      </ul>
       <h3>Where Atlas depends on it</h3>
       <ul>
         <li>
@@ -216,10 +222,26 @@ function Explanation() {
           <code>RealtimeClient</code>. Tests are only meaningful if the fake behaves like the real one.
         </li>
         <li>
-          Every <code>LayoutStrategy</code> (force, radial, dagre) must return a position for every node and never
-          mutate its input.
+          Every identity-graph <code>LayoutStrategy</code> (force, radial, dagre) must return a position for every
+          node, in node order.
         </li>
-        <li>Chart adapters must accept the same data and clean up the same way.</li>
+        <li>
+          The two identity-graph renderers (React Flow in the DOM, and canvas) accept the same{' '}
+          <code>GraphRendererProps</code>, so the page swaps them with one prop.
+        </li>
+      </ul>
+      <h3>In React and TypeScript</h3>
+      <ul>
+        <li>
+          A component is a substitute too. If <code>IconButton</code> says it accepts button props, it must pass on{' '}
+          <code>disabled</code>, <code>onClick</code> and <code>aria-*</code>. If it drops one, callers break even
+          though the types say yes.
+        </li>
+        <li>
+          A TypeScript hole: parameters of methods written as <code>method(x: T)</code> are checked loosely
+          (bivariance). An implementation that accepts a <em>narrower</em> parameter can still compile. Writing the
+          member as a property, <code>method: (x: T) =&gt; void</code>, makes <code>strictFunctionTypes</code> catch it.
+        </li>
       </ul>
       <Compare
         beforeNote="Same type, different promise: the subtype narrows what it accepts and throws. Callers must special-case it."
@@ -236,6 +258,7 @@ interface WritableStore extends ReadableStore {
   set(key: string, v: string): void;
 }
 
+// a contract test you would add: same checks for every implementation
 describe.each([real, fake])('RealtimeClient %#', (make) => {
   it('stops after unsubscribe', () => { /* same checks */ });
 });`}
@@ -262,7 +285,8 @@ export default defineLesson({
     { path: 'apps/portal/src/shared/realtime/realtime-client.ts', note: 'The RealtimeClient interface and the WebSocket implementation.' },
     { path: 'apps/portal/src/shared/test/fake-realtime-client.ts', note: 'A substitute that keeps the same contract for tests.' },
     { path: 'packages/domain/src/batching/scheduler.ts', note: 'Scheduler: real and manual implementations are interchangeable.' },
-    { path: 'packages/domain/src/identity-graph/', note: 'Planned (2B): LayoutStrategy implementations (force, radial, dagre).' },
+    { path: 'apps/portal/src/features/identity-graph/layout/types.ts', note: 'LayoutStrategy: force, radial and dagre keep one contract.' },
+    { path: 'apps/portal/src/features/identity-graph/renderers/types.ts', note: 'GraphRendererProps: the DOM and canvas renderers are swappable.' },
   ],
   questions: [
     {
@@ -279,6 +303,11 @@ export default defineLesson({
       q: 'What are signs that Liskov is broken in a codebase?',
       a: 'Callers that check instanceof or a type flag before calling a method. Methods that throw "not supported" in some implementations. Subclasses that accept less input or return less than the base promised. Test fakes that are much simpler than the real thing. When I see these, I split the interface or fix the implementation.',
       pocket: 'instanceof checks, "not supported" throws, and fakes simpler than the contract.',
+    },
+    {
+      q: 'Can TypeScript let a Liskov break compile?',
+      a: 'Yes. Members written with method syntax, like save(x: T), have bivariant parameters. So an implementation that only accepts a narrower type can still compile, and it fails when a caller passes a valid value. If I write the member as a property with a function type, strictFunctionTypes checks it correctly. Types also cannot check behaviour, so I still need contract tests.',
+      pocket: 'Method syntax is bivariant; use function-typed properties, and test behaviour.',
     },
   ],
 });

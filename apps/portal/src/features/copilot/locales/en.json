@@ -1,4 +1,92 @@
 {
   "title": "Co-pilot",
-  "description": "Type a sentence and get a segment (local parser, no AI model)."
+  "description": "Describe an audience in a sentence and get a segment (local parser, no AI model).",
+  "page": {
+    "intro": "Write who you want to reach. The co-pilot turns the sentence into segment rules, checks them, and shows them to you before anything is saved."
+  },
+  "honest": {
+    "title": "Local parser, no AI model.",
+    "body": "A small rule-based parser in your browser reads the sentence using word lists. Nothing is sent anywhere. It understands cities, countries, tiers, tags, events, spend, activity and consent, in English and simple Arabic."
+  },
+  "form": {
+    "sentence": "Describe the audience",
+    "tryOne": "Try:",
+    "quality": "Answer quality",
+    "qualityHelp": "Pick a bad answer to see the check refuse it, as it would refuse a confused model.",
+    "ask": "Ask",
+    "stop": "Stop"
+  },
+  "examples": {
+    "one": "Gold customers in Dubai who bought in the last week",
+    "two": "Platinum or gold customers with email consent who spent over 2000 AED",
+    "three": "Customers in Doha or Kuwait City who did not log in for 60 days"
+  },
+  "quality": {
+    "correct": "Correct answer",
+    "brokenJson": "Cut-off JSON",
+    "unknownOperator": "Unknown operator"
+  },
+  "status": {
+    "streaming": "Writing the answer…",
+    "ready": "Answer checked and valid. Review the change below.",
+    "rejected": "The check refused this answer. Nothing was changed.",
+    "stopped": "Stopped. Nothing was changed.",
+    "accepted": "Applied.",
+    "failed": "Something went wrong: {{message}}"
+  },
+  "notes": {
+    "heading": "What the parser understood",
+    "recognised": "\"{{text}}\" → {{field}}",
+    "defaultWindow": "No time given for \"{{text}}\", so it uses the last {{days}} days.",
+    "unsupported": "Atlas has no {{topic}} data, so \"{{text}}\" was ignored.",
+    "notUnderstood": "Not understood: {{words}}",
+    "orClauses": "Read as {{count}} alternatives (OR)."
+  },
+  "topics": {
+    "gender": "gender",
+    "age": "age",
+    "income": "income"
+  },
+  "answer": {
+    "heading": "Answer (segment JSON)"
+  },
+  "diff": {
+    "heading": "Proposed change",
+    "label": "Rules after the change",
+    "caption": "{{added}} lines added, {{removed}} lines removed.",
+    "added": "Added:",
+    "removed": "Removed:"
+  },
+  "rejected": {
+    "title": "Refused by the check",
+    "notJson": "The answer is not complete JSON (it was cut off), so it cannot be read.",
+    "nothingApplied": "Nothing was applied. Ask again or change the sentence."
+  },
+  "issues": {
+    "invalidShape": "The answer does not have the shape of a segment (for example an unknown operator).",
+    "emptyGroup": "No rules were found in the sentence.",
+    "tooDeep": "The groups are nested too deep.",
+    "tooManyConditions": "There are too many rules.",
+    "unknownField": "A rule uses a field that does not exist.",
+    "fieldTypeMismatch": "A rule uses the wrong field type.",
+    "badOperator": "A rule uses a condition its field does not allow.",
+    "emptyValue": "A rule has no value.",
+    "badNumber": "A rule has an invalid number.",
+    "badDate": "A rule has an invalid date.",
+    "badRange": "A range starts above its end.",
+    "unknownOption": "A rule uses a value that is not in the list.",
+    "badWindow": "A time window is outside 1 to 3650 days."
+  },
+  "actions": {
+    "reject": "Reject",
+    "again": "Ask something else",
+    "createDraft": "Create draft segment"
+  },
+  "create": {
+    "name": "Co-pilot: {{sentence}}",
+    "description": "Made by the co-pilot (local parser) from: \"{{sentence}}\"",
+    "created": "Draft segment created from your sentence.",
+    "failed": "Could not create the segment: {{message}}",
+    "noPermission": "Your role cannot create segments, so you can only try the co-pilot here."
+  }
 }

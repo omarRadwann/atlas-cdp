@@ -10,14 +10,15 @@
  * TRADE-OFF  Optimistic code is more code and more ways to be wrong (races, rollback). Use it only
  *        where an instant response matters and failure is rare.
  * SAY IT "Cancel, snapshot, write the cache, roll back on error, and always refetch on settle."
- * SEE    apps/portal/src/app/query-client.ts, learn/state/server-vs-client-state
+ * SEE    apps/portal/src/features/customers/hooks/useConsentMutation.ts, apps/portal/src/app/query-client.ts,
+ *        learn/state/server-vs-client-state
  */
 /* eslint-disable react-refresh/only-export-components -- a lesson file exports a lesson object by design; HMR does a full reload here. */
 import { Badge, Button, Label, Switch } from '@atlas/ui';
 import { QueryClient, QueryClientProvider, useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, LogView, Prose, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, LogView, Prose, Toolbar } from '../../components/index.ts';
 
 const CONSENTS = [
   { key: 'email', label: 'Email marketing' },
@@ -171,7 +172,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Consent switches with a slow, sometimes failing server"
-      hint="Flip a switch with optimistic updates on: it moves at once. Now turn on 'Make the next save fail' and flip again: it moves, then jumps back. Turn optimistic off to feel the wait."
+      instructions="Flip a switch with optimistic updates on: it moves at once. Now turn on 'Make the next save fail' and flip again: it moves, then jumps back. Turn optimistic off to feel the wait."
     >
       <Toolbar label="Demo controls">
         <span className="inline-flex items-center gap-2">
@@ -235,8 +236,14 @@ function Explanation() {
         </li>
         <li>The query is the single source of truth, so no second copy of the data exists.</li>
       </ol>
+      <p>
+        In Atlas, <code>useConsentMutation</code> follows these steps for the Customer 360 consent switches, and shows a
+        toast when it rolls back. In TanStack Query 5 the value returned by <code>onMutate</code> is passed on as{' '}
+        <code>onMutateResult</code> (the third argument of <code>onError</code>, the fourth of <code>onSettled</code>),
+        and the last argument of every callback gives the <code>client</code>.
+      </p>
       <CodeBlock
-        label="The shape of the code"
+        title="The shape of the code"
         code={`useMutation({
   mutationFn: saveConsent,
   onMutate: async (next) => {
@@ -291,7 +298,8 @@ export default defineLesson({
   sourceLinks: [
     { path: 'apps/portal/src/app/query-client.ts', note: 'The real QueryClient defaults; mutations do not retry.' },
     { path: 'apps/portal/src/shared/api/query-keys.ts', note: 'Key convention that invalidateQueries relies on.' },
-    { path: 'apps/portal/src/features/customers/', note: 'Planned (2A): Customer 360 consent toggles with an optimistic mutation.' },
+    { path: 'apps/portal/src/features/customers/hooks/useConsentMutation.ts', note: 'Customer 360 consent switches: the optimistic mutation with rollback and a toast.' },
+    { path: 'apps/portal/src/features/customers/hooks/useTagMutations.ts', note: 'The other style: wait for the server, then write its answer into the cache.' },
   ],
   questions: [
     {
@@ -306,7 +314,7 @@ export default defineLesson({
     },
     {
       q: 'When should you not use an optimistic update?',
-      a: 'When failure is common, when the result depends on server rules the client cannot predict, or when a wrong guess is costly, such as a payment. Then I show a pending state and wait. For consent, the user sees a confirmed state only after the server accepts, so I also show an error message on rollback. Simple, rare-failure actions are the best fit.',
+      a: 'When failure is common, when the result depends on server rules the client cannot predict, or when a wrong guess is costly, such as a payment. Then I show a pending state and wait. When I do use it, I tell the user about a rollback: in Atlas a failed consent save shows a toast. Simple actions that rarely fail are the best fit.',
       pocket: 'Skip it when failure is likely or a wrong guess is costly.',
     },
     {

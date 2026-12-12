@@ -16,7 +16,7 @@ import { Badge, Button } from '@atlas/ui';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, Prose, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, Prose, Stat, Toolbar } from '../../components/index.ts';
 
 interface Summary {
   readonly customers: number;
@@ -147,7 +147,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Three widgets, one piece of data"
-      hint="Mount the widgets in each mode and watch the request count. In dev, Strict Mode runs effects twice, so the effect mode can show double. Then hide and show the widgets again."
+      instructions="Mount the widgets in each mode and watch the request count. In dev, Strict Mode runs effects twice, so the effect mode can show double. Then hide and show the widgets again."
     >
       <Toolbar label="Mode">
         <Button
@@ -247,8 +247,9 @@ function Explanation() {
       <h3>How Atlas uses it</h3>
       <p>
         <code>createQueryClient</code> sets <code>staleTime</code> to 30 seconds and a retry rule. Each feature writes a
-        key factory such as <code>customerKeys.list(filters)</code>, so reading and invalidating always use the same
-        key. The Customers feature (stage 2A) keeps its fetch functions in its own <code>api.ts</code>.
+        key factory such as <code>customerKeys.infinite(filters)</code> or <code>customerKeys.detail(id)</code>, so
+        reading and invalidating always use the same key. The Customers feature keeps its key factory, query options
+        and fetch functions in its own <code>api.ts</code>.
       </p>
       <Compare
         beforeNote="Every component fetches and copies the answer into state. Three widgets mean three requests, and no shared cache."
@@ -271,7 +272,7 @@ function Explanation() {
 }`}
       />
       <CodeBlock
-        label="Key idea: fresh data is served from cache; stale data is served, then refetched"
+        title="Key idea: fresh data is served from cache; stale data is served, then refetched"
         code={`// staleTime: how long data counts as fresh (no refetch on mount)
 // gcTime:    how long unused data stays in memory
 // invalidateQueries({ queryKey: ['customers'] }) marks every key under that prefix stale`}
@@ -299,7 +300,7 @@ export default defineLesson({
     { path: 'docs/ARCHITECTURE.md', note: 'Section 6: the table of state homes.' },
     {
       path: 'apps/portal/src/features/customers/api.ts',
-      note: 'Planned (2A): customer fetch functions and key factory.',
+      note: 'The customerKeys factory and the query options for the list, the detail and the events.',
     },
   ],
   questions: [

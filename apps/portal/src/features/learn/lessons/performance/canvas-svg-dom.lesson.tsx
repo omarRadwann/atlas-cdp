@@ -1,7 +1,7 @@
 /**
  * WHAT   Lesson: DOM, SVG or canvas? Draw the same points three ways and measure the cost.
  * WHY    The right renderer depends on how many things you draw and how much each needs to be
- *        interactive. Atlas uses all three: DOM for tables, SVG-like nodes for small graphs,
+ *        interactive. Atlas uses all three: DOM for tables, React Flow (DOM nodes, SVG edges) for small graphs,
  *        canvas for big ones.
  * TOPIC  Rendering cost: DOM nodes vs SVG elements vs a canvas bitmap.
  * HOW    A slider chooses N points and a switch chooses the renderer. We record
@@ -10,14 +10,14 @@
  * TRADE-OFF  DOM and SVG give you events, CSS and accessibility for each item, but cost one node
  *        each. Canvas is one node and fast to redraw, but it is only pixels: you do your own
  *        hit testing and accessibility.
- * SAY IT "DOM and SVG cost per element, canvas costs per pixel, so I pick by how many things I draw."
+ * SAY IT "DOM and SVG cost one node per item, while canvas is one node and costs only my drawing loop, so I pick by how many things I draw."
  * SEE    learn/performance/virtualization, learn/react-flow/performance
  */
 /* eslint-disable react-refresh/only-export-components -- a lesson file exports a lesson object by design; HMR does a full reload here. */
 import { Badge, Button, Label } from '@atlas/ui';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, Prose, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, Prose, Stat, Toolbar } from '../../components/index.ts';
 
 type Renderer = 'dom' | 'svg' | 'canvas';
 
@@ -139,7 +139,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Draw N points three ways"
-      hint="Raise N to 20,000 with DOM or SVG, then switch to Canvas. Read the two measured times after each change."
+      instructions="Raise N to 20,000 with DOM or SVG, then switch to Canvas. Read the two measured times after each change."
     >
       <div className="flex flex-wrap items-center gap-3">
         <Label htmlFor="renderer-count">Points: {count.toLocaleString('en-US')}</Label>
@@ -249,7 +249,7 @@ function Explanation() {
 }, [points]);`}
       />
       <CodeBlock
-        label="How the demo measures one change"
+        title="How the demo measures one change"
         code={`// In the handler (not during render):
 startedAt.current = performance.now();
 setCount(next);
@@ -259,9 +259,11 @@ const commitMs = performance.now() - startedAt.current;`}
       />
       <h3>Where Atlas uses it</h3>
       <p>
-        The identity graph (stage 2B) will draw big graphs on a canvas renderer, because thousands of SVG nodes would
-        slow dragging. The live dashboard (stage 2E) will use an ECharts canvas chart for streaming points. Small
-        diagrams and tables stay in the DOM, where events and accessibility come for free.
+        The identity graph has two renderers behind one interface: React Flow (DOM and SVG, offered up to 2,000
+        nodes) and a canvas renderer with its own camera and hit testing for big graphs. Its FPS meter lets you feel
+        the difference. The live dashboard draws its streaming line chart with ECharts and the canvas renderer, and
+        pushes new points with <code>setOption</code>, not React state. Small diagrams and tables stay in the DOM,
+        where events and accessibility come for free.
       </p>
       <p>
         <strong>Honest note:</strong> this demo does not claim a ratio. Your computer produces the numbers; try 20,000
@@ -276,14 +278,15 @@ export default defineLesson({
   track: 'performance',
   title: 'Canvas vs SVG vs DOM',
   summary: 'Draw the same N points as DOM nodes, SVG circles and a canvas, and compare the measured render time.',
-  sayIt: 'DOM and SVG cost per element, canvas costs per pixel, so I choose by how many things I draw.',
+  sayIt: 'DOM and SVG cost one node per item, while canvas is one node and costs only my drawing loop, so I choose by how many things I draw.',
   order: 50,
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
     { path: 'apps/portal/src/features/learn/lessons/performance/virtualization.lesson.tsx', note: 'The other way to handle many rows: render fewer DOM nodes.' },
-    { path: 'apps/portal/src/features/identity-graph/', note: 'Planned (2B): a canvas renderer for large graphs.' },
-    { path: 'apps/portal/src/features/live-dashboard/', note: 'Planned (2E): an ECharts canvas chart for live data.' },
+    { path: 'apps/portal/src/features/identity-graph/renderers/registry.ts', note: 'Two graph renderers (React Flow and canvas), each a lazy chunk with a node limit.' },
+    { path: 'apps/portal/src/features/identity-graph/renderers/canvas/CanvasRenderer.tsx', note: 'The canvas renderer: one element, its own hit testing and keyboard support.' },
+    { path: 'apps/portal/src/features/live-dashboard/components/LiveLineChart.tsx', note: 'An ECharts canvas chart fed by setOption from a store subscription.' },
   ],
   questions: [
     {

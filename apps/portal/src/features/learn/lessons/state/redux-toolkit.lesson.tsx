@@ -26,7 +26,7 @@ import {
 import { useEffect, useState } from 'react';
 import { Provider, useDispatch, useSelector } from 'react-redux';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, LogView, Prose, RenderCounter, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, LogView, Prose, RenderCounter, Toolbar } from '../../components/index.ts';
 
 type Tone = 'info' | 'error';
 interface DemoToast {
@@ -161,7 +161,7 @@ function TickView() {
 
 function StatePanel() {
   const demo = useDemoSelector((state) => state.demo);
-  return <CodeBlock label="Store state (live)" code={JSON.stringify(demo, null, 2)} />;
+  return <CodeBlock title="Store state (live)" code={JSON.stringify(demo, null, 2)} />;
 }
 
 function Demo() {
@@ -189,7 +189,7 @@ function Demo() {
   return (
     <DemoFrame
       title="A small Redux store you can poke"
-      hint="Add toasts and watch the action log. Ticks change only TickView. Adding an info toast changes ToastList, but ErrorCount keeps the same number so it does not re-render."
+      instructions="Add toasts and watch the action log. Ticks change only TickView. Adding an info toast changes ToastList, but ErrorCount keeps the same number so it does not re-render."
     >
       <Provider store={bundle.store}>
         <Toolbar label="Dispatch actions">

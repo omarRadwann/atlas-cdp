@@ -16,7 +16,7 @@
 import { Badge, Button, Label } from '@atlas/ui';
 import { useEffect, useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, Prose, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, Prose, Stat, Toolbar } from '../../components/index.ts';
 
 type Mode = 'polling' | 'sse' | 'websocket';
 
@@ -124,7 +124,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Three ways to hear about an update (simulated)"
-      hint="Start the run, then try a slow poll interval and a fast one. Switch to push and compare the counters."
+      instructions="Start the run, then try a slow poll interval and a fast one. Switch to push and compare the counters."
     >
       <fieldset className="grid gap-2">
         <legend className="mb-1 text-sm font-medium">Transport</legend>
@@ -265,7 +265,7 @@ function Explanation() {
 // on unmount: stop();`}
       />
       <CodeBlock
-        label="SSE in the browser (for comparison): one-way, reconnects by itself"
+        title="SSE in the browser (for comparison): one-way, reconnects by itself"
         code={`const source = new EventSource('/api/stream');
 source.onmessage = (e) => handle(JSON.parse(e.data));
 // source.close() when the component unmounts`}

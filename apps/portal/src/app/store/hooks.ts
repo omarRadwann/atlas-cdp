@@ -6,7 +6,7 @@
  * HOW    Each hook selects the smallest value it needs (a boolean), so a component
  *        re-renders only when that value changes.
  * SAY IT "Select the smallest value you need; a boolean selector re-renders far less than the whole slice."
- * SEE    apps/portal/src/app/guards/RequirePermission.tsx
+ * SEE    apps/portal/src/app/guards/guards.tsx
  * TRADE-OFF  Many tiny hooks mean more imports, but each one documents intent and limits re-renders.
  */
 import type { FlagKey, Permission } from '@atlas/domain';

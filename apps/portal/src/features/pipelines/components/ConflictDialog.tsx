@@ -56,18 +56,8 @@ export function ConflictDialog({ saveNow }: { saveNow: () => Promise<boolean> })
 
   return (
     <Dialog open={open}>
-      <DialogContent
-        closeLabel={t('conflict.close')}
-        // The shared DialogContent always renders a close button; here a choice is required, so hide it.
-        className="[&>button:last-child]:hidden"
-        // The user must choose; Escape or a click outside must not hide the problem.
-        onEscapeKeyDown={(event) => {
-          event.preventDefault();
-        }}
-        onInteractOutside={(event) => {
-          event.preventDefault();
-        }}
-      >
+      {/* The user must choose; Escape or a click outside must not hide the problem. */}
+      <DialogContent mustChoose>
         <DialogTitle>{t('conflict.title')}</DialogTitle>
         <DialogDescription>{t('conflict.description')}</DialogDescription>
         {error ? (

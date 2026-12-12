@@ -93,5 +93,14 @@
     "demo": {
       "title": "Try it"
     }
+  },
+  "topics": {
+    "title": "Topics map",
+    "intro": "Each line of a senior front-end job description, with the Atlas screens and files that show it and the lessons that teach it.",
+    "screens": "Open in Atlas",
+    "files": "Read the code",
+    "lessons": "Lessons",
+    "none": "No screen: this topic lives in the code and tests.",
+    "count": "Topics: {{count}}"
   }
 }

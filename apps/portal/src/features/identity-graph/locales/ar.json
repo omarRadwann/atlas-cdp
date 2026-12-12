@@ -80,8 +80,7 @@
     "close": "إغلاق"
   },
   "node": {
-    "expand": "توسيع {{label}}",
-    "label": "{{type}}: {{label}}"
+    "expand": "توسيع {{label}}"
   },
   "controls": {
     "label": "أدوات التحكم في المخطط",

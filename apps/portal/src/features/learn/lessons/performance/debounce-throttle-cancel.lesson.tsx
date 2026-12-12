@@ -10,13 +10,14 @@
  *        results. Cancellation adds code in every request path, but it is the only fix that
  *        also saves the work.
  * SAY IT "Debounce limits how often I ask, abort makes sure only the latest answer counts."
- * SEE    apps/portal/src/shared/api/http-client.ts, learn/state/server-vs-client-state
+ * SEE    apps/portal/src/shared/api/http-client.ts, apps/portal/src/shared/hooks/useDebouncedValue.ts,
+ *        apps/portal/src/shared/hooks/useDebouncedCallback.ts, learn/state/server-vs-client-state
  */
 /* eslint-disable react-refresh/only-export-components -- a lesson file exports a lesson object by design; HMR does a full reload here. */
 import { Badge, Input, Label, Select } from '@atlas/ui';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, LogView, Prose, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, LogView, Prose, Stat, Toolbar } from '../../components/index.ts';
 
 // ---- Small typed helpers (the lesson teaches these) ---------------------------------------
 
@@ -282,7 +283,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Search box lab (simulated slow search)"
-      hint="Type a few letters quickly, such as 'amir'. Try each strategy, and turn cancellation off to see a stale answer win."
+      instructions="Type a few letters quickly, such as 'amir'. Try each strategy, and turn cancellation off to see a stale answer win."
     >
       <div className="grid gap-1">
         <Label htmlFor="search-lab-input">Search made-up customers</Label>
@@ -368,7 +369,7 @@ function Explanation() {
         </li>
       </ul>
       <CodeBlock
-        label="Small typed helpers (the demo uses these exact ones)"
+        title="Small typed helpers (the demo uses these exact ones)"
         code={`function debounce<A extends readonly unknown[]>(fn: (...a: A) => void, waitMs: number) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const debounced = (...args: A) => {
@@ -390,15 +391,25 @@ function Explanation() {
 previous?.abort();
 previous = controller;
 const data = await http.get(url, schema, { signal: controller.signal });
-setResults(data); // AbortError is thrown for old ones`}
+setResults(data); // an old request rejects (ApiError kind 'aborted'), so it never gets here`}
       />
       <h3>Where Atlas uses it</h3>
       <p>
         <code>http-client.ts</code> accepts an <code>AbortSignal</code> and treats an abort as a cancelled request, not
-        as an error to show. TanStack Query passes its own signal to query functions and aborts the request when a key
-        changes. The segment builder (stage 2C) will debounce its live audience estimate, so each rule change does not
-        send a new count request.
+        as an error to show. TanStack Query passes its own signal to query functions. When the key changes, the old
+        query loses its last observer, and because the query function used the signal, TanStack Query aborts it. Each
+        key also has its own cache entry, so a late answer for an old key cannot land in the new one.
       </p>
+      <ul>
+        <li>
+          The segment builder debounces the rule tree with <code>useDebouncedValue</code> (400 ms) and puts the
+          debounced tree in the query key of its live audience estimate (<code>useAudienceEstimate</code>).
+        </li>
+        <li>
+          The customer search box debounces the <em>event</em> with <code>useDebouncedCallback</code>: the write to
+          the URL waits for a pause, and the callback also has <code>flush</code> and <code>cancel</code>.
+        </li>
+      </ul>
       <p>
         A second guard is a request number: ignore any answer whose number is not the latest. Use it when the API does
         not support cancellation. Remember that aborting stops the <em>waiting</em>; the server may still do the work.
@@ -418,7 +429,9 @@ export default defineLesson({
   demo: Demo,
   sourceLinks: [
     { path: 'apps/portal/src/shared/api/http-client.ts', note: 'Passes an AbortSignal to fetch and treats an abort as a cancel.' },
-    { path: 'apps/portal/src/features/segments/', note: 'Planned (2C): the debounced live audience estimate in the segment builder.' },
+    { path: 'apps/portal/src/features/segments/hooks/useAudienceEstimate.ts', note: 'The debounced live audience estimate: debounced tree in the key, signal passed to fetch.' },
+    { path: 'apps/portal/src/shared/hooks/useDebouncedValue.ts', note: 'Debounce a value: the effect cleanup clears the old timer.' },
+    { path: 'apps/portal/src/shared/hooks/useDebouncedCallback.ts', note: 'Debounce an event, with stable run, flush and cancel functions.' },
   ],
   questions: [
     {
@@ -428,7 +441,7 @@ export default defineLesson({
     },
     {
       q: 'Debounce alone is not enough for search. Why?',
-      a: 'Even with a debounce, two requests can be in flight at once, and the older one can finish last. Then the screen shows results for an old query. I fix it by aborting the previous request with an AbortController, or by ignoring any answer that is not the latest request. TanStack Query does this for me when the query key changes.',
+      a: 'Even with a debounce, two requests can be in flight at once, and the older one can finish last. Then the screen shows results for an old query. I fix it by aborting the previous request with an AbortController, or by ignoring any answer that is not the latest request. With TanStack Query each key has its own cache entry, so an old answer cannot replace the new one, and it aborts the old request if my query function passes the signal on.',
       pocket: 'Requests can still overlap; abort the old one or ignore stale answers.',
     },
     {
@@ -438,7 +451,7 @@ export default defineLesson({
     },
     {
       q: 'How do you debounce correctly in a React component?',
-      a: 'The debounced function must keep the same identity between renders, or each render creates a new timer and nothing is debounced. I create it once, in a ref, useMemo or outside React, and I cancel it on unmount. Often it is simpler to debounce the value, not the function: keep the raw text in state and derive a debounced copy with a timer. TanStack Query then uses the debounced value in its key.',
+      a: 'The debounced function must keep the same identity between renders, or each render creates a new timer and nothing is debounced. I create it once, in a ref, useMemo or outside React, and I cancel it on unmount. Often it is simpler to debounce the value, not the function: keep the raw text in state and derive a debounced copy with a timer in an effect. TanStack Query then uses the debounced value in its key. Atlas has both: useDebouncedValue and useDebouncedCallback.',
       pocket: 'Keep one stable debounced function, or debounce the value; cancel on unmount.',
     },
   ],

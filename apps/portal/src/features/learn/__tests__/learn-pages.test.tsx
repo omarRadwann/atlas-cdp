@@ -6,7 +6,7 @@
  * TOPIC  Integration testing with React Testing Library and a memory router.
  * SEE    apps/portal/src/shared/test/render.tsx
  */
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderWithProviders } from '@/shared/test/render.tsx';
 
@@ -22,7 +22,8 @@ describe('Learn hub', () => {
     expect(router.state.location.search).toBe('?q=tearing');
     const main = home;
     const link = await within(main).findByRole('link', { name: /useSyncExternalStore and tearing/ });
-    expect(within(main).getAllByRole('link')).toHaveLength(1);
+    // WHY waitFor: the list filters with useDeferredValue, so for a moment the old list can still show.
+    await waitFor(() => expect(within(main).getAllByRole('link')).toHaveLength(1));
 
     await user.click(link);
     expect(

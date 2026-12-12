@@ -15,7 +15,7 @@
  * TRADE-OFF  The chart lives outside React, so React DevTools cannot show its state and we
  *        must clean it up by hand. That is the usual price of a canvas library.
  * SAY IT "React owns the container, the chart is an external object updated imperatively from effects."
- * SEE    apps/portal/src/features/live-dashboard/charts/echarts.ts, learn/react-internals/refs-and-effects
+ * SEE    apps/portal/src/features/live-dashboard/charts/echarts.ts, learn/react-internals/refs-and-effect-cleanup
  */
 import { useEffect, useRef, type RefObject } from 'react';
 import { createChart, type ChartInstance, type ChartOption } from './echarts.ts';

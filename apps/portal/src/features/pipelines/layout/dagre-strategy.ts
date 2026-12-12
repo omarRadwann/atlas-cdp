@@ -11,7 +11,7 @@
  * TRADE-OFF  dagre adds about 60 kB to the pipelines chunk. It only loads with this feature.
  *        A web worker would keep very large layouts off the main thread; at tens of nodes it is instant.
  * SAY IT "The canvas depends on a LayoutStrategy interface; dagre is one adapter behind it."
- * SEE    packages/domain/src/pipelines/layout.ts, learn/react-flow/layout
+ * SEE    packages/domain/src/pipelines/layout.ts, learn/react-flow/auto-layout
  */
 import dagre from '@dagrejs/dagre';
 import { layeredLayout, type LayoutStrategy } from '@atlas/domain/pipelines';

@@ -10,13 +10,13 @@
  *        work is larger than the comparison. The alternative is to move the state down
  *        (so the rows never see it), which costs nothing.
  * SAY IT "I measure with the Profiler first, then fix the one thing it shows, then measure again."
- * SEE    apps/portal/vite.config.ts, learn/react-internals/render-vs-commit
+ * SEE    apps/portal/vite.config.ts, apps/portal/src/shared/perf/perf-meter.ts, learn/react-internals/render-vs-commit
  */
 /* eslint-disable react-refresh/only-export-components -- a lesson file exports a lesson object by design; HMR does a full reload here. */
 import { Badge, Input, Label, Switch } from '@atlas/ui';
 import { memo, Profiler, useState, useSyncExternalStore, type ProfilerOnRenderCallback } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, LogView, Prose, RenderCounter, Stat } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, LogView, Prose, RenderCounter, Stat } from '../../components/index.ts';
 
 // ---- A tiny store for the measurements ---------------------------------------------------
 // WHY a store outside React: `onRender` runs during the commit. If it called setState on the
@@ -132,7 +132,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Profile a slow parent"
-      hint="Type in the input with 'memo rows' off, and watch the commit time and the row counter. Then switch it on and type again."
+      instructions="Type in the input with 'memo rows' off, and watch the commit time and the row counter. Then switch it on and type again."
     >
       <div className="grid gap-1">
         <Label htmlFor="profiling-input">Unrelated text (parent state)</Label>
@@ -214,7 +214,7 @@ const MemoRow = memo(Row);
 // 4. Record again: the commit time dropped.`}
       />
       <CodeBlock
-        label="How the demo measures (the callback receives real numbers from React)"
+        title="How the demo measures (the callback receives real numbers from React)"
         code={`<Profiler id="row-list" onRender={(id, phase, actualDuration) => {
   store.push(actualDuration, phase); // phase is 'mount' | 'update' | 'nested-update'
 }}>
@@ -223,8 +223,12 @@ const MemoRow = memo(Row);
       />
       <h3>Where Atlas uses it</h3>
       <p>
-        <code>vite.config.ts</code> has an <code>analyze</code> mode for the bundle. The live dashboard (stage 2E) will
-        show an FPS meter, so you can watch frame rate while data streams in. Both are measurements, not opinions.
+        <code>vite.config.ts</code> has an <code>analyze</code> mode for the bundle. <code>shared/perf/perf-meter.ts</code>{' '}
+        measures frames per second, long frames (over 50 ms) and widget renders with a <code>requestAnimationFrame</code>{' '}
+        loop and plain counters. The live dashboard shows it in its performance meter, so you can compare batched
+        and naive mode while data streams in. The identity graph reads FPS from the same meter through{' '}
+        <code>useFps</code>. The meter does not use <code>{'<Profiler>'}</code>, because the hosted site is a
+        production build where <code>onRender</code> does not run. All of these are measurements, not opinions.
       </p>
       <p>
         <strong>Honest note:</strong> the numbers above depend on your computer. The rows do a small amount of
@@ -245,7 +249,9 @@ export default defineLesson({
   demo: Demo,
   sourceLinks: [
     { path: 'apps/portal/vite.config.ts', note: 'The "analyze" mode writes a bundle treemap (stats.html); also the named chunks.' },
-    { path: 'apps/portal/src/features/live-dashboard/', note: 'Planned (2E): an FPS meter that measures the live dashboard.' },
+    { path: 'apps/portal/src/shared/perf/perf-meter.ts', note: 'The FPS, long-frame and render meter: rAF timing and plain counters.' },
+    { path: 'apps/portal/src/features/live-dashboard/components/PerfMeter.tsx', note: 'The live dashboard panel that reads the meter twice a second.' },
+    { path: 'apps/portal/src/shared/perf/useFps.ts', note: 'FPS from the same meter, read once a second (used by the identity graph).' },
   ],
   questions: [
     {

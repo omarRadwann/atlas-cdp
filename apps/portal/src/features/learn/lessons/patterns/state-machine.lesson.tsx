@@ -10,7 +10,8 @@
  * TRADE-OFF  A machine is more setup than two booleans. It pays off as soon as three or more
  *        flags depend on each other.
  * SAY IT "A state machine lists the allowed moves, so impossible states cannot exist."
- * SEE    apps/portal/src/shared/realtime/connection-machine.ts, learn/realtime/reconnect
+ * SEE    apps/portal/src/shared/realtime/connection-machine.ts, apps/portal/src/features/segments/wizard-machine.ts,
+ *        apps/portal/src/features/copilot/hooks/useCopilot.ts, learn/realtime/reconnect
  */
 /* eslint-disable react-refresh/only-export-components -- a lesson file exports a lesson object by design; HMR does a full reload here. */
 import { Badge, Button, cn } from '@atlas/ui';
@@ -22,7 +23,7 @@ import {
   type ConnectionStatus,
 } from '@/shared/realtime/connection-machine.ts';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, LogView, Prose, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, LogView, Prose, Stat, Toolbar } from '../../components/index.ts';
 
 // The real machine does not export its event list, only the type. We list the names here.
 // WHY `satisfies`: if Atlas removes or renames an event, this line stops compiling.
@@ -105,7 +106,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Connection state machine"
-      hint="Press events in any order. Buttons that look faded are not allowed now; press one anyway and see it ignored."
+      instructions="Press events in any order. Buttons that look faded are not allowed now; press one anyway and see it ignored."
     >
       <StatusStrip status={status} />
       <p aria-live="polite" className="text-sm">
@@ -180,10 +181,21 @@ function Explanation() {
           compiler checks every name you write.
         </li>
         <li>
-          Planned (2C): the "create segment" wizard will use the same idea for its steps. "Next" is only an event that
-          the current step allows.
+          <code>segments/wizard-machine.ts</code> runs the &quot;create segment&quot; wizard as a reducer machine:
+          steps, the furthest step reached, and a submit phase. A double click on &quot;Next&quot; cannot skip a
+          step, because the reducer ignores events the current state does not allow.
+        </li>
+        <li>
+          <code>useCopilot</code> is a reducer machine whose states carry data: <code>ready</code> has a checked
+          tree, <code>rejected</code> has the reason. Because the state is a discriminated union, &quot;ready but no
+          tree&quot; cannot even be written.
         </li>
       </ul>
+      <p>
+        The GoF <strong>State pattern</strong> is the object-oriented version: each state is an object that handles
+        events and picks the next state. A transition table or a reducer is the same idea as data and a pure
+        function.
+      </p>
       <Compare
         beforeNote="Boolean flags. Each flag is simple, but together they allow mixes that make no sense."
         before={`const [isConnected, setIsConnected] = useState(false);
@@ -194,7 +206,7 @@ const [isClosed, setIsClosed] = useState(false);
         afterNote="One status plus a table of allowed moves. Impossible mixes cannot be written."
         after={`const TRANSITIONS = {
   idle:         { CONNECT: 'connecting' },
-  connecting:   { OPENED: 'open', LOST: 'reconnecting' },
+  connecting:   { OPENED: 'open', LOST: 'reconnecting', DISCONNECT: 'closed' },
   open:         { LOST: 'reconnecting', DISCONNECT: 'closed' },
   reconnecting: { RETRY: 'connecting', DISCONNECT: 'closed' },
   closed:       { CONNECT: 'connecting' },
@@ -202,7 +214,7 @@ const [isClosed, setIsClosed] = useState(false);
 const next = TRANSITIONS[status][event] ?? status;`}
       />
       <CodeBlock
-        label="Using it in a reducer-like way"
+        title="Using it in a reducer-like way"
         code={`const [status, setStatus] = useState<ConnectionStatus>('idle');
 function send(event: ConnectionEvent) {
   setStatus(transition(status, event)); // blocked events keep the same status
@@ -236,7 +248,11 @@ export default defineLesson({
     },
     {
       path: 'apps/portal/src/features/segments/wizard-machine.ts',
-      note: 'Planned (2C): the step machine of the segment wizard.',
+      note: 'The segment wizard as a reducer machine: steps, allowed moves and the submit phase.',
+    },
+    {
+      path: 'apps/portal/src/features/copilot/hooks/useCopilot.ts',
+      note: 'copilotReducer: a machine whose states carry data (idle, streaming, ready, rejected...).',
     },
   ],
   questions: [

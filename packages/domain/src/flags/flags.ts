@@ -7,7 +7,7 @@
  * TRADE-OFF  A fixed list means a code change to add a flag; a free string would allow
  *        server-only flags but loses type safety.
  * SAY IT "Flags are data from the server, but their keys are a typed union in the client."
- * SEE    apps/portal/src/app/guards/RequireFlag.tsx
+ * SEE    apps/portal/src/app/guards/guards.tsx
  */
 import { z } from 'zod';
 

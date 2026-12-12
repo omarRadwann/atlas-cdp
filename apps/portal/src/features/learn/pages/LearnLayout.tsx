@@ -17,9 +17,11 @@ import { TrackNav } from '../components/TrackNav.tsx';
 export function Component() {
   return (
     <div className="grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside className="lg:sticky lg:top-4 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:pe-2">
+      {/* WHY a div, not <aside>: the shell already has an unnamed complementary landmark, and
+          two unnamed ones fail axe landmark-unique. The <nav> inside is the landmark here. */}
+      <div className="lg:sticky lg:top-4 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:pe-2">
         <TrackNav />
-      </aside>
+      </div>
       <div className="min-w-0">
         <Outlet />
       </div>

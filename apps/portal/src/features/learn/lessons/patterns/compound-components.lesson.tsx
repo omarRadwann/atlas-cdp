@@ -16,7 +16,7 @@
 import { Checkbox, Label, Switch, Tabs, TabsContent, TabsList, TabsTrigger, cn } from '@atlas/ui';
 import { createContext, use, useId, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, Prose, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, Prose, Stat, Toolbar } from '../../components/index.ts';
 
 // ---- The compound component -------------------------------------------------------------------
 // Plain named parts (AccordionItem), not `Accordion.Item`. Static members on a function work, but
@@ -162,7 +162,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Build with parts"
-      hint="Switch 'Allow multiple open', reverse the order, or remove a part. The Accordion code never changes; the caller arranges the parts. Try Arrow keys on a header."
+      instructions="Switch 'Allow multiple open', reverse the order, or remove a part. The Accordion code never changes; the caller arranges the parts. Try Arrow keys on a header."
     >
       <Toolbar label="Options">
         <div className="flex items-center gap-2">
@@ -259,7 +259,7 @@ function Explanation() {
 </Accordion>`}
       />
       <CodeBlock
-        label="The core of the pattern: a throwing hook reads the parent's state"
+        title="The core of the pattern: a throwing hook reads the parent's state"
         code={`const AccordionContext = createContext<AccordionState | null>(null);
 
 function useAccordion() {

@@ -16,6 +16,7 @@ import { Button, Card, CardContent, CardHeader, CardTitle, Skeleton, cn } from '
 import { Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { useAudienceEstimate } from '../hooks/useAudienceEstimate.ts';
+import { numberFormat } from '@/shared/lib/intl.ts';
 
 export interface AudienceEstimateProps {
   readonly result: ReturnType<typeof useAudienceEstimate>;
@@ -28,7 +29,7 @@ export interface AudienceEstimateProps {
  */
 export function AudienceEstimate({ result, valid }: AudienceEstimateProps) {
   const { t, i18n } = useTranslation('segments');
-  const format = new Intl.NumberFormat(i18n.language);
+  const format = numberFormat(i18n.language);
   const { estimate, isStale, isLoading, error } = result;
 
   let body;

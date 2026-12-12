@@ -11,7 +11,7 @@
  * TRADE-OFF  Dagre is stable and tidy but slow on dense graphs and ignores confidence.
  *        We only use it for the small neighbourhood view.
  * SAY IT "Dagre layers the graph by distance; we flip rankdir for right-to-left languages."
- * SEE    apps/portal/src/features/identity-graph/layout/layers.ts, learn/react-flow/layout
+ * SEE    apps/portal/src/features/identity-graph/layout/layers.ts, learn/react-flow/auto-layout
  */
 import dagre from '@dagrejs/dagre';
 import { bfsLayers } from './layers.ts';

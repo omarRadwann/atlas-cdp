@@ -15,9 +15,11 @@
 import { createBatcher, createManualScheduler, type Batcher } from '@atlas/domain';
 import { Badge, Button, Label, Select } from '@atlas/ui';
 import { useEffect, useState } from 'react';
+// NOTE: a runtime import of a test helper, so FakeRealtimeClient ships in the Learn chunk. The file
+// itself imports only types, so no test library comes with it.
 import { FakeRealtimeClient } from '@/shared/test/fake-realtime-client.ts';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, LogView, Prose, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, LogView, Prose, Stat, Toolbar } from '../../components/index.ts';
 
 const TOPIC = 'events';
 
@@ -216,7 +218,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Fake socket and fake clock"
-      hint="Emit one event, advance 100 ms, then 250 ms. Next try a burst of 4 with maxSize 3: it flushes at once, without any time passing."
+      instructions="Emit one event, advance 100 ms, then 250 ms. Next try a burst of 4 with maxSize 3: it flushes at once, without any time passing."
     >
       <Toolbar label="Batcher options">
         <div className="grid gap-1">
@@ -272,9 +274,11 @@ function Explanation() {
       <h3>Control time</h3>
       <ul>
         <li>
-          <strong>Inject a scheduler.</strong> <code>createBatcher</code> takes a <code>scheduler</code>. In the app it
-          uses real timers. In tests, <code>createManualScheduler</code> only moves when you call{' '}
-          <code>advance(ms)</code>. This is what the demo uses.
+          <strong>Inject a scheduler.</strong> <code>createBatcher</code> takes a <code>scheduler</code>. In the app the
+          live dashboard passes <code>animationFrameScheduler</code> (a timer, then the next animation frame). In
+          domain tests, <code>createManualScheduler</code> only moves when you call <code>advance(ms)</code>. This is
+          what the demo uses. The live dashboard pipeline test passes <code>timeoutScheduler</code> and uses fake
+          timers instead.
         </li>
         <li>
           <strong>Fake timers.</strong> When code calls <code>setTimeout</code> directly, use{' '}
@@ -283,7 +287,7 @@ function Explanation() {
         </li>
       </ul>
       <CodeBlock
-        label="batching.test.ts (shortened)"
+        title="batching.test.ts (shortened)"
         code={`const scheduler = createManualScheduler();
 const onFlush = vi.fn();
 const b = createBatcher({ onFlush, scheduler, maxWaitMs: 100 });
@@ -344,6 +348,7 @@ export default defineLesson({
     { path: 'apps/portal/src/shared/realtime/realtime-client.test.ts', note: 'The real client tested with a fake socket and fake timers.' },
     { path: 'apps/portal/src/shared/test/fake-realtime-client.ts', note: 'FakeRealtimeClient: emit, emitSnapshot, setStatus.' },
     { path: 'packages/domain/src/batching/scheduler.ts', note: 'The Scheduler interface and the manual scheduler.' },
+    { path: 'apps/portal/src/features/live-dashboard/__tests__/live-pipeline.test.ts', note: 'A feature test: FakeRealtimeClient, timeoutScheduler and vi.useFakeTimers together.' },
   ],
   questions: [
     {

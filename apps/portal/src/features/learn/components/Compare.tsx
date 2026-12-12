@@ -3,7 +3,8 @@
  * WHY    Many lessons are "here is the problem, here is the fix". Seeing both at once is the
  *        fastest way to learn the difference.
  * TOPIC  Composition with `ReactNode` slots; responsive layout with logical properties.
- * HOW    `before` and `after` are any React nodes (a CodeBlock, a live demo, text). On small
+ * HOW    `before` and `after` are any React nodes (a CodeBlock, a live demo, text); a plain
+ *        string is shown as a CodeBlock. `beforeNote`/`afterNote` explain each side. On small
  *        screens a two-button toggle (aria-pressed) chooses which side is shown; from the `md`
  *        breakpoint both sides are always visible.
  * TRADE-OFF  Slots (`before`, `after`) instead of compound components (<Compare.Before>):
@@ -14,10 +15,16 @@
 import { Badge, Button, cn } from '@atlas/ui';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CodeBlock } from './CodeBlock.tsx';
 
 export interface CompareProps {
+  /** A React node, or a code string (shown in a CodeBlock). */
   before: ReactNode;
   after: ReactNode;
+  /** One line under the "Before" badge. */
+  beforeNote?: ReactNode;
+  /** One line under the "After" badge. */
+  afterNote?: ReactNode;
   /** Default: "Before". */
   beforeLabel?: string;
   /** Default: "After". */
@@ -36,7 +43,7 @@ export interface CompareProps {
  *   note="The node types object moved outside the component, so nodes stop remounting."
  * />
  */
-export function Compare({ before, after, beforeLabel, afterLabel, note, className }: CompareProps) {
+export function Compare({ before, after, beforeNote, afterNote, beforeLabel, afterLabel, note, className }: CompareProps) {
   const { t } = useTranslation('learn');
   const [side, setSide] = useState<'before' | 'after'>('before');
   const labels = {
@@ -65,13 +72,15 @@ export function Compare({ before, after, beforeLabel, afterLabel, note, classNam
           <Badge tone="danger" className="justify-self-start">
             {labels.before}
           </Badge>
-          {before}
+          {beforeNote ? <p className="text-xs text-muted-foreground">{beforeNote}</p> : null}
+          {typeof before === 'string' ? <CodeBlock code={before} /> : before}
         </div>
         <div className={cn('grid min-w-0 content-start gap-2', side !== 'after' && 'max-md:hidden')}>
           <Badge tone="success" className="justify-self-start">
             {labels.after}
           </Badge>
-          {after}
+          {afterNote ? <p className="text-xs text-muted-foreground">{afterNote}</p> : null}
+          {typeof after === 'string' ? <CodeBlock code={after} /> : after}
         </div>
       </div>
       {note ? <p className="text-sm text-muted-foreground">{note}</p> : null}

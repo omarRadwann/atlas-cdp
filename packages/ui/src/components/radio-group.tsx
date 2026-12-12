@@ -4,7 +4,7 @@
  * TOPIC  Radix primitives; roving tab index.
  * HOW    Only the selected radio is in the tab order; arrows move between items (roving
  *        tabindex). Radix reads the direction provider, so arrows follow RTL.
- * SEE    learn/design-system/radix-a11y
+ * SEE    learn/design-system/radix-and-accessibility
  * TRADE-OFF  Custom radios need Radix to keep native keyboard behaviour; native inputs are lighter.
  * SAY IT "In a radio group, Tab enters the group and arrow keys move the choice."
  */

@@ -17,7 +17,7 @@
 import { Badge, Button, Input, Label, Select } from '@atlas/ui';
 import { useEffect, useId, useRef, useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { Compare, DemoFrame, LogView, Prose, Toolbar } from '../_shared-2g/kit.tsx';
+import { Compare, DemoFrame, LogView, Prose, Toolbar } from '../../components/index.ts';
 
 // ---------- High-level policy: the feature owns this interface ----------
 
@@ -140,7 +140,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Inject the dependency"
-      hint="Pick an implementation and save. The feature code is identical each time. Then run the test: it injects a fake and needs no network."
+      instructions="Pick an implementation and save. The feature code is identical each time. Then run the test: it injects a fake and needs no network."
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1">
@@ -196,15 +196,23 @@ function Explanation() {
         <li>
           Features call <code>HttpClient</code> and <code>RealtimeClient</code> interfaces. Only{' '}
           <code>FetchHttpClient</code> knows about <code>fetch</code>; only <code>WebSocketRealtimeClient</code> knows
-          about <code>WebSocket</code>.
+          about <code>WebSocket</code>. Honest note: these interfaces live in the shared layer next to their main
+          implementation, not inside each feature. The direction still holds: features never import the concrete
+          class.
         </li>
         <li>
           The clients are injected by context (<code>ClientsProvider</code>). Tests inject a{' '}
           <code>FakeRealtimeClient</code> through the same door.
         </li>
         <li>
-          The pure domain package injects even time: the batcher takes a <code>Scheduler</code>, so tests advance
-          time by hand.
+          The clearest case: the pure domain package owns the <code>Scheduler</code> interface, and the portal
+          implements it with <code>setTimeout</code> and <code>requestAnimationFrame</code> in{' '}
+          <code>shared/realtime/schedulers.ts</code>. The high-level code owns the abstraction; the browser detail
+          plugs in from outside. Tests pass a manual scheduler and move time by hand.
+        </li>
+        <li>
+          The co-pilot feature owns its <code>CopilotEngine</code> interface. The UI depends on it, and the local
+          parser engine implements it.
         </li>
       </ul>
       <Compare
@@ -248,7 +256,9 @@ export default defineLesson({
     { path: 'apps/portal/src/shared/api/http-client.ts', note: 'The HttpClient interface and the fetch implementation.' },
     { path: 'apps/portal/src/shared/api/clients-context.ts', note: 'Clients are injected by context; features never create them.' },
     { path: 'apps/portal/src/shared/test/render.tsx', note: 'Tests inject a FakeRealtimeClient through the same context.' },
-    { path: 'packages/domain/src/batching/scheduler.ts', note: 'Time is injected too: the Scheduler interface.' },
+    { path: 'packages/domain/src/batching/scheduler.ts', note: 'The domain owns the Scheduler interface (and a manual one for tests).' },
+    { path: 'apps/portal/src/shared/realtime/schedulers.ts', note: 'The browser implementations of Scheduler, plugged in by the app.' },
+    { path: 'apps/portal/src/features/copilot/engine/types.ts', note: 'CopilotEngine: an interface owned by the feature that uses it.' },
   ],
   questions: [
     {
@@ -263,7 +273,7 @@ export default defineLesson({
     },
     {
       q: 'How does this make Atlas easier to test?',
-      a: 'Because features only know the HttpClient and RealtimeClient interfaces, tests can pass fakes through the same context the app uses. I do not mock modules or the global fetch. The fake realtime client lets a test emit events and change the connection status directly. And because the domain batcher takes a Scheduler, tests move time by hand and stay fast and deterministic.',
+      a: 'Because features only know the HttpClient and RealtimeClient interfaces, tests can pass fakes through the same context the app uses. No test has to vi.mock the client modules. The fake realtime client lets a test emit events and change the connection status directly. HTTP calls go to the mock back end through MSW. And because the domain batcher takes a Scheduler, tests move time by hand and stay fast and deterministic.',
       pocket: 'Inject fakes through the same door; no module mocking.',
     },
   ],

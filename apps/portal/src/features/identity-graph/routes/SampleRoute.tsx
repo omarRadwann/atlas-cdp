@@ -15,7 +15,7 @@
  * TRADE-OFF  The comparison is fair only on the same machine and browser; we show numbers,
  *        not claims, for that reason.
  * SAY IT "Same data, same layout, two renderers: the numbers show why the canvas wins at 5,000 nodes."
- * SEE    apps/portal/src/features/identity-graph/renderers/canvas/CanvasRenderer.tsx, learn/performance/canvas-vs-svg-vs-dom
+ * SEE    apps/portal/src/features/identity-graph/renderers/canvas/CanvasRenderer.tsx, learn/performance/canvas-svg-dom
  */
 import { Button, EmptyState, ErrorState, Label, Select, Skeleton, Spinner, Switch } from '@atlas/ui';
 import { useQuery } from '@tanstack/react-query';
@@ -33,11 +33,12 @@ import { NodeSearch } from '../components/NodeSearch.tsx';
 import { PerfPanel } from '../components/PerfPanel.tsx';
 import { RendererStage } from '../components/RendererStage.tsx';
 import { SegmentedControl } from '../components/SegmentedControl.tsx';
-import { useFps } from '../hooks/useFps.ts';
+import { useFps } from '@/shared/perf/useFps.ts';
 import { useForceLayout } from '../hooks/useForceLayout.ts';
 import { EMPTY_RENDER_GRAPH, fromSample } from '../model/render-graph.ts';
 import { RENDERERS, isRendererId } from '../renderers/registry.ts';
 import { RENDERER_IDS, type FocusRequest, type RendererId, type RendererStats } from '../renderers/types.ts';
+import { numberFormat } from '@/shared/lib/intl.ts';
 
 const SIZES = [500, 1000, 2000, 5000] as const;
 
@@ -140,7 +141,7 @@ function SamplePage() {
   }
 
   const cut = query.data !== undefined && query.data.nodes.length > graph.nodes.length;
-  const number = new Intl.NumberFormat(i18n.language);
+  const number = numberFormat(i18n.language);
 
   return (
     <div className="grid gap-3">

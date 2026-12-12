@@ -3,7 +3,7 @@
  * WHY    The shared smoke test only proves the demos render. These prove the buttons do something real.
  * TOPIC  Testing: user-event against demos that wrap real libraries (MSW, axe-core, Testing Library).
  * SAY IT "A demo that wraps a real library should have one test that uses it."
- * SEE    apps/portal/src/features/learn/lessons/_shared-2g/lessons-2g.test.tsx
+ * SEE    apps/portal/src/features/learn/__tests__/lessons-2g.test.tsx
  */
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

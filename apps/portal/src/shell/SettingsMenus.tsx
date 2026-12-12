@@ -84,15 +84,12 @@ export function LanguageSwitcher() {
   const language = useAppSelector((state) => state.preferences.language);
   const next = language === 'en' ? 'ar' : 'en';
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      onClick={() => dispatch(setLanguage(next))}
-      aria-label={t('shell.language')}
-      lang={next}
-    >
+    <Button variant="ghost" size="sm" onClick={() => dispatch(setLanguage(next))}>
+      {/* WHY sr-only text, not aria-label: the name must contain the visible word (WCAG 2.5.3).
+          lang sits on the visible word only, so each part is read in its own language. */}
       <Languages aria-hidden />
-      {next === 'ar' ? 'العربية' : 'English'}
+      <span className="sr-only">{t('shell.language')}: </span>
+      <span lang={next}>{next === 'ar' ? 'العربية' : 'English'}</span>
     </Button>
   );
 }

@@ -44,6 +44,7 @@ import { fromIdentityGraph } from '../model/render-graph.ts';
 import { isRendererId } from '../renderers/registry.ts';
 import { RENDERER_IDS, type FocusRequest, type RendererId } from '../renderers/types.ts';
 import { useExplorerStore } from '../store.ts';
+import { dateTimeFormat } from '@/shared/lib/intl.ts';
 
 const DEFAULT_DEPTH = 4;
 
@@ -176,7 +177,7 @@ export function Component() {
         ];
       })
       .sort((a, b) => b.confidence - a.confidence);
-    const dateFormat = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' });
+    const dateFormat = dateTimeFormat(i18n.language, { dateStyle: 'medium' });
     const facts =
       selectedNode.kind === 'person'
         ? [

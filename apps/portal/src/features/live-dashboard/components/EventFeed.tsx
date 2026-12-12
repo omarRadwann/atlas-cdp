@@ -23,6 +23,8 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { Inbox, Pause, Play } from 'lucide-react';
 import { useRef, useState, type UIEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { customerPath } from '@/features/customers/index.ts';
 import { useRenderCount } from '../hooks/useLivePipeline.ts';
 import { useLiveValue } from '../hooks/useLiveValue.ts';
 import { getFormatters } from '../lib/format.ts';
@@ -50,7 +52,15 @@ function FeedRow({ event, language }: { event: LiveEvent; language: string }) {
       <time dateTime={event.occurredAt} className="w-20 shrink-0 tabular-nums text-muted-foreground">
         {f.timeWithSeconds.format(event.at)}
       </time>
-      <span className="w-28 shrink-0 truncate font-medium">{t(`eventType.${event.type}`)}</span>
+      {/* Cross-link: the event opens its customer's 360 page. The hidden text makes each link's
+          name unique ("Purchase, customer cus_000042"), and starts with the visible words. */}
+      <Link
+        to={customerPath(event.customerId)}
+        className="w-28 shrink-0 truncate font-medium text-primary underline-offset-4 hover:underline"
+      >
+        {t(`eventType.${event.type}`)}
+        <span className="sr-only">{t('feed.customer', { id: event.customerId })}</span>
+      </Link>
       <Badge tone="outline" className="shrink-0">
         {t(`channel.${event.channel}`)}
       </Badge>
@@ -114,9 +124,11 @@ export function EventFeed({ naive, className }: { naive: boolean; className?: st
       </CardHeader>
       <CardContent className="relative">
         {/* Announced politely when the count changes; empty when not paused. */}
-        <div aria-live="polite" className="absolute inset-x-0 top-2 z-10 flex justify-center">
+        {/* PITFALL: this full-width strip sits over the first rows. Without pointer-events-none it
+            swallows clicks on the row links below it; only the pill itself takes clicks. */}
+        <div aria-live="polite" className="pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center">
           {frozen ? (
-            <Button size="sm" className="rounded-full shadow-md" onClick={resume}>
+            <Button size="sm" className="pointer-events-auto rounded-full shadow-md" onClick={resume}>
               {t('feed.newEvents', { value: f.integer.format(newCount) })}
             </Button>
           ) : null}

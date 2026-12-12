@@ -15,6 +15,7 @@ import { Play } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNodeLabels } from '../hooks/useNodeLabels.ts';
 import { useEditorStore } from '../store.ts';
+import { numberFormat } from '@/shared/lib/intl.ts';
 
 const STATUS_TONE = { running: 'primary', succeeded: 'success', failed: 'danger' } as const;
 
@@ -26,7 +27,7 @@ export function RunPanel() {
   const { t, i18n } = useTranslation('pipelines');
   const run = useEditorStore((s) => s.run);
   const labels = useNodeLabels();
-  const number = new Intl.NumberFormat(i18n.language);
+  const number = numberFormat(i18n.language);
 
   if (!run) return <EmptyState icon={<Play />} title={t('run.emptyTitle')} description={t('run.emptyDescription')} />;
 

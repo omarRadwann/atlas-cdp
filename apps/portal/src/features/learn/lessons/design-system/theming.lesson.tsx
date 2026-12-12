@@ -4,7 +4,9 @@
  *        at run time and derives the palette, and it must keep text readable (WCAG AA).
  * TOPIC  Design system: theming with CSS variables; `color-mix()`; WCAG contrast ratio.
  * HOW    The demo calls the REAL `applyBrandColor(color, element)` from @atlas/ui on a LOCAL preview
- *        element (never on <html>, so the app around the lesson keeps its brand). It shows the
+ *        element (never on <html>, so the app around the lesson keeps its brand). The preview
+ *        re-declares the role variables, because `var()` in a custom property resolves where it is
+ *        declared (on :root), not where it is used. It shows the
  *        contrast ratios computed by `contrastRatio` and AA pass/fail. The preview is a memoised
  *        component with a RenderCounter: changing the brand does not re-render it at all.
  * TRADE-OFF  Derived shades (color-mix) are approximate; a designer-made palette per brand looks
@@ -28,6 +30,23 @@ const PRESETS = [
 ] as const;
 
 /**
+ * PITFALL: tokens.css declares the roles (`--primary: var(--brand)`, the `--brand-50` shades...) on
+ * :root, and a `var()` inside a custom property is resolved on the element that declares it.
+ * Children inherit the finished colour, so a new `--brand` on this box alone would change nothing.
+ * A scoped theme must re-declare the roles on the scope element. These arbitrary-property classes
+ * copy the formulas from tokens.css (light, plus the two shades that differ in dark mode).
+ * On <html>, which is what the app does, no re-declaring is needed.
+ */
+const SCOPED_ROLES = [
+  '[--primary:var(--brand)] [--primary-foreground:var(--brand-foreground)] [--ring:var(--brand)]',
+  '[--brand-50:color-mix(in_oklch,var(--brand)_8%,white)] [--brand-100:color-mix(in_oklch,var(--brand)_16%,white)]',
+  '[--brand-200:color-mix(in_oklch,var(--brand)_32%,white)] [--brand-700:color-mix(in_oklch,var(--brand)_80%,black)]',
+  '[--brand-900:color-mix(in_oklch,var(--brand)_50%,black)]',
+  'dark:[--brand-50:color-mix(in_oklch,var(--brand)_18%,#0b1120)] dark:[--brand-900:color-mix(in_oklch,var(--brand)_30%,white)]',
+  '[--primary-soft:var(--brand-50)] [--primary-soft-foreground:var(--brand-900)]',
+].join(' ');
+
+/**
  * The themed preview. Memoised and prop-stable: it never re-renders when the brand changes,
  * because the brand reaches it through a CSS variable, not through React.
  */
@@ -35,7 +54,7 @@ const BrandPreview = memo(function BrandPreview({ ref }: { ref: Ref<HTMLDivEleme
   return (
     <div
       ref={ref}
-      className="grid gap-3 rounded-lg border bg-background p-4 text-foreground"
+      className={`grid gap-3 rounded-lg border bg-background p-4 text-foreground ${SCOPED_ROLES}`}
       data-testid="brand-preview"
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -181,7 +200,7 @@ function Explanation() {
         WCAG AA asks for a contrast ratio of at least <strong>4.5:1</strong> for normal text and <strong>3:1</strong>{' '}
         for large text and UI shapes. The ratio comes from the <em>relative luminance</em> of the two colours:{' '}
         <code>(L1 + 0.05) / (L2 + 0.05)</code>. Customers pick any colour, so the code picks black or white text for the
-        brand background, whichever has more contrast.
+        brand background: white or a near-black slate (<code>#0f172a</code>), whichever has more contrast.
       </p>
       <Callout tone="pitfall">
         A customer colour can still fail where it is used as <em>text</em> (links, <code>text-primary</code>). A
@@ -189,9 +208,13 @@ function Explanation() {
       </Callout>
       <h3>Scoped themes</h3>
       <p>
-        Because variables inherit, <code>applyBrandColor(color, element)</code> themes only that subtree. The demo uses
-        this to preview a brand without changing the app around it. The same trick powers a &ldquo;preview your
-        brand&rdquo; screen in a settings page.
+        <code>applyBrandColor(color, element)</code> can set <code>--brand</code> on any element, and variables
+        inherit. But there is a catch: <code>--primary: var(--brand)</code> is declared on <code>:root</code>, and a{' '}
+        <code>var()</code> inside a custom property is resolved on the element that declares it. Children inherit the
+        finished colour, not the formula. So a scoped theme must also re-declare the roles on the scope element. The
+        demo&apos;s preview does that with a few arbitrary-property classes, which lets it show a brand without
+        changing the app around it. The app itself sets <code>--brand</code> on <code>&lt;html&gt;</code>, where the
+        roles live, so it needs no extra step.
       </p>
     </>
   );

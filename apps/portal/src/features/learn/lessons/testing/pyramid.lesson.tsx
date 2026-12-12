@@ -14,7 +14,7 @@
 import { Badge, Button } from '@atlas/ui';
 import { useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, Prose, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, Prose, Stat, Toolbar } from '../../components/index.ts';
 
 type Level = 'unit' | 'component' | 'integration' | 'e2e';
 
@@ -139,7 +139,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Pick the right level"
-      hint="For each scenario, choose the cheapest level that can still catch the bug. You get a reason after each choice."
+      instructions="For each scenario, choose the cheapest level that can still catch the bug. You get a reason after each choice."
     >
       <Toolbar label="Score">
         <Stat label="Answered" value={`${String(answered)} / ${String(SCENARIOS.length)}`} />
@@ -226,7 +226,7 @@ function Explanation() {
         runs every package, and each project has its own environment and setup file.
       </p>
       <CodeBlock
-        label="vitest.config.ts (root)"
+        title="vitest.config.ts (root)"
         code={`export default defineConfig({
   test: {
     projects: ['packages/domain', 'packages/mock-server', 'packages/ui', 'apps/portal'],
@@ -271,6 +271,7 @@ export default defineLesson({
     { path: 'packages/domain/src/history/history.test.ts', note: 'A unit test of pure code: no DOM, no network.' },
     { path: 'apps/portal/src/shared/test/render.tsx', note: 'renderWithProviders: the integration level (real providers, mocked network).' },
     { path: 'apps/portal/e2e/smoke.spec.ts', note: 'The end-to-end level: real browser, production build.' },
+    { path: 'apps/portal/e2e/pipelines.spec.ts', note: 'Scenario s4 for real: build a pipeline, save, reload and see it again.' },
     { path: 'docs/ARCHITECTURE.md', note: 'Section 12: the pyramid table for Atlas.' },
   ],
   questions: [

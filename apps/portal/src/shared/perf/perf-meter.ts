@@ -1,6 +1,7 @@
 /**
  * WHAT   `createPerfMeter`: measures frames per second, long frames and React renders of
- *        the dashboard widgets, so batched and naive mode can be compared with real numbers.
+ *        widgets, so batched and naive mode (live dashboard) or DOM and canvas (identity graph)
+ *        can be compared with real numbers.
  * WHY    "Batching is faster" is a claim. The meter turns it into something the reader can
  *        see: switch to naive mode at 300 events/s and watch FPS fall and renders climb.
  * TOPIC  Measuring UI performance in the browser: `requestAnimationFrame` timing,
@@ -15,7 +16,8 @@
  *        Profiler gives exact render times but its `onRender` does not run in production
  *        builds, and the hosted site is a production build.
  * SAY IT "Measure frames with rAF and count commits in effects; never measure with state that itself re-renders."
- * SEE    apps/portal/src/features/live-dashboard/components/PerfMeter.tsx, learn/performance/profiling
+ * SEE    apps/portal/src/features/live-dashboard/components/PerfMeter.tsx, apps/portal/src/shared/perf/useFps.ts,
+ *        learn/performance/profiling
  */
 
 /** A long frame: longer than 50 ms (the browser could not paint for 3+ frames at 60 Hz). */

@@ -187,8 +187,9 @@ function Explanation() {
       </p>
       <p>
         In the <strong>commit phase</strong> React applies that list to the DOM in one go. Then it runs layout effects (
-        <code>useLayoutEffect</code>, before the browser paints), lets the browser paint, and then runs passive effects
-        (<code>useEffect</code>).
+        <code>useLayoutEffect</code>, before the browser paints). Passive effects (<code>useEffect</code>) run later,
+        usually after the browser has painted. One exception: when the update came from a discrete event such as a
+        click, React 18 and later flush the passive effects before paint, so their result shows on the same frame.
       </p>
       <h3>Why the split matters</h3>
       <ul>
@@ -214,7 +215,7 @@ Parent() -> ShowsCount() -> StaticText()   // 2. call components, diff the resul
 apply DOM changes          // 3. only the nodes that differ
 useLayoutEffect callbacks  // 4. before paint: measure layout here
 browser paints
-useEffect callbacks        // 5. after paint: subscriptions, fetches, logging`}
+useEffect callbacks        // 5. usually after paint: subscriptions, fetches, logging`}
       />
       <Callout tone="pitfall">
         Side effects in the render body (writing to a ref, a global, or calling an API) can run more than once or for a
@@ -263,7 +264,7 @@ export default defineLesson({
     },
     {
       q: 'When do you use useLayoutEffect instead of useEffect?',
-      a: 'useLayoutEffect runs after DOM changes but before the browser paints, so it can measure layout (sizes, positions) and adjust it without a visible flicker. useEffect runs after paint and does not block it, so it is the default for subscriptions, fetching and logging. Layout effects block painting, so keep them short.',
+      a: 'useLayoutEffect runs after DOM changes but before the browser paints, so it can measure layout (sizes, positions) and adjust it without a visible flicker. useEffect usually runs after paint and does not block it, so it is the default for subscriptions, fetching and logging. Layout effects block painting, so keep them short. Also, layout effects do not run during server rendering.',
       pocket: 'Layout effect: measure before paint. Effect: everything else, after paint.',
     },
   ],

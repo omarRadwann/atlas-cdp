@@ -4,8 +4,9 @@
  *        chain token -> Tailwind theme -> utility class explains how theming works without a rebuild.
  * TOPIC  Design system: semantic tokens; CSS custom properties and inheritance; `@theme inline`.
  * HOW    The demo has a local "preview" box. A switch adds the `dark` class to that box only, and
- *        two inputs override `--brand` and `--radius-md` on that box only. After each change an
- *        effect reads the RESOLVED values with getComputedStyle, so you see the cascade at work.
+ *        two inputs override `--brand` and `--radius-md` on that box only. A second switch
+ *        re-declares `--primary` on the box, to show that `var()` is resolved where it is declared.
+ *        After each change an effect reads the RESOLVED values with getComputedStyle.
  * TRADE-OFF  Semantic tokens add one level of naming between a colour and its use; in return a
  *        theme or brand is one place to change.
  * SAY IT "Components use semantic tokens; a theme only redefines the tokens, so nothing is rebuilt."
@@ -30,6 +31,7 @@ type Watched = (typeof WATCHED)[number];
 
 function Demo() {
   const [dark, setDark] = useState(false);
+  const [redeclare, setRedeclare] = useState(false);
   const [brand, setBrand] = useState('#4f46e5');
   const [radius, setRadius] = useState(8);
   const [resolved, setResolved] = useState<Partial<Record<Watched, string>>>({});
@@ -45,15 +47,28 @@ function Demo() {
     const next: Partial<Record<Watched, string>> = {};
     for (const name of WATCHED) next[name] = style.getPropertyValue(name).trim() || '(not set)';
     setResolved(next);
-  }, [dark, brand, radius]);
+  }, [dark, brand, radius, redeclare]);
 
   // Inline custom properties: TypeScript's CSSProperties does not know "--brand", so we widen the type.
-  const localTokens = { '--brand': brand, '--radius-md': `${radius / 16}rem` } as CSSProperties;
+  // PITFALL: `:root { --primary: var(--brand) }` is resolved ON :root. Children inherit the finished
+  // colour, not the formula, so a new --brand on this box alone does not change --primary here.
+  // Re-declaring the role on the box makes it resolve against the box's own --brand.
+  const localTokens = {
+    '--brand': brand,
+    '--radius-md': `${radius / 16}rem`,
+    ...(redeclare ? { '--primary': 'var(--brand)', '--ring': 'var(--brand)' } : {}),
+  } as CSSProperties;
 
   return (
     <div className="grid gap-4">
       <div className="flex flex-wrap items-end gap-4">
         <LabeledSwitch label="Dark theme (this box only)" checked={dark} onCheckedChange={setDark} />
+        <LabeledSwitch
+          label="Re-declare --primary on the box"
+          checked={redeclare}
+          onCheckedChange={setRedeclare}
+          hint="Off: --primary keeps the value computed on :root."
+        />
         <div className="grid gap-1">
           <Label htmlFor={brandId}>--brand</Label>
           <input
@@ -120,9 +135,11 @@ function Demo() {
         </tbody>
       </table>
       <Callout tone="tip">
-        Notice that <code>--primary</code> follows the brand you pick, because it is defined as{' '}
-        <code>var(--brand)</code>. Turning on dark changes <code>--background</code> but not the brand. Variables are
-        inherited, so setting them on one element themes only that subtree.
+        Pick a brand colour with the switch off: <code>--brand</code> changes in the box, but <code>--primary</code>{' '}
+        does not. A variable that uses <code>var()</code> is resolved on the element that declares it, here{' '}
+        <code>:root</code>, and children inherit the finished colour. Turn the switch on and <code>--primary</code>{' '}
+        follows, because the role is now declared on the box. This is why Atlas sets <code>--brand</code> on{' '}
+        <code>&lt;html&gt;</code>. Turning on dark changes <code>--background</code> but not the brand.
       </Callout>
     </div>
   );

@@ -32,6 +32,7 @@ import { useHttpClient } from '@/shared/api/clients-context.ts';
 import { createSegment, deleteSegment, segmentDetailQuery, segmentKeys, segmentListQuery } from '../api.ts';
 import { DeleteDialog } from '../components/dialogs.tsx';
 import { useLocale } from '../hooks/useFieldCatalog.ts';
+import { dateTimeFormat, numberFormat } from '@/shared/lib/intl.ts';
 
 const TEMP_PREFIX = 'seg_tmp_';
 const STATUS_TONE = { active: 'success', draft: 'neutral', archived: 'outline' } as const;
@@ -119,8 +120,8 @@ export function Component() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: segmentKeys.lists() }),
   });
 
-  const numberFormat = new Intl.NumberFormat(i18n.language);
-  const dateFormat = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' });
+  const countFormat = numberFormat(i18n.language);
+  const dateFormat = dateTimeFormat(i18n.language, { dateStyle: 'medium' });
   const prefetch = (id: string) => {
     void queryClient.query(segmentDetailQuery(http, id)).catch(noop);
   };
@@ -191,7 +192,7 @@ export function Component() {
                     {segment.size === null ? (
                       <span className="text-muted-foreground">{t('list.sizeUnknown')}</span>
                     ) : (
-                      numberFormat.format(segment.size)
+                      countFormat.format(segment.size)
                     )}
                   </td>
                   <td className="p-3">{segment.owner}</td>

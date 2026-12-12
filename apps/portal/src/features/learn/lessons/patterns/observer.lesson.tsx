@@ -1,8 +1,8 @@
 /**
- * WHAT   Lesson: the Observer (pub/sub) pattern, read with `useSyncExternalStore`.
+ * WHAT   Lesson: the Observer pattern (and how it differs from pub/sub), read with `useSyncExternalStore`.
  * WHY    Realtime updates, Redux and Zustand are all observers under the hood. Interviewers ask
  *        "how would you build a store?" and "how do you avoid memory leaks with subscriptions?"
- * TOPIC  Observer pattern; `useSyncExternalStore`; unsubscribe in cleanup.
+ * TOPIC  Observer pattern; Observer vs publish/subscribe; `useSyncExternalStore`; unsubscribe in cleanup.
  * HOW    A tiny store has `subscribe(listener) => unsubscribe`, `getSnapshot()` and `emit()`.
  *        Subscriber widgets are added and removed at run time. A clean widget unsubscribes in its
  *        effect cleanup. A leaky widget forgets to, so after you remove it, it still receives
@@ -16,7 +16,7 @@
 import { Badge, Button } from '@atlas/ui';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, LogView, Prose, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, LogView, Prose, Stat, Toolbar } from '../../components/index.ts';
 
 // ---- A tiny observable store ---------------------------------------------------------------
 
@@ -170,7 +170,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Subscribers coming and going"
-      hint="Add two clean widgets and emit. Remove one and emit again. Then add a leaky widget, remove it, and emit: it still receives messages and the count stays up."
+      instructions="Add two clean widgets and emit. Remove one and emit again. Then add a leaky widget, remove it, and emit: it still receives messages and the count stays up."
     >
       <Toolbar label="Subscribers">
         <Button size="sm" variant="secondary" onClick={() => add('clean')}>
@@ -222,15 +222,23 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        The <strong>Observer pattern</strong> (also called pub/sub) lets one thing publish and many things listen,
-        without the publisher knowing who they are. The contract is small: <code>subscribe(listener)</code> returns an{' '}
-        <code>unsubscribe</code> function.
+        In the <strong>Observer pattern</strong>, one object (the subject) keeps a list of listeners and calls them
+        when it changes. The subject does not know what the listeners do. The contract is small:{' '}
+        <code>subscribe(listener)</code> returns an <code>unsubscribe</code> function. The demo store is a subject.
+      </p>
+      <p>
+        <strong>Publish/subscribe</strong> is a close cousin, but not the same thing. In pub/sub, publishers and
+        subscribers do not know each other at all. Both talk to a middle part (a broker or an event bus) through named
+        topics, and delivery is often asynchronous or across a network. In Observer, the listeners subscribe to the
+        subject itself.
       </p>
       <h3>How Atlas uses it</h3>
       <ul>
         <li>
-          <code>RealtimeClient.subscribe(topic, listener)</code> returns an <code>Unsubscribe</code>. The first
-          listener of a topic tells the server to send it; the last one tells it to stop.
+          <code>RealtimeClient.subscribe(topic, listener)</code> returns an <code>Unsubscribe</code>. This is pub/sub:
+          the server is the broker and topics are the channels. The first listener of a topic tells the server to send
+          it; the last one tells it to stop. Inside the client, each topic keeps a set of listeners, which is plain
+          Observer.
         </li>
         <li>
           <code>useRealtimeStatus</code> reads the connection status with <code>useSyncExternalStore</code>, so React
@@ -260,7 +268,7 @@ function Explanation() {
 useEffect(() => store.subscribe(onChange), []);`}
       />
       <CodeBlock
-        label="The whole pattern in a few lines"
+        title="The whole pattern in a few lines"
         code={`const listeners = new Set<() => void>();
 const subscribe = (l: () => void) => {
   listeners.add(l);
@@ -279,7 +287,7 @@ const emit = () => listeners.forEach((l) => l());`}
 export default defineLesson({
   id: 'patterns/observer',
   track: 'patterns',
-  title: 'Observer pattern (pub/sub and useSyncExternalStore)',
+  title: 'Observer pattern (vs pub/sub, with useSyncExternalStore)',
   summary: 'Build a tiny store, read it with useSyncExternalStore, and see how a missing unsubscribe leaks.',
   sayIt: 'Observer is subscribe and unsubscribe; the leak is the subscribe that nobody cleans up.',
   order: 40,
@@ -295,6 +303,11 @@ export default defineLesson({
       q: 'How would you explain the Observer pattern in a React app?',
       a: 'A subject keeps a set of listeners. Anyone can subscribe and gets back an unsubscribe function. When something changes, the subject calls every listener. The subject does not know who they are, so sender and receivers stay decoupled. In React I read such a store with useSyncExternalStore.',
       pocket: 'Subject keeps listeners; subscribe returns unsubscribe; emit calls them all.',
+    },
+    {
+      q: 'Are Observer and pub/sub the same thing?',
+      a: 'They are related but not the same. In Observer, listeners subscribe directly to the subject, and the subject calls them, usually at once. In pub/sub, publishers and subscribers do not know each other; they share a broker and named topics. Pub/sub is often asynchronous and can cross a network. The Atlas realtime client is pub/sub with the server as the broker, and each topic inside the client is a small Observer.',
+      pocket: 'Observer: listen to the subject. Pub/sub: both sides talk to a broker by topic.',
     },
     {
       q: 'Why use useSyncExternalStore instead of useState plus useEffect?',

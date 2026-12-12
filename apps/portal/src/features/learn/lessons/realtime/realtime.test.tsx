@@ -5,7 +5,7 @@
  * HOW    Each test renders one demo bare, clicks like a user and checks a visible number or message.
  * TRADE-OFF  Timer-based demos use short real waits instead of fake timers, to keep the tests simple.
  * SAY IT "Test the rule the lesson teaches, not the layout."
- * SEE    apps/portal/src/features/learn/lessons/_shared-2g/lessons-2g.test.tsx
+ * SEE    apps/portal/src/features/learn/__tests__/lessons-2g.test.tsx
  */
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

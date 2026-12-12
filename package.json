@@ -18,7 +18,8 @@
     "test:e2e": "pnpm --filter @atlas/portal test:e2e",
     "storybook": "pnpm --filter @atlas/ui storybook",
     "build-storybook": "pnpm --filter @atlas/ui build-storybook",
-    "analyze": "pnpm --filter @atlas/portal analyze"
+    "analyze": "pnpm --filter @atlas/portal analyze",
+    "size": "pnpm --filter @atlas/portal size"
   },
   "devDependencies": {
     "@atlas/config": "workspace:*",

@@ -12,7 +12,7 @@
  *        Local-time days would need the user's time zone on the server.
  * SAY IT "The rule tree is a tiny language, and evaluateSegment is its interpreter."
  * SEE    packages/domain/src/segments/evaluate.test.ts, packages/mock-server/src/segments/estimate.ts,
- *        learn/patterns/interpreter
+ *        learn/patterns/visitor
  */
 import { assertNever } from '../core/assert-never.ts';
 import type { Customer, CustomerEvent } from '../entities/customer.ts';

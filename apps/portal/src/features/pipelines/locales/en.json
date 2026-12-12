@@ -333,7 +333,6 @@
     "rowsOut": "Out"
   },
   "conflict": {
-    "close": "Close",
     "title": "Someone else saved this pipeline",
     "description": "A newer version exists on the server. Load it (your unsaved changes are lost), or keep your changes and overwrite it.",
     "theirs": "Load the newer version",
@@ -388,6 +387,10 @@
     "emptyTitle": "No pipelines yet",
     "emptyDescription": "Create one to wire sources to destinations.",
     "counts": "Nodes: {{nodes}}, connections: {{edges}}",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "fromSegment": {
+      "name": "Feed: {{segment}}",
+      "description": "A starter pipeline whose last node writes to the segment \"{{segment}}\". You can change every node afterwards."
+    }
   }
 }

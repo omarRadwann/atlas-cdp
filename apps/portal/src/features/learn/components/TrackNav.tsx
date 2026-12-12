@@ -51,6 +51,13 @@ export function TrackNav() {
         >
           {t('hub.home')}
         </NavLink>
+        <NavLink
+          to="/learn/topics"
+          className="rounded-md px-2 py-1 text-sm font-semibold hover:bg-muted aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary-soft-foreground"
+          onClick={() => setOpen(false)}
+        >
+          {t('topics.title')}
+        </NavLink>
         {TRACKS.map((track) => {
           const lessons = lessonsByTrack(track);
           if (lessons.length === 0) return null;

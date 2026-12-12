@@ -58,8 +58,10 @@ const zoom = useViewportStore((s) => Math.round(s.transform[2] * 10) / 10);
 const size = useViewportStore(useShallow((s) => ({ width: s.width, height: s.height })));`}
       />
       <p>
-        React Flow 13 splits its state into several small stores (viewport, nodes, edges, connection, selection). A
-        component re-renders only when the value its selector returns changes, so return the smallest value you need.
+        React Flow 13 splits its state into several small stores (viewport, nodes, edges, connection, selection, plus
+        an options store for settings), each with its own hook such as <code>useViewportStore</code>. A component
+        re-renders only when the value its selector returns changes, so return the smallest value you need.{' '}
+        <code>useShallow</code> here is the one exported by <code>@xyflow/react</code>.
       </p>
       <h3>4. Only render what is visible</h3>
       <p>

@@ -9,14 +9,15 @@
  * TRADE-OFF  URL state is text, so every value must be parsed and validated. It is also visible
  *        to the user, so it must never hold secrets.
  * SAY IT "The URL is state the user can share: parse it with a schema, and treat bad values as defaults."
- * SEE    apps/portal/src/app/router.tsx, docs/ARCHITECTURE.md, learn/state/server-vs-client-state
+ * SEE    apps/portal/src/features/customers/hooks/useCustomerListState.ts, apps/portal/src/app/router.tsx,
+ *        docs/ARCHITECTURE.md, learn/state/server-vs-client-state
  */
 /* eslint-disable react-refresh/only-export-components -- a lesson file exports a lesson object by design; HMR does a full reload here. */
 import { Badge, Button, Input, Label, Select } from '@atlas/ui';
 import { useState, type SubmitEvent } from 'react';
 import { z } from 'zod';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, LogView, Prose, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, LogView, Prose, Toolbar } from '../../components/index.ts';
 
 const CITIES = ['all', 'Cairo', 'Alexandria', 'Giza'] as const;
 type City = (typeof CITIES)[number];
@@ -128,7 +129,7 @@ function Demo() {
   return (
     <DemoFrame
       title="A simulated address bar"
-      hint="Type a bad value such as page=abc or city=Mars and press Go: it falls back to the default. Use the filters, then Back and Forward. The real browser URL is not changed."
+      instructions="Type a bad value such as page=abc or city=Mars and press Go: it falls back to the default. Use the filters, then Back and Forward. The real browser URL is not changed."
     >
       <form className="flex flex-wrap items-end gap-2" onSubmit={submitAddress} aria-label="Simulated address bar">
         <div className="grid min-w-64 flex-1 gap-1">
@@ -209,19 +210,20 @@ function Explanation() {
       <h3>How Atlas uses it</h3>
       <ul>
         <li>
-          The Customers list (stage 2A) reads its filters with <code>useSearchParams</code> from React Router and
-          writes them back when the user changes a filter.
+          The Customers list reads its filters with <code>useSearchParams</code> from React Router in{' '}
+          <code>useCustomerListState</code>. Each field is parsed on its own with a fallback, and any filter change
+          resets the page to 1.
         </li>
         <li>
           The filters become part of the TanStack Query key, so each filter set has its own cache entry.
         </li>
         <li>
-          Typing in a search box uses <strong>replace</strong> (no new history entry per key). Choosing a city or a
-          page uses <strong>push</strong>, so Back returns to the earlier view.
+          Typing in a search box uses <strong>replace</strong> (no new history entry per key), and the Customers
+          search also debounces the write. Paging uses <strong>push</strong>, so Back returns to the earlier view.
         </li>
       </ul>
       <CodeBlock
-        label="Parse with a schema; bad values become defaults"
+        title="Parse with a schema; bad values become defaults"
         code={`const schema = z.object({
   q: z.string().trim().max(24).catch(''),
   city: z.enum(['all', 'Cairo', 'Alexandria', 'Giza']).catch('all'),
@@ -261,7 +263,8 @@ export default defineLesson({
   sourceLinks: [
     { path: 'apps/portal/src/app/router.tsx', note: 'The real routes that the URL state belongs to.' },
     { path: 'docs/ARCHITECTURE.md', note: 'Section 6: URL state is the home of search, page and filters.' },
-    { path: 'apps/portal/src/features/customers/', note: 'Planned (2A): a hook that reads and writes the customer filters with useSearchParams.' },
+    { path: 'apps/portal/src/features/customers/hooks/useCustomerListState.ts', note: 'The hook that reads and writes the customer filters with useSearchParams.' },
+    { path: 'apps/portal/src/features/customers/components/CustomerFilters.tsx', note: 'The search box: a debounced write to the URL with replace.' },
   ],
   questions: [
     {

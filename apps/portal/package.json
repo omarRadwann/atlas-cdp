@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "analyze": "vite build --mode analyze",
+    "size": "node scripts/check-bundle.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test:e2e": "playwright test"
   },

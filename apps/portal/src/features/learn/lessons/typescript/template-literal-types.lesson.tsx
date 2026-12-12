@@ -208,7 +208,9 @@ RouteParams<'/customers/:id/events/:eventId'> // 'id' | 'eventId'`}
       <p>
         Combine it with a mapped type and a function can demand exactly the right params:{' '}
         <code>buildPath(&apos;/customers/:id&apos;, {'{ id }'})</code> compiles, and a missing or extra key does not.
-        React Router uses the same technique for its typed <code>href</code> helpers.
+        React Router uses the same technique: its <code>PathParam</code> type parses a path pattern, so{' '}
+        <code>generatePath(&apos;/customers/:id&apos;, &#123; id &#125;)</code> knows that <code>id</code> is
+        required.
       </p>
       <Callout tone="info">
         Atlas uses one in <code>features/learn/types.ts</code>:{' '}
@@ -264,7 +266,7 @@ export default defineLesson({
     },
     {
       q: 'What are the limits of template literal types?',
-      a: 'Cross products grow very fast, and TypeScript stops at 100,000 union members. Recursive string types have a depth limit and can make the editor slow. Error messages for a wrong string are often long and hard to read. They also check only literal strings: a value typed as plain `string` is not checked against a pattern. So I use them for small fixed sets and validate runtime strings with a function or a schema.',
+      a: 'Cross products grow very fast, and TypeScript stops at 100,000 union members. Recursive string types have a depth limit and can make the editor slow. Error messages for a wrong string are often long and hard to read. They only help with strings known at compile time: a value typed as plain `string`, such as user input, cannot be proven to match a pattern, so the compiler rejects it until you check it at runtime. So I use them for small fixed sets and validate runtime strings with a function or a schema.',
       pocket: 'Big unions explode, recursion is slow, and plain string values are not checked.',
     },
   ],

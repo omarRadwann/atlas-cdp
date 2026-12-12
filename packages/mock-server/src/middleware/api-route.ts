@@ -12,7 +12,7 @@
  * TRADE-OFF  Wrapping hides the order of steps a little; in return every endpoint gets the
  *        same rules and a new rule is added in one place.
  * SAY IT "Cross-cutting concerns like latency and auth live in one middleware, not in every handler."
- * SEE    packages/mock-server/src/session/handlers.ts, learn/patterns/decorator
+ * SEE    packages/mock-server/src/session/handlers.ts
  */
 import { hasPermission, type Permission, type Session } from '@atlas/domain';
 import {

@@ -8,7 +8,8 @@
  * TRADE-OFF  Debounce adds delay even for a single change. Throttle would update during a
  *        burst, but would still send requests while the user is typing.
  * SAY IT "The effect cleanup cancels the previous timer; that IS the debounce."
- * SEE    apps/portal/src/features/segments/hooks/useAudienceEstimate.ts, learn/performance/debounce-throttle
+ * SEE    apps/portal/src/features/segments/hooks/useAudienceEstimate.ts, apps/portal/src/shared/hooks/useDebouncedCallback.ts,
+ *        learn/performance/debounce-throttle-cancel
  */
 import { useEffect, useState } from 'react';
 

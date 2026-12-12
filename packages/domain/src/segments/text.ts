@@ -10,7 +10,7 @@
  * TRADE-OFF  Phrases are in the domain, not in the i18n files, so the server and the
  *        co-pilot can describe a segment without React. The cost: two languages hard-coded here.
  * SAY IT "A mapped type over the operator map makes the phrase table complete by construction."
- * SEE    packages/domain/src/segments/visitor.ts, packages/domain/src/segments/text.test.ts
+ * SEE    packages/domain/src/segments/visitor.ts, packages/domain/src/segments/text-query.test.ts
  */
 import { findField, type SegmentFieldDef } from './fields.ts';
 import type { FieldType, Locale, OperatorFor, SegmentCondition, SegmentNode, ValueFor } from './types.ts';
@@ -72,9 +72,9 @@ const EN: PhraseTable = {
     isFalse: () => 'is no',
   },
   event: {
-    atLeast: (v: number, h) => `at least ${h.num(v)} times`,
-    atMost: (v: number, h) => `at most ${h.num(v)} times`,
-    exactly: (v: number, h) => `exactly ${h.num(v)} times`,
+    atLeast: (v: number, h) => `at least ${h.num(v)} ${v === 1 ? 'time' : 'times'}`,
+    atMost: (v: number, h) => `at most ${h.num(v)} ${v === 1 ? 'time' : 'times'}`,
+    exactly: (v: number, h) => `exactly ${h.num(v)} ${v === 1 ? 'time' : 'times'}`,
   },
 };
 

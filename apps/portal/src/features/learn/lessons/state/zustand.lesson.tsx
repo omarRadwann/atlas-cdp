@@ -17,7 +17,7 @@ import { createStore, useStore, type StoreApi } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
 import { useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, Prose, RenderCounter, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, Prose, RenderCounter, Toolbar } from '../../components/index.ts';
 
 interface PairState {
   readonly a: number;
@@ -78,7 +78,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Who re-renders when the store changes?"
-      hint="Press Increment A a few times. In 'Select one field', only Component A re-renders. Switch to 'Select the whole store' and press again: both re-render."
+      instructions="Press Increment A a few times. In 'Select one field', only Component A re-renders. Switch to 'Select the whole store' and press again: both re-render."
     >
       <Toolbar label="Selection mode">
         {(Object.keys(MODE_LABEL) as Mode[]).map((m) => (
@@ -118,11 +118,17 @@ function Explanation() {
       <h3>How Atlas uses it</h3>
       <ul>
         <li>
-          <strong>Pipelines (stage 2D)</strong>: nodes, edges and the undo stack change on every drag. A selector
-          per node keeps the other nodes still.
+          <strong>Pipelines</strong>: nodes, edges and the undo stack change on every drag. One store per open
+          editor (a vanilla store passed by context), and small selectors, so dragging a node does not re-render the
+          side panel.
         </li>
         <li>
-          <strong>Live dashboard (stage 2E)</strong>: batched socket events update many numbers each second.
+          <strong>Segment builder</strong>: each rule row selects only its own node of the rule tree, so typing in
+          one rule does not re-render the others.
+        </li>
+        <li>
+          <strong>Live dashboard</strong>: batched socket events update mutable ring buffers in place. The store then
+          bumps one <code>version</code> number with a single <code>set</code>, and views select that number.
         </li>
         <li>
           The undo stack comes from <code>createHistory</code> in <code>@atlas/domain</code>; the store only holds the
@@ -145,7 +151,7 @@ function Explanation() {
 }`}
       />
       <CodeBlock
-        label="Selecting several fields: wrap the selector in useShallow"
+        title="Selecting several fields: wrap the selector in useShallow"
         code={`// Without useShallow, { a, b } is a new object every time, so it always "changes".
 const { a, b } = useBoardStore(useShallow((s) => ({ a: s.a, b: s.b })));`}
       />
@@ -174,8 +180,9 @@ export default defineLesson({
   sourceLinks: [
     { path: 'docs/ARCHITECTURE.md', note: 'Section 6: Zustand is the home of feature interactive state.' },
     { path: 'packages/domain/src/history/history.ts', note: 'The undo engine a Zustand feature store calls.' },
-    { path: 'apps/portal/src/features/pipelines/store.ts', note: 'Planned (2D): canvas nodes, edges and history in one store.' },
-    { path: 'apps/portal/src/features/live-dashboard/store.ts', note: 'Planned (2E): batched live metrics with selectors.' },
+    { path: 'apps/portal/src/features/pipelines/store.ts', note: 'Canvas nodes, edges and history in one store per editor.' },
+    { path: 'apps/portal/src/features/segments/store.ts', note: 'The rule tree store: one store per editor, a selector per row.' },
+    { path: 'apps/portal/src/features/live-dashboard/store.ts', note: 'Ring buffers mutated in place, plus a version number views select.' },
   ],
   questions: [
     {

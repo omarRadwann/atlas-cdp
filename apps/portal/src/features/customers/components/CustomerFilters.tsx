@@ -14,7 +14,7 @@
  * TRADE-OFF  Adjusting state during render is unusual-looking code; an effect would be more
  *        familiar but renders once with the wrong value and then again.
  * SAY IT "Local state for the keystrokes, URL state for the truth, and a debounce between them."
- * SEE    apps/portal/src/features/customers/hooks/useCustomerListState.ts, learn/react-internals/refs-and-effects
+ * SEE    apps/portal/src/features/customers/hooks/useCustomerListState.ts, learn/react-internals/refs-and-effect-cleanup
  */
 import { CUSTOMER_TIERS, type CustomerTier } from '@atlas/domain';
 import { Button, Input, Label, Select, Spinner } from '@atlas/ui';
@@ -25,7 +25,7 @@ import { useTranslation } from 'react-i18next';
 import { useHttpClient } from '@/shared/api/clients-context.ts';
 import { customerFacetsQuery } from '../api.ts';
 import type { CustomerListState, ListView, UpdateOptions } from '../hooks/useCustomerListState.ts';
-import { useDebouncedCallback } from '../hooks/useDebouncedCallback.ts';
+import { useDebouncedCallback } from '@/shared/hooks/useDebouncedCallback.ts';
 
 const SEARCH_DEBOUNCE_MS = 300;
 const ALL = 'all';

@@ -10,14 +10,16 @@
  * TRADE-OFF  Last write wins is simplest but loses data. Optimistic concurrency never loses data but asks
  *        the user to decide. A merge asks less often but only works when the changes do not collide.
  * SAY IT "Send the version you loaded; if the server has a newer one, answer 409 and let the user choose."
- * SEE    packages/domain/src/core/api-error.ts, learn/state/optimistic-updates, learn/realtime/ordering-and-gaps
+ * SEE    packages/domain/src/core/api-error.ts, packages/mock-server/src/segments/handlers.ts,
+ *        apps/portal/src/features/segments/hooks/useAutosave.ts, apps/portal/src/features/pipelines/hooks/useAutosave.ts,
+ *        learn/state/optimistic-updates, learn/realtime/ordering-and-gaps
  */
 /* eslint-disable react-refresh/only-export-components -- a lesson file exports a lesson object by design; HMR does a full reload here. */
 import { apiErrorMessage, type ApiError } from '@atlas/domain';
 import { Badge, Button, Input, Label, Select } from '@atlas/ui';
 import { useReducer } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, LogView, Prose, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, LogView, Prose, Stat, Toolbar } from '../../components/index.ts';
 
 type Strategy = 'lww' | 'optimistic' | 'merge';
 type TabId = 'A' | 'B';
@@ -82,7 +84,7 @@ const STRATEGIES: readonly { readonly value: Strategy; readonly label: string }[
   { value: 'merge', label: 'Field-level merge' },
 ];
 
-/** The 409 body, as the app's own ApiError type. The mock server for segments will answer like this (planned 2C). */
+/** The 409 body, as the app's own ApiError type. The mock server's segment and pipeline PUT handlers answer with this code. */
 const CONFLICT_ERROR: ApiError = {
   kind: 'http',
   status: 409,
@@ -306,7 +308,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Two editors, one segment (simulated server)"
-      hint="Edit the name in Tab A and in Tab B without reloading. Save A, then save B. Change the strategy and try again."
+      instructions="Edit the name in Tab A and in Tab B without reloading. Save A, then save B. Change the strategy and try again."
     >
       <div className="grid max-w-sm gap-1">
         <Label htmlFor="conflict-strategy">Conflict strategy</Label>
@@ -384,6 +386,15 @@ function Explanation() {
         In Atlas the error becomes an <code>ApiError</code> of kind <code>http</code> with status 409, so the UI can switch
         on it.
       </p>
+      <h3>In Atlas</h3>
+      <p>
+        The segment builder and the pipeline editor both autosave a moment after you stop editing. Each save sends the
+        version the draft started from. The mock server compares it with the stored version and answers 409 with the
+        code <code>version_conflict</code> when it is stale. Then autosave pauses and a dialog asks: keep mine (take the
+        server&apos;s version number and save on top of it) or take theirs (load the server copy). The 409 body holds
+        only the error code and a message, so the client fetches the latest copy itself. Both mocks also have a
+        &quot;simulate a teammate edit&quot; endpoint, so you can cause a real 409 without a second browser.
+      </p>
       <h3>When this is not enough</h3>
       <p>
         If many people must edit the same text at the same time, such as in a shared document, asking people to choose is
@@ -409,7 +420,7 @@ function Explanation() {
 });`}
       />
       <CodeBlock
-        label="Client side: turn the 409 into a choice"
+        title="Client side: turn the 409 into a choice"
         code={`try {
   await saveSegment({ ...draft, version: loaded.version });
 } catch (e) {
@@ -433,8 +444,11 @@ export default defineLesson({
   demo: Demo,
   sourceLinks: [
     { path: 'packages/domain/src/core/api-error.ts', note: 'ApiError: an http error with status 409 is how a conflict reaches the UI.' },
-    { path: 'packages/mock-server/src/segments/handlers.ts', note: 'Planned (2C): PUT with a version returns 409 when it is stale.' },
-    { path: 'apps/portal/src/features/pipelines/store.ts', note: 'Planned (2D): autosave of the pipeline sends the version it loaded.' },
+    { path: 'packages/mock-server/src/segments/handlers.ts', note: 'PUT with a version returns 409 version_conflict when it is stale; simulate-edit causes one on purpose.' },
+    { path: 'packages/mock-server/src/segments/store.ts', note: 'updateSegment: the version compare-and-set on the server side.' },
+    { path: 'apps/portal/src/features/segments/hooks/useAutosave.ts', note: 'Debounced autosave; a 409 pauses it and asks keep mine or take theirs.' },
+    { path: 'apps/portal/src/features/pipelines/hooks/useAutosave.ts', note: 'Pipeline autosave sends baseVersion and turns a 409 into the conflict dialog.' },
+    { path: 'apps/portal/src/features/pipelines/components/ConflictDialog.tsx', note: 'The pipeline editor\'s keep mine / take theirs dialog.' },
   ],
   questions: [
     {

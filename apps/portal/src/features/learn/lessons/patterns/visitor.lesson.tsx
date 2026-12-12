@@ -8,17 +8,19 @@
  *        `default` branch calls `assertNever`, so adding a new node kind fails the build until
  *        every walker handles it. Edit a value or pick a customer and all three outputs change.
  * TRADE-OFF  Adding a new walker is easy (one function). Adding a new node kind touches every
- *        walker. That is the opposite of classic OOP, where the cost is reversed. TypeScript
+ *        walker. With methods on node classes the costs are the other way round. TypeScript
  *        helps by pointing at each walker you forgot.
+ *        Classic Visitor uses double dispatch (`node.accept(visitor)`); a `switch` on `kind` does
+ *        the same job in TypeScript. Atlas's real `foldSegment` keeps a visitor OBJECT as well.
  * SAY IT "The tree is data and each interpreter is one function; assertNever makes sure none forgets a case."
- * SEE    packages/domain/src/core/assert-never.ts, learn/patterns/composite
+ * SEE    packages/domain/src/segments/visitor.ts, packages/domain/src/core/assert-never.ts, learn/patterns/composite
  */
 /* eslint-disable react-refresh/only-export-components -- a lesson file exports a lesson object by design; HMR does a full reload here. */
 import { assertNever } from '@atlas/domain';
 import { Badge, Input, Label, Select } from '@atlas/ui';
 import { useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, Prose } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, Prose } from '../../components/index.ts';
 
 // ---- The tree (data) -----------------------------------------------------------------------
 
@@ -95,7 +97,7 @@ function toText(node: RuleNode): string {
 
 function quote(value: string | number): string {
   // PITFALL: never paste raw user text into a query. Doubling the quote is the minimum;
-  // a real query builder should use parameters.
+  // a real query builder uses parameters (Atlas's segmentToQuery returns { sql, params }).
   return typeof value === 'number' ? String(value) : `'${value.replaceAll("'", "''")}'`;
 }
 
@@ -155,7 +157,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Three walkers, one tree"
-      hint="Change a value or pick another customer. evaluate, toText and toQuery all walk the same tree and answer at once."
+      instructions="Change a value or pick another customer. evaluate, toText and toQuery all walk the same tree and answer at once."
     >
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="grid gap-1">
@@ -193,8 +195,8 @@ function Demo() {
           evaluate(tree, customer) =
           <Badge tone={matches ? 'success' : 'danger'}>{matches ? 'match' : 'no match'}</Badge>
         </div>
-        <CodeBlock label="toText(tree)" code={toText(tree)} />
-        <CodeBlock label="toQuery(tree) (simulated query text, not run anywhere)" code={toQuery(tree)} />
+        <CodeBlock title="toText(tree)" code={toText(tree)} />
+        <CodeBlock title="toQuery(tree) (simulated query text, not run anywhere)" code={toQuery(tree)} />
       </div>
     </DemoFrame>
   );
@@ -204,23 +206,40 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        The <strong>Visitor</strong> idea keeps the structure (the tree) separate from the operations on it. The
-        tree is plain data. Each operation is a function that walks it. In TypeScript, a{' '}
-        <code>switch</code> on a discriminated union is the simplest visitor, and also an <em>interpreter</em>: the
-        tree is a small program and each function runs it in its own way.
+        The <strong>Visitor</strong> pattern keeps the structure (the tree) separate from the operations on it. You
+        can add a new operation without changing the node types.
+      </p>
+      <p>
+        <strong>Classic form: double dispatch.</strong> In Java or C#, each node class has{' '}
+        <code>accept(visitor)</code>, and a visitor has one method per node class (<code>visitGroup</code>,{' '}
+        <code>visitCondition</code>). Calling <code>node.accept(v)</code> picks the method by the node&apos;s real
+        class; inside, <code>v.visitGroup(this)</code> picks the method by the visitor&apos;s real class. Two calls,
+        two choices: that is double dispatch. It exists because those languages choose a method by only one object.
+      </p>
+      <p>
+        <strong>TypeScript form.</strong> A discriminated union already tells us the kind at run time, so a{' '}
+        <code>switch</code> on <code>node.kind</code> replaces <code>accept</code>. A walker like this is also an{' '}
+        <em>interpreter</em>: the tree is a small program, and each function runs it in its own way.
       </p>
       <h3>How Atlas uses it</h3>
       <ul>
         <li>
-          Segments (planned, Stage 2C) have three walkers over one tree: <code>evaluateSegment</code> (does this
-          customer match?), <code>segmentToText</code> (a sentence for people) and <code>segmentToQuery</code> (a
-          query string).
+          <code>foldSegment</code> in <code>segments/visitor.ts</code> takes a <code>SegmentVisitor&lt;R&gt;</code>{' '}
+          object with one method per node kind (<code>condition</code> and <code>group</code>). It writes the
+          recursion once and passes each group the results of its children.
         </li>
         <li>
-          Each walker ends its <code>switch</code> with <code>assertNever</code> from <code>@atlas/domain</code>. A new
-          node kind then fails the build in all three places.
+          <code>segmentToText</code> (a sentence) and <code>segmentToQuery</code> (SQL text plus parameters) are two
+          visitors given to <code>foldSegment</code>.
         </li>
-        <li>The tree does not know about any walker, so adding a fourth one needs no change to the tree types.</li>
+        <li>
+          <code>evaluateSegment</code> (does this customer match?) is an interpreter with its own walk, because AND
+          must stop at the first false. A fold always visits every node.
+        </li>
+        <li>
+          The inner <code>switch</code> statements over field types and operators end with <code>assertNever</code>{' '}
+          from <code>@atlas/domain</code>, so a new operator fails the build where it is not handled.
+        </li>
       </ul>
       <Compare
         beforeNote="Methods on the node classes. Every new operation edits every node class, and the data is mixed with SQL and text code."
@@ -244,15 +263,17 @@ class Group {
 }`}
       />
       <CodeBlock
-        label="assertNever (packages/domain/src/core/assert-never.ts)"
+        title="assertNever (packages/domain/src/core/assert-never.ts)"
         code={`export function assertNever(value: never, message = 'Unexpected value'): never {
   throw new Error(\`\${message}: \${JSON.stringify(value)}\`);
 }`}
       />
       <p>
-        <strong>Pitfall:</strong> a walker that leaves out <code>default</code> compiles quietly when someone adds a
-        node kind, because the function just returns <code>undefined</code> for it. Always end with{' '}
-        <code>assertNever</code>.
+        <strong>Pitfall:</strong> without <code>default</code>, TypeScript only complains when the function must
+        return a value (&quot;not all code paths return a value&quot;). A <code>switch</code> that only runs side
+        effects, or a function whose return type allows <code>undefined</code>, compiles quietly when someone adds a
+        node kind. Ending with <code>assertNever</code> gives an error at the exact switch, and a clear throw if bad
+        data arrives at run time.
       </p>
     </Prose>
   );
@@ -268,15 +289,22 @@ export default defineLesson({
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'packages/domain/src/core/assert-never.ts', note: 'assertNever: the exhaustive-switch helper every walker ends with.' },
-    { path: 'packages/domain/src/segments/', note: 'Planned (2C): evaluateSegment, segmentToText and segmentToQuery.' },
-    { path: 'docs/ARCHITECTURE.md', note: 'Section 8: Visitor / interpreter row.' },
+    { path: 'packages/domain/src/segments/visitor.ts', note: 'foldSegment and SegmentVisitor: one method per node kind, the walk written once.' },
+    { path: 'packages/domain/src/segments/text.ts', note: 'segmentToText: a visitor that turns the tree into a sentence.' },
+    { path: 'packages/domain/src/segments/query.ts', note: 'segmentToQuery: a visitor that builds SQL text with parameters.' },
+    { path: 'packages/domain/src/segments/evaluate.ts', note: 'evaluateSegment: an interpreter with its own short-circuit walk.' },
+    { path: 'packages/domain/src/core/assert-never.ts', note: 'assertNever: the exhaustive-switch helper.' },
   ],
   questions: [
     {
       q: 'What is the Visitor pattern, and how would you do it in TypeScript?',
-      a: 'Visitor separates operations from the data structure they work on. In classic OOP you add an accept method to each node. In TypeScript I use a discriminated union and one function per operation, with a switch on the kind field. The tree stays plain data and each operation is easy to read, test and add.',
-      pocket: 'Tree as data; each operation is a function with a switch on kind.',
+      a: 'Visitor separates operations from the data structure they work on, so a new operation does not change the node types. In classic OOP each node has an accept method and the visitor has one method per node class. In TypeScript I use a discriminated union and a switch on the kind field, or a visitor object with one method per kind. Atlas does the second: foldSegment walks the tree and calls the visitor. The tree stays plain data and each operation is easy to test.',
+      pocket: 'Tree as data; each operation is a visitor or a switch on kind.',
+    },
+    {
+      q: 'What is double dispatch, and why does the classic Visitor need it?',
+      a: 'Double dispatch means the method that runs depends on two objects: the node and the visitor. Languages like Java choose a method by only one object, the one before the dot. So node.accept(visitor) first picks by the node class, and then visitor.visitGroup(this) picks by the visitor class. In TypeScript the kind field already tells us the node type, so one switch does the same job.',
+      pocket: 'Two calls pick the method by node type and by visitor type.',
     },
     {
       q: 'What does assertNever do and why use it?',

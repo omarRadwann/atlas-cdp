@@ -13,6 +13,7 @@
 import { Button } from '@atlas/ui';
 import { Network } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { identityPath } from '@/features/identity-graph/index.ts';
 import { Link } from 'react-router';
 import { useHasPermission } from '@/app/store/hooks.ts';
 import { useCustomer } from '../../hooks/useCustomer.ts';
@@ -47,7 +48,7 @@ export function ProfileHeader({ customerId }: { customerId: string }) {
         {canSeeGraph ? (
           <Button asChild variant="outline" size="sm" className="ms-auto">
             {/* The identity-graph feature owns this route; we only link to it. */}
-            <Link to={`/identity/${customer.id}`}>
+            <Link to={identityPath(customer.id)}>
               <Network aria-hidden />
               {t('profile.identityGraph')}
             </Link>

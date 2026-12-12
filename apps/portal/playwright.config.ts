@@ -14,6 +14,11 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
+  // WHY a cap: every test runs the whole app plus the in-browser mock back end (with 150-600 ms of
+  // fake latency). Too many at once makes them slow and flaky, not faster.
+  workers: process.env.CI ? 2 : 4,
+  // Pages load lazy chunks and wait for mock latency; 10 s is enough and still fails fast on a hang.
+  expect: { timeout: 10_000 },
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: 'http://localhost:4173/atlas-cdp/',

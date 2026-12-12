@@ -6,7 +6,10 @@
  * HOW    - `server.listen` patches fetch; an unhandled request fails the test (no silent network).
  *        - Mock latency is set to 0 so tests are fast and deterministic.
  *        - After each test: unmount, reset handler overrides, flags, settings and storage.
- *        - jsdom lacks matchMedia, ResizeObserver, scrollTo and pointer capture; small stubs fill in.
+ *        - `findBy*` waits up to 4 s (not the 1 s default): the full app lazy-loads route and lesson
+ *          chunks, and when the whole suite runs in parallel the first import can take over a second.
+ *        - jsdom lacks matchMedia, ResizeObserver, DOMMatrixReadOnly, scrollTo and pointer capture;
+ *          small stubs fill in (React Flow needs DOMMatrixReadOnly in every canvas test).
  * SEE    packages/mock-server/src/node.ts, apps/portal/src/shared/test/render.tsx
  * TRADE-OFF  Global setup is invisible inside each test file; this header documents what it does.
  * SAY IT "Reset all shared state after each test, or tests depend on their order."
@@ -14,10 +17,13 @@
 import '@testing-library/jest-dom/vitest';
 import { resetFlags, resetSettings } from '@atlas/mock-server';
 import { server } from '@atlas/mock-server/node';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 
 const NO_LATENCY = { latencyMinMs: 0, latencyMaxMs: 0 };
+
+// WHY: a slow first import under full-suite load is not a bug; a real hang still fails after 4 s.
+configure({ asyncUtilTimeout: 4000 });
 
 beforeAll(() => {
   resetSettings(NO_LATENCY);
@@ -59,3 +65,13 @@ window.scrollTo = () => undefined;
 Element.prototype.scrollIntoView = () => {};
 Element.prototype.hasPointerCapture = () => false;
 Element.prototype.releasePointerCapture = () => {};
+// React Flow reads the viewport transform through DOMMatrixReadOnly, which jsdom lacks.
+// An identity-matrix stub is enough because jsdom never lays anything out.
+if (!('DOMMatrixReadOnly' in globalThis)) {
+  class DOMMatrixReadOnlyStub {
+    readonly m22 = 1;
+    readonly a = 1;
+    readonly d = 1;
+  }
+  Object.defineProperty(globalThis, 'DOMMatrixReadOnly', { value: DOMMatrixReadOnlyStub, configurable: true });
+}

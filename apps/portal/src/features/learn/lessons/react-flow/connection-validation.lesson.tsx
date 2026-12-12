@@ -87,6 +87,14 @@ export default defineLesson({
       path: 'apps/portal/src/features/learn/lessons/react-flow/demos/ConnectionValidationDemo.tsx',
       note: 'isValidConnection and the keyboard path sharing one rule.',
     },
+    {
+      path: 'packages/domain/src/pipelines/validate.ts',
+      note: 'The real pipeline rule: checkConnection returns Result<void, ConnectionRejection> (port types, duplicates, cycles).',
+    },
+    {
+      path: 'apps/portal/src/features/pipelines/model/connection.ts',
+      note: 'Maps a React Flow Connection to the domain rule and turns each rejection reason into a translated message.',
+    },
   ],
   questions: [
     {

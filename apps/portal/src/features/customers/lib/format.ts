@@ -8,8 +8,10 @@
  *        object afterwards. Dates are stored in UTC and shown in the user's zone by `Intl`.
  * TRADE-OFF  A module-level cache lives for the whole session; with two languages it is tiny.
  * SAY IT "Create Intl formatters once per locale; never inside a cell renderer."
- * SEE    apps/portal/src/features/customers/components/customer-columns.tsx
+ *        The Intl objects themselves come from the shared cache in shared/lib/intl.ts.
+ * SEE    apps/portal/src/features/customers/components/CustomerGrid.tsx, apps/portal/src/shared/lib/intl.ts
  */
+import { dateTimeFormat, numberFormat } from '@/shared/lib/intl.ts';
 
 export interface Formatters {
   number: (value: number) => string;
@@ -27,10 +29,10 @@ const cache = new Map<string, Formatters>();
 export function formatters(language: string): Formatters {
   const cached = cache.get(language);
   if (cached) return cached;
-  const number = new Intl.NumberFormat(language);
-  const money = new Intl.NumberFormat(language, { style: 'currency', currency: 'AED', maximumFractionDigits: 0 });
-  const date = new Intl.DateTimeFormat(language, { dateStyle: 'medium' });
-  const dateTime = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' });
+  const number = numberFormat(language);
+  const money = numberFormat(language, { style: 'currency', currency: 'AED', maximumFractionDigits: 0 });
+  const date = dateTimeFormat(language, { dateStyle: 'medium' });
+  const dateTime = dateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' });
   const result: Formatters = {
     number: (value) => number.format(value),
     money: (value) => money.format(value),

@@ -14,7 +14,7 @@
  *        re-renders the page; the components below are light, and the canvas only redraws
  *        once per animation frame anyway.
  * SAY IT "The worker owns the physics; React only receives positions, tagged with a run id."
- * SEE    apps/portal/src/features/identity-graph/worker/layout-client.ts, learn/performance/workers
+ * SEE    apps/portal/src/features/identity-graph/worker/layout-client.ts, learn/performance/web-workers
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RenderGraph } from '../model/render-graph.ts';

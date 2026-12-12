@@ -17,7 +17,7 @@
  * TRADE-OFF  A canvas loses the DOM's free accessibility, text selection and CSS. We add a
  *        keyboard model and a live region by hand (see CanvasRenderer.tsx).
  * SAY IT "Cull what is off screen, batch by style, and only draw detail when it is readable."
- * SEE    apps/portal/src/features/identity-graph/renderers/canvas/camera.ts, learn/performance/canvas-vs-svg-vs-dom
+ * SEE    apps/portal/src/features/identity-graph/renderers/canvas/camera.ts, learn/performance/canvas-svg-dom
  */
 import type { IdentityNodeType } from '@atlas/domain/identity-graph';
 import { NODE_STYLE, WEAK_LINK, type NodeShape } from '../../model/node-style.ts';

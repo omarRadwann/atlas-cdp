@@ -11,7 +11,7 @@
  * TRADE-OFF  Index-based links are fast but fragile: if you reorder `nodes`, every link
  *        breaks. We always rebuild links together with nodes, never edit them separately.
  * SAY IT "Both renderers read one index-based graph plus a typed array of positions."
- * SEE    apps/portal/src/features/identity-graph/renderers/types.ts, learn/performance/canvas-vs-svg-vs-dom
+ * SEE    apps/portal/src/features/identity-graph/renderers/types.ts, learn/performance/canvas-svg-dom
  */
 import type { GraphSample, IdentityGraph, IdentityNodeType, MatchSource } from '@atlas/domain/identity-graph';
 import { nodeTypeOf } from '@atlas/domain/identity-graph';

@@ -20,7 +20,7 @@
  *        hand-built pipeline (tens of nodes); a 10,000-node graph would need incremental checks.
  * SAY IT "Validate a connection before it exists, using the same pure function on the client and the server."
  * SEE    packages/domain/src/graph/graph.ts, apps/portal/src/features/pipelines/model/connection.ts,
- *        learn/react-flow/validation
+ *        learn/react-flow/connection-validation
  */
 import { err, ok, type Result } from '../core/result.ts';
 import { buildAdjacency, topologicalSort, wouldCreateCycle } from '../graph/graph.ts';

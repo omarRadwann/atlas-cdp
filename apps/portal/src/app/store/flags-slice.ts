@@ -6,7 +6,7 @@
  *        (optimistic), and flips it back if the server refuses (e.g. 403 for non-admins).
  * TRADE-OFF  Optimistic updates feel instant but need a rollback path and can flicker on failure.
  * SAY IT "Apply the change now, remember the old value, and roll back if the server says no."
- * SEE    apps/portal/src/app/guards/RequireFlag.tsx, learn/state/optimistic-updates
+ * SEE    apps/portal/src/app/guards/guards.tsx, learn/state/optimistic-updates
  */
 import { createSlice } from '@reduxjs/toolkit';
 import { FeatureFlagListSchema, FeatureFlagSchema, type FeatureFlag, type FlagKey } from '@atlas/domain';

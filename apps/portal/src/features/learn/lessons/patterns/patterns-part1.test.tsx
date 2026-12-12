@@ -6,7 +6,7 @@
  * HOW    Import each lesson's demo, click like a user, and read the visible result.
  * TRADE-OFF  Text-based assertions are a little brittle; they match the strings in the demos.
  * SAY IT "Test what the reader sees: click, then read the result."
- * SEE    apps/portal/src/features/learn/lessons/_shared-2g/lessons-2g.test.tsx
+ * SEE    apps/portal/src/features/learn/__tests__/lessons-2g.test.tsx
  */
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

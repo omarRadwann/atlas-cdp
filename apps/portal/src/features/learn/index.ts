@@ -5,6 +5,7 @@
  *        internals, advanced TypeScript, React Flow, design systems, SOLID, patterns.
  * HOW    learn               layout (track sidebar + Outlet), lazy
  *          index             home: search, progress, all tracks
+ *          topics            topics map: job-description line -> screens, files, lessons
  *          :track/:slug      one lesson (the lesson id is "<track>/<slug>")
  *        Every route uses React Router's `lazy`, so Learn is its own chunk.
  * TRADE-OFF  Two URL segments instead of one encoded id keep URLs readable; the price is that
@@ -29,6 +30,8 @@ export const feature = defineFeature({
       lazy: () => import('./pages/LearnLayout.tsx'),
       children: [
         { index: true, lazy: () => import('./pages/LearnHomePage.tsx') },
+        // WHY before :track/:slug: a static segment always wins, but listing it first reads clearly.
+        { path: 'topics', lazy: () => import('./pages/TopicsMapPage.tsx') },
         { path: ':track/:slug', lazy: () => import('./pages/LessonPage.tsx') },
       ],
     },

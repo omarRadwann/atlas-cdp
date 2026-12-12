@@ -1,5 +1,5 @@
 # WHAT   Continuous integration: type check, lint, unit/component tests, build, Playwright.
-# TOPIC  CI with GitHub Actions and pnpm.
+# TOPIC  CI with GitHub Actions and pnpm; a bundle size budget.
 # HOW    Runs on every push and pull request. Playwright installs Chromium only.
 name: CI
 
@@ -27,6 +27,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+      # Fails if the first page load grows past its budget or a heavy library leaks into it.
+      - run: pnpm --filter @atlas/portal size
       - run: pnpm --filter @atlas/portal exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - uses: actions/upload-artifact@v7

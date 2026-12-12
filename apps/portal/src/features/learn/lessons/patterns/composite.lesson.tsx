@@ -8,15 +8,16 @@
  *        A recursive component renders the tree. Buttons add a rule or a nested group; updates
  *        build new objects along the path and never change the old tree.
  * TRADE-OFF  Recursion is elegant, but a very deep tree can overflow the stack and is hard to read in
- *        the UI. Atlas caps depth in the segment builder (planned in 2C).
+ *        the UI. Atlas caps the segment tree at 4 group levels (`MAX_GROUP_DEPTH` in tree.ts).
  * SAY IT "Composite means a group and a leaf share one type, so recursion handles every depth."
- * SEE    packages/domain/src/history/history.ts, learn/patterns/visitor
+ * SEE    packages/domain/src/segments/types.ts, packages/domain/src/segments/tree.ts,
+ *        apps/portal/src/features/segments/components/RuleGroupEditor.tsx, learn/patterns/visitor
  */
 /* eslint-disable react-refresh/only-export-components -- a lesson file exports a lesson object by design; HMR does a full reload here. */
 import { Badge, Button } from '@atlas/ui';
 import { useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, Prose, Stat } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, Prose, Stat } from '../../components/index.ts';
 
 // ---- The composite: one union for leaves and groups ----------------------------------------
 
@@ -168,7 +169,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Grow a rule tree"
-      hint="Add rules and nested groups, then watch the numbers. The same count and depth functions answer for a lone rule and for the whole tree."
+      instructions="Add rules and nested groups, then watch the numbers. The same count and depth functions answer for a lone rule and for the whole tree."
     >
       <div aria-live="polite" className="flex flex-wrap gap-2">
         <Stat label="count(root)" value={count(tree)} />
@@ -191,11 +192,25 @@ function Explanation() {
         The <strong>Composite pattern</strong> builds a tree where a container and a single item share one type. A
         caller can treat both the same way: ask a node for something and, if it is a group, it asks its children.
       </p>
+      <p>
+        In classic OOP, the leaf class and the group class implement one interface, for example{' '}
+        <code>count()</code>, and the group&apos;s version loops over its children. In TypeScript we often write the
+        same idea data-first: a discriminated union for the nodes, and plain recursive functions over it.
+      </p>
       <h3>How Atlas uses it</h3>
       <ul>
         <li>
-          The segment rule tree (planned in <code>packages/domain/src/segments</code>, Stage 2C) is a group that holds
-          rules or more groups, joined by AND or OR.
+          The segment rule tree in <code>packages/domain/src/segments/types.ts</code>: a <code>SegmentGroup</code>{' '}
+          has an AND/OR <code>op</code>, a <code>not</code> flag and <code>children</code>, and each child is a
+          condition or another group.
+        </li>
+        <li>
+          <code>tree.ts</code> has recursive helpers such as <code>countConditions</code> and{' '}
+          <code>groupDepth</code>, and immutable edits that copy only the path to the change. It also caps the tree:
+          at most 4 group levels and 40 conditions.
+        </li>
+        <li>
+          <code>RuleGroupEditor</code> is a recursive component: for each child it renders a condition row or itself.
         </li>
         <li>
           <code>combineCommands</code> in <code>domain/history/history.ts</code> builds one command from two. The
@@ -222,7 +237,7 @@ const count = (n: RuleNode): number =>
     : n.children.reduce((s, c) => s + count(c), 0);`}
       />
       <CodeBlock
-        label="Immutable update: copy the path to the changed group, share everything else"
+        title="Immutable update: copy the path to the changed group, share everything else"
         code={`function updateGroup(group, groupId, change) {
   if (group.id === groupId) return change(group);
   return { ...group, children: group.children.map((c) =>
@@ -247,9 +262,13 @@ export default defineLesson({
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
+    { path: 'packages/domain/src/segments/types.ts', note: 'SegmentNode = SegmentGroup | SegmentCondition: the composite tree.' },
+    { path: 'packages/domain/src/segments/tree.ts', note: 'Recursive helpers, immutable path edits and the depth limit.' },
+    {
+      path: 'apps/portal/src/features/segments/components/RuleGroupEditor.tsx',
+      note: 'The recursive component: a group renders condition rows and nested groups.',
+    },
     { path: 'packages/domain/src/history/history.ts', note: 'combineCommands: a command made of two commands is still a command.' },
-    { path: 'packages/domain/src/segments/', note: 'Planned (2C): the segment rule tree (group or condition).' },
-    { path: 'apps/portal/src/features/segments/', note: 'Planned (2C): the recursive rule builder component.' },
   ],
   questions: [
     {

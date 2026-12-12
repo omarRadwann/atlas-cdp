@@ -13,6 +13,7 @@
  * SAY IT "Every node type has a colour AND a shape or icon, so the graph works without colour."
  * SEE    apps/portal/src/features/identity-graph/renderers/canvas/draw.ts, learn/design-system/tokens
  */
+import { numberFormat } from '@/shared/lib/intl.ts';
 import type { IdentityNodeType } from '@atlas/domain/identity-graph';
 import { CreditCard, Cookie, Mail, Phone, Smartphone, User, type LucideIcon } from 'lucide-react';
 
@@ -59,12 +60,6 @@ export const WEAK_LINK = 0.6;
  * @example formatConfidence(0.92, 'ar') // '٩٢٪'
  */
 export function formatConfidence(confidence: number, language: string): string {
-  let format = percentFormats.get(language);
-  if (!format) {
-    // WHY a cache: creating an Intl formatter is slow; a graph can have hundreds of edge labels.
-    format = new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 0 });
-    percentFormats.set(language, format);
-  }
-  return format.format(confidence);
+  // WHY the shared cache: creating an Intl formatter is slow; a graph can have hundreds of edge labels.
+  return numberFormat(language, { style: 'percent', maximumFractionDigits: 0 }).format(confidence);
 }
-const percentFormats = new Map<string, Intl.NumberFormat>();

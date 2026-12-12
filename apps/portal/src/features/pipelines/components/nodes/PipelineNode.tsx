@@ -18,7 +18,7 @@
  *        in both languages, like a diagram. Only the text inside the node follows the page
  *        direction (`dir`), so Arabic labels align right.
  * SAY IT "One generic custom node reads the kind's spec; handles are the ports and their ids are the port ids."
- * SEE    apps/portal/src/features/pipelines/registry/presentation.ts, learn/react-flow/custom-nodes
+ * SEE    apps/portal/src/features/pipelines/registry/presentation.ts, learn/react-flow/custom-nodes-and-handles
  */
 import { getNodeKindSpec, type InputPortSpec, type OutputPortSpec, type PortType } from '@atlas/domain/pipelines';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
@@ -30,6 +30,7 @@ import type { PipelineFlowNode } from '../../model/flow-types.ts';
 import { CATEGORY_ACCENT, KIND_ICONS, PORT_CLASS } from '../../registry/presentation.ts';
 import { useEditorStore } from '../../store.ts';
 import { useValidation } from '../../hooks/useValidation.ts';
+import { numberFormat } from '@/shared/lib/intl.ts';
 
 /** Vertical position of handle `index` out of `count`, as a CSS percentage. */
 function handleTop(index: number, count: number): string {
@@ -50,7 +51,7 @@ function PipelineNodeView({ id, data, selected, isConnectable }: NodeProps<Pipel
   const run = useEditorStore((s) => s.run?.nodes[id]);
   const issues = useValidation().byNode.get(id);
   const hasError = issues?.some((issue) => issue.severity === 'error') ?? false;
-  const number = new Intl.NumberFormat(i18n.language);
+  const number = numberFormat(i18n.language);
   const typeName = (types: readonly PortType[]) => (types.length > 0 ? types.map((type) => t(`ports.${type}`)).join(' / ') : t('ports.any'));
 
   return (
@@ -94,6 +95,9 @@ function PipelineNodeView({ id, data, selected, isConnectable }: NodeProps<Pipel
           isConnectable={isConnectable}
           style={{ top: handleTop(index, spec.inputs.length) }}
           className={cn('size-3! border-2! border-surface!', 'bg-muted-foreground!')}
+          // WHY role="img": a plain div may not carry aria-label (axe: aria-prohibited-attr). The port is
+          // a pointer target only (the keyboard path is the Connect form), so it is announced as an image.
+          role="img"
           aria-label={t('handle.input', { port: t(`portNames.${port.id}`), types: typeName(portTypes(port)) })}
           title={t('handle.input', { port: t(`portNames.${port.id}`), types: typeName(portTypes(port)) })}
         />
@@ -110,6 +114,7 @@ function PipelineNodeView({ id, data, selected, isConnectable }: NodeProps<Pipel
             isConnectable={isConnectable}
             style={{ top: handleTop(index, spec.outputs.length) }}
             className={cn('size-3! border-2! border-surface!', first ? PORT_CLASS[first] : 'bg-muted-foreground!')}
+            role="img"
             aria-label={t('handle.output', { types: typeName(types) })}
             title={t('handle.output', { types: typeName(types) })}
           />

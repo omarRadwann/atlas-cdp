@@ -15,7 +15,7 @@
 import { Badge, Button } from '@atlas/ui';
 import { useEffect, useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { Compare, DemoFrame, LogView, Prose, RenderCounter, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { Compare, DemoFrame, LogView, Prose, RenderCounter, Stat, Toolbar } from '../../components/index.ts';
 
 const sum = (prices: readonly number[]) => prices.reduce((acc, price) => acc + price, 0);
 
@@ -36,7 +36,8 @@ function StoredTotal({
 }) {
   const [total, setTotal] = useState(() => sum(items));
   useEffect(() => {
-    // The timer stands in for "the effect runs after the paint". The delay is simulated and
+    // The timer stands in for "the effect runs after the paint" (true for many updates, though
+    // React often flushes effects from a click before the paint). The delay is simulated and
     // adjustable only so the wrong frame is long enough to see.
     const timer = setTimeout(() => {
       const next = sum(items);
@@ -89,7 +90,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Same list, two ways to get the total"
-      hint="Add an item. The left total is wrong for a moment, then the effect fixes it with a second render. The right total is right in the same render. Increase the delay to see the wrong frame longer."
+      instructions="Add an item. The left total is wrong for a moment, then the effect fixes it with a second render. The right total is right in the same render. Increase the delay to see the wrong frame longer."
     >
       <Toolbar label="List actions">
         <Button
@@ -149,7 +150,8 @@ function Explanation() {
       <ul>
         <li>
           React renders once with the new list and the <em>old</em> copy. Only after that does the effect run and
-          set the copy. That is a second render and a frame with a wrong value.
+          set the copy. That is always a second render. The user can also see a frame with the wrong value: after a
+          click React often runs the effect before the paint, but in other cases it runs after the paint.
         </li>
         <li>You must remember to sync in every place the source can change. One missed place is a bug.</li>
         <li>

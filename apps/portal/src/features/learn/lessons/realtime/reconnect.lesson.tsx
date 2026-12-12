@@ -23,7 +23,7 @@ import {
   type ConnectionStatus,
 } from '@/shared/realtime/connection-machine.ts';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, LogView, Prose, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, LogView, Prose, Stat, Toolbar } from '../../components/index.ts';
 
 /** The same numbers the real client uses by default. */
 const BACKOFF = { baseMs: 500, maxMs: 15_000 } as const;
@@ -323,7 +323,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Walk the connection state machine (simulated)"
-      hint="Press Connect, then 'Drop the connection'. Switch the server off to see the delays grow. Switch it on to see the resync."
+      instructions="Press Connect, then 'Drop the connection'. Switch the server off to see the delays grow. Switch it on to see the resync."
     >
       <Toolbar label="Connection controls">
         <Button size="sm" disabled={view.status !== 'idle' && view.status !== 'closed'} onClick={() => { sim.connect(); }}>
@@ -430,7 +430,9 @@ function Explanation() {
       <p>
         While the socket was down, events were missed. After <code>open</code> the client sends{' '}
         <code>subscribe</code> again for every topic and asks for a <code>snapshot</code>. The topic listener then
-        replaces its data.
+        replaces its data. The snapshot also sets the client&apos;s <code>lastSeq</code> for the topic to the
+        snapshot&apos;s <code>seq</code>. This matters in Atlas, because the mock server counts <code>seq</code> per
+        connection, so a new connection starts again from 1.
       </p>
       <h3>Heartbeats and half-open sockets</h3>
       <p>
@@ -451,9 +453,9 @@ retryTimer = setTimeout(() => { dispatch('RETRY'); open(); }, delay);
 // on open: attempt = 0; subscribe; requestSnapshot(topic)`}
       />
       <CodeBlock
-        label="The Atlas UI shows the status (apps/portal/src/shell/ConnectionStatus.tsx)"
+        title="The Atlas UI shows the status (apps/portal/src/shell/ConnectionStatus.tsx)"
         code={`const status = useRealtimeStatus(); // useSyncExternalStore over the client
-// 'open' -> Live, 'reconnecting' -> Reconnecting..., 'closed' -> Offline`}
+// 'open' -> Live, 'reconnecting' -> Reconnecting, 'closed' -> Offline`}
       />
     </Prose>
   );

@@ -61,7 +61,8 @@
     "pause": "Pause feed",
     "resume": "Resume feed",
     "newEvents": "New events: {{value}}. Show them",
-    "empty": "Events appear here as soon as the socket delivers them."
+    "empty": "Events appear here as soon as the socket delivers them.",
+    "customer": ", customer {{id}}"
   },
   "cities": {
     "title": "Top cities",

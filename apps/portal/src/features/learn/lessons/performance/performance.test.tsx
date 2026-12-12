@@ -3,7 +3,7 @@
  * WHY    The shared smoke test only proves "renders". These prove the demo changes what it claims.
  * TOPIC  Testing: user events, async lazy loading, fake timers.
  * SAY IT "Test what the reader sees: the row count, the loaded panel, the counters."
- * SEE    apps/portal/src/features/learn/lessons/_shared-2g/lessons-2g.test.tsx
+ * SEE    apps/portal/src/features/learn/__tests__/lessons-2g.test.tsx
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

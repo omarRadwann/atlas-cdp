@@ -49,7 +49,6 @@ export interface FlowActions {
     readonly language: string;
     readonly typeName: Readonly<Record<IdentityNodeType, string>>;
     expand(label: string): string;
-    node(label: string, type: string): string;
   };
 }
 

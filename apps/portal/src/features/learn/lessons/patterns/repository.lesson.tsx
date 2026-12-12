@@ -15,7 +15,7 @@
 import { Badge, Button, Input, Label } from '@atlas/ui';
 import { useEffect, useId, useRef, useState, type SubmitEvent } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, LogView, Prose, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, LogView, Prose, Stat, Toolbar } from '../../components/index.ts';
 
 interface Customer {
   readonly id: string;
@@ -152,7 +152,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Swap the repository"
-      hint="Search with the in-memory repository, then switch to the simulated remote one. The component code is identical; only the repo changes."
+      instructions="Search with the in-memory repository, then switch to the simulated remote one. The component code is identical; only the repo changes."
     >
       <Toolbar label="Repository">
         <Button size="sm" variant={mode === 'memory' ? 'primary' : 'outline'} aria-pressed={mode === 'memory'} onClick={() => setMode('memory')}>
@@ -183,19 +183,19 @@ function Explanation() {
       <h3>How Atlas uses it</h3>
       <ul>
         <li>
-          Each feature has an <code>api.ts</code>. It holds typed fetch functions and TanStack Query{' '}
-          <code>queryOptions</code>. Components never write a URL.
+          Each feature has an <code>api.ts</code> (customers, segments, pipelines and more). It holds query keys,
+          TanStack Query <code>queryOptions</code> and write functions such as <code>patchCustomer</code>. Components
+          never write a URL.
         </li>
         <li>
-          The functions use the <code>HttpClient</code> interface from <code>shared/api</code>, which validates
-          responses with zod. So the repository returns <em>typed</em> data.
+          The functions take the <code>HttpClient</code> interface from <code>shared/api</code> as a parameter. Each
+          call passes a zod schema, so the repository returns <em>typed</em> data.
         </li>
         <li>
-          In tests, a fake client or an MSW handler sits behind the same functions. The component test does not
+          Honest note: Atlas&apos;s <code>api.ts</code> is a module of plain functions, not a class behind a{' '}
+          <code>CustomerRepository</code> interface like the demo. The swap point is the <code>HttpClient</code>. In
+          tests the same functions talk to the in-browser mock back end through MSW, so component tests do not
           change.
-        </li>
-        <li>
-          Planned (2A and 2C): <code>features/customers/api.ts</code> and <code>features/segments/api.ts</code>.
         </li>
       </ul>
       <Compare
@@ -209,18 +209,21 @@ function Explanation() {
   }, [term]);
 }`}
         afterNote="The component asks one question. Transport, parsing and caching live in api.ts."
-        after={`// features/customers/api.ts
-export const customersQuery = (http: HttpClient, q: CustomerQuery) =>
-  queryOptions({
-    queryKey: ['customers', q],
-    queryFn: ({ signal }) => http.get('/customers', { query: q, signal, schema: customerPage }),
+        after={`// features/customers/api.ts (simplified)
+export function customerPageQuery(http: HttpClient, query: CustomerPageQuery) {
+  return queryOptions({
+    queryKey: customerKeys.paged(query),
+    queryFn: ({ signal }) =>
+      http.get('/customers', CustomerListPageSchema, { query: toQuery(query), signal }),
   });
+}
 
 // component
-const { data } = useQuery(customersQuery(http, query));`}
+const http = useHttpClient();
+const { data } = useQuery(customerPageQuery(http, query));`}
       />
       <CodeBlock
-        label="The interface from the demo: the only thing the component sees"
+        title="The interface from the demo: the only thing the component sees"
         code={`interface CustomerRepository {
   list(query: CustomerQuery): Promise<readonly Customer[]>;
 }`}
@@ -245,8 +248,8 @@ export default defineLesson({
   sourceLinks: [
     { path: 'apps/portal/src/shared/api/http-client.ts', note: 'The HttpClient interface that every feature api.ts depends on.' },
     { path: 'docs/FOUNDATION-GUIDE.md', note: 'How the shared API layer and features fit together.' },
-    { path: 'apps/portal/src/features/customers/api.ts', note: 'Planned (2A): query options and typed fetch functions for customers.' },
-    { path: 'apps/portal/src/features/segments/api.ts', note: 'Planned (2C): the same shape for segments.' },
+    { path: 'apps/portal/src/features/customers/api.ts', note: 'The customers repository: query keys, query options and write functions.' },
+    { path: 'apps/portal/src/features/segments/api.ts', note: 'The same shape for segments.' },
   ],
   questions: [
     {
@@ -261,7 +264,7 @@ export default defineLesson({
     },
     {
       q: 'How does a repository help with testing?',
-      a: 'The component depends on an interface, so a test can pass an in-memory version. There is no network and no timing, so tests are fast and stable. I still keep a few tests for the real implementation, often with MSW, to check URLs and parsing. This gives both speed and confidence.',
+      a: 'The component depends on an interface, so a test can pass an in-memory version. There is no network and no timing, so tests are fast and stable. I still keep tests that go through the real implementation, often with MSW, to check URLs and parsing. Atlas mostly does the second kind: the real api.ts functions run against a mock back end. This gives both speed and confidence.',
       pocket: 'Swap in a fake behind the same interface.',
     },
     {

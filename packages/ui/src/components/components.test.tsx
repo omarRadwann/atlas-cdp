@@ -77,6 +77,22 @@ describe('Dialog', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Open' })).toHaveFocus();
   });
+
+  it('mustChoose: Escape does not close it and there is no close button', async () => {
+    const user = userEvent.setup();
+    render(
+      <Dialog defaultOpen>
+        <DialogContent mustChoose closeLabel="Close">
+          <DialogTitle>Save conflict</DialogTitle>
+          <DialogDescription>Pick a version.</DialogDescription>
+          <Button>Keep mine</Button>
+        </DialogContent>
+      </Dialog>,
+    );
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('dialog', { name: 'Save conflict' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
+  });
 });
 
 describe('Pagination', () => {

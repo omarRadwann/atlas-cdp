@@ -274,8 +274,8 @@ function Explanation() {
       <h3>Double buffering</h3>
       <p>
         React keeps two trees: <code>current</code> (on screen) and <code>workInProgress</code> (being built). Fibers
-        point to each other with <code>alternate</code>. Commit simply swaps the root pointer, so the screen always
-        shows a complete tree.
+        point to each other with <code>alternate</code>. Commit applies the DOM changes and then swaps the root pointer,
+        so the work-in-progress tree becomes the new current tree and the screen always shows a complete tree.
       </p>
       <Callout tone="pitfall">
         Fiber does not make one slow component fast. It only lets React pause <em>between</em> components. A single

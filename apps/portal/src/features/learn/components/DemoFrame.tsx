@@ -17,6 +17,8 @@ import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export interface DemoFrameProps {
+  /** Name of the demo. Default: the generic "Try it". */
+  title?: string;
   /** What the reader should try, e.g. "Type in the box and watch which counters move." */
   instructions?: ReactNode;
   children: ReactNode;
@@ -30,20 +32,22 @@ export interface DemoFrameProps {
  *   <Counter />
  * </DemoFrame>
  */
-export function DemoFrame({ instructions, children, className }: DemoFrameProps) {
+export function DemoFrame({ title, instructions, children, className }: DemoFrameProps) {
   const { t } = useTranslation('learn');
-  return (
+  const frame = (
     <Card className={cn('border-primary/40', className)}>
       <CardContent className="grid gap-3 pt-4">
         <p className="flex items-center gap-2 text-sm font-semibold text-primary">
           <FlaskConical className="size-4" aria-hidden />
-          {t('components.demo.title')}
+          {title ?? t('components.demo.title')}
         </p>
         {instructions ? <p className="text-sm text-muted-foreground">{instructions}</p> : null}
         <div className="grid gap-3">{children}</div>
       </CardContent>
     </Card>
   );
+  // WHY a named region only with a title: two unnamed 'Try it' regions on a page would be ambiguous.
+  return title ? <section aria-label={title}>{frame}</section> : frame;
 }
 
 const CALLOUT = {

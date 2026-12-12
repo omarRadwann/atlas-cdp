@@ -18,7 +18,7 @@ import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { animationFrameScheduler } from '@/shared/realtime/schedulers.ts';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, Prose, RenderCounter, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, Prose, RenderCounter, Stat, Toolbar } from '../../components/index.ts';
 
 interface DemoMessage {
   readonly id: number;
@@ -112,8 +112,8 @@ function Receiver({ rate, naive, running, counters, ring }: ReceiverProps) {
           ring.push(message);
           counters.flushes++;
           // WHY flushSync: React 18+ merges setState calls made in the same task. A real socket
-          // delivers each message in its own task, so every message would render. flushSync
-          // makes this loop behave like that.
+          // delivers each message in its own task, so a render can happen between messages.
+          // flushSync forces the worst case (one render per message), like the live dashboard's naive mode.
           flushSync(show);
         } else {
           batcher.push(message);
@@ -191,7 +191,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Messages versus renders (simulated stream)"
-      hint="Start at 100 messages per second. Compare the render counter with naive mode on and off."
+      instructions="Start at 100 messages per second. Compare the render counter with naive mode on and off."
     >
       <div className="grid gap-1">
         <Label htmlFor="batching-rate">
@@ -264,14 +264,24 @@ function Explanation() {
       </ul>
       <h3>How Atlas uses it</h3>
       <p>
-        The live dashboard subscribes to the socket, pushes each event into a batcher, and the batcher flush adds the
-        group to a ring buffer inside a Zustand store. The chart reads the last 60 seconds from that store.
+        <code>connectLivePipeline</code> in the live dashboard subscribes to the socket, parses each payload with zod,
+        and pushes each event into a batcher (<code>animationFrameScheduler</code>, <code>maxWaitMs</code> 16,{' '}
+        <code>maxSize</code> 1,000). Each flush calls <code>addMany</code> on a Zustand store once. The store updates a
+        ring buffer of the last 1,000 events and per-second counts in place, then bumps one <code>version</code>{' '}
+        number. The line chart reads the last 60 seconds of counts and draws them with ECharts.
+      </p>
+      <p>
+        The dashboard also has a naive mode that calls <code>flushSync</code> for every message, and a performance
+        meter (frames per second, long frames, renders) so you can compare the two modes with real numbers. When the
+        tab is hidden, the store is &quot;held&quot;: data keeps flowing in, but views do not redraw until you return.
       </p>
       <h3>Pitfalls</h3>
       <ul>
         <li>
           Hidden tabs pause <code>requestAnimationFrame</code>. The backlog then flushes when the tab returns. A big
-          backlog can freeze the page for a moment, so decide what to do with it (drop, or flush in slices).
+          backlog can freeze the page for a moment, so decide what to do with it (drop, or flush in slices). Atlas
+          caps a batch with <code>maxSize</code>, so a hidden tab still flushes every 1,000 events and memory stays
+          bounded.
         </li>
         <li>
           Do not count messages in React state. Count them in plain variables, or the counter causes the renders you
@@ -293,7 +303,7 @@ const stop = realtime.subscribe('events', { onEvent: (e) => batcher.push(e) });
 // cleanup: stop(); batcher.dispose();`}
       />
       <CodeBlock
-        label="RingBuffer: O(1) push, hard memory limit"
+        title="RingBuffer: O(1) push, hard memory limit"
         code={`const ring = new RingBuffer<Event>(600); // about 60 s at 10 events per second
 ring.pushMany(batch);                    // oldest items are overwritten
 const recent = ring.last(60);            // oldest first`}
@@ -315,7 +325,9 @@ export default defineLesson({
     { path: 'packages/domain/src/batching/batcher.ts', note: 'createBatcher: flush by size or by wait time.' },
     { path: 'packages/domain/src/batching/ring-buffer.ts', note: 'RingBuffer: fixed size, O(1) push, version counter.' },
     { path: 'apps/portal/src/shared/realtime/schedulers.ts', note: 'animationFrameScheduler and timeoutScheduler.' },
-    { path: 'apps/portal/src/features/live-dashboard/store.ts', note: 'Planned (2E): the store that receives each flushed batch.' },
+    { path: 'apps/portal/src/features/live-dashboard/live-pipeline.ts', note: 'Socket -> parse -> batcher -> store, plus the naive mode for comparison.' },
+    { path: 'apps/portal/src/features/live-dashboard/store.ts', note: 'The store that receives each flushed batch: ring buffer, version number, hold flags.' },
+    { path: 'apps/portal/src/shared/perf/perf-meter.ts', note: 'The meter that measures FPS, long frames and renders in both modes.' },
   ],
   questions: [
     {

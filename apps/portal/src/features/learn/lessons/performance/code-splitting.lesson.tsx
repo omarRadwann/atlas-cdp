@@ -15,7 +15,7 @@
 import { Badge, Button, Spinner } from '@atlas/ui';
 import { lazy, Suspense, useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, Prose, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, Prose, Stat, Toolbar } from '../../components/index.ts';
 
 // WHY module scope: `lazy` must be called once. Inside a component it would create a new
 // component type on every render, and React would throw the loaded panel away each time.
@@ -47,7 +47,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Load a heavy panel on demand"
-      hint="Click 'Load the heavy panel'. The first click fetches a separate file; hide the panel and load again to see the cached time."
+      instructions="Click 'Load the heavy panel'. The first click fetches a separate file; hide the panel and load again to see the cached time."
     >
       <Toolbar label="Panel controls">
         <Button size="sm" onClick={load} disabled={shown}>
@@ -112,7 +112,7 @@ function Explanation() {
         </li>
       </ul>
       <CodeBlock
-        label="The pattern"
+        title="The pattern"
         code={`// Module scope, once.
 const HeavyPanel = lazy(() => import('./code-splitting.chunk.tsx'));
 
@@ -132,13 +132,20 @@ const HeavyPanel = lazy(() => import('./code-splitting.chunk.tsx'));
       <ul>
         <li>
           <strong>Route level.</strong> Each feature manifest lists routes with <code>lazy</code>, for example{' '}
-          <code>{"lazy: () => import('./pages/LearnPage.tsx')"}</code> in the Learn feature. The router calls it when
-          the URL matches, so each feature is its own chunk. The app shell's router uses the same idea for the sign-in
-          page and the home page.
+          <code>{"lazy: () => import('./pages/LessonPage.tsx')"}</code> in the Learn feature. The router calls it when
+          the URL matches, so each feature is its own chunk. The app shell&apos;s router uses the same idea for the
+          sign-in page and the home page. Note: this is React Router&apos;s route <code>lazy</code>, not{' '}
+          <code>React.lazy</code>. The module exports a named <code>Component</code> (and may export a loader), not a
+          default export, and the router waits for it before it renders the route.
         </li>
         <li>
-          <strong>Named chunks.</strong> <code>vite.config.ts</code> groups big libraries (the mock server, d3
-          force) into named chunks, so they load only with the features that import them and cache well.
+          <strong>Named chunks.</strong> <code>vite.config.ts</code> uses Rolldown&apos;s{' '}
+          <code>codeSplitting.groups</code> to put React Flow, ECharts and the d3 force code into named chunks, so they
+          load only with the features that import them and cache well.
+        </li>
+        <li>
+          <strong>The mock back end.</strong> <code>main.tsx</code> loads the MSW worker with a dynamic{' '}
+          <code>import()</code>, so it is its own lazy chunk.
         </li>
       </ul>
       <p>

@@ -19,7 +19,7 @@ import { parseSegment, segmentToQuery, segmentToText, type SegmentFieldDef, type
 import { Button, Tabs, TabsContent, TabsList, TabsTrigger, Textarea } from '@atlas/ui';
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAnnouncer } from '../hooks/useAnnouncer.ts';
+import { useAnnouncer } from '@/shared/a11y/useAnnouncer.ts';
 import { useBuilderActions } from '../hooks/useBuilder.ts';
 import { useLocale } from '../hooks/useFieldCatalog.ts';
 

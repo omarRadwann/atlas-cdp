@@ -13,7 +13,7 @@
  * SEE    apps/portal/src/features/segments/routes/SegmentEditorRoute.tsx, apps/portal/e2e/segments.spec.ts
  */
 import { getSegment, resetSegments } from '@atlas/mock-server/segments';
-import { screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '@/shared/test/render.tsx';
@@ -31,7 +31,7 @@ afterEach(() => {
   resetSegments();
 });
 
-async function openEditor(role: 'marketer' | 'viewer' = 'marketer') {
+async function openEditor(role: 'marketer' | 'viewer' | 'analyst' = 'marketer') {
   const result = await renderWithProviders({ route: '/segments/seg_3', role, features });
   await screen.findByRole('heading', { level: 1, name: 'Engaged email buyers' });
   return result;
@@ -70,12 +70,12 @@ describe('segment builder', () => {
     await waitFor(() => {
       expect(newHandle).toHaveFocus();
     });
-    expect(screen.getByTestId('segments-announcer')).toHaveTextContent('Rule added.');
+    expect(screen.getByTestId('live-announcer')).toHaveTextContent('Rule added.');
 
     // ArrowUp walks into the previous group: the new group is now nested one level deeper.
     await user.keyboard('{ArrowUp}');
     await waitFor(() => {
-      expect(screen.getByTestId('segments-announcer')).toHaveTextContent('Moved Rule group, level 2 to position 3 in group level 2.');
+      expect(screen.getByTestId('live-announcer')).toHaveTextContent('Moved Rule group, level 2 to position 3 in group level 2.');
     });
     expect(screen.getByRole('region', { name: 'Rule group, level 3' })).toBeInTheDocument();
     // The new rule has no value yet, so the page refuses to save it and says why.
@@ -164,6 +164,17 @@ describe('segment builder', () => {
     expect(screen.getByText(/Editing needs the segments:write permission/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add rule' })).not.toBeInTheDocument();
+  });
+
+  it('links to a new pipeline that feeds this segment, for roles that may create pipelines', async () => {
+    await openEditor('analyst');
+    expect(screen.getByRole('link', { name: 'Feed from a pipeline' })).toHaveAttribute(
+      'href',
+      '/pipelines?segment=Engaged+email+buyers',
+    );
+    cleanup();
+    await openEditor('marketer');
+    expect(screen.queryByRole('link', { name: 'Feed from a pipeline' })).not.toBeInTheDocument();
   });
 
   it('shows a not-found state for an unknown id', async () => {

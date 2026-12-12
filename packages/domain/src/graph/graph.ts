@@ -11,7 +11,7 @@
  * TRADE-OFF  Recursive DFS is the clearest, but deep graphs can overflow the stack; we use an
  *        explicit stack instead. Adjacency maps cost memory for dense graphs (a matrix would not).
  * SAY IT "Cycle detection is DFS with a 'currently visiting' set; topological order is Kahn's algorithm."
- * SEE    apps/portal/src/features/pipelines, learn/react-flow/validation
+ * SEE    apps/portal/src/features/pipelines, learn/react-flow/connection-validation
  */
 import { err, ok, type Result } from '../core/result.ts';
 

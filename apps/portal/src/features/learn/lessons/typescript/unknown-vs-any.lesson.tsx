@@ -221,7 +221,7 @@ export default defineLesson({
     },
     {
       q: 'What is `never` used for?',
-      a: 'never is the type with no values. It is the result of a function that always throws or never returns, the type left after all cases of a union are handled, and the empty union that conditional and mapped types use to remove members or keys. Because it is assignable to every type, a function `assertNever(x: never)` compiles only when x has been narrowed to nothing, which gives exhaustiveness checks.',
+      a: 'never is the type with no values. It is the result of a function that always throws or never returns, the type left after all cases of a union are handled, and the empty union that conditional and mapped types use to remove members or keys. never is assignable to every type, but no other type is assignable to never. So a call to `assertNever(x: never)` compiles only when x has been narrowed to nothing, which gives exhaustiveness checks.',
       pocket: 'never is the empty type: for unreachable code, exhaustiveness and filtering.',
     },
     {

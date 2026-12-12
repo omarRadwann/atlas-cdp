@@ -234,8 +234,9 @@ switch (error.kind) {
           narrows destructured fields from a <code>const</code> union too, but keeping the object is clearer.
         </li>
         <li>
-          Narrowing does not survive a callback that runs later, if the variable can be reassigned. Copy to a{' '}
-          <code>const</code> first.
+          Narrowing does not survive a callback that runs later, if the variable can be reassigned. (Since TypeScript
+          5.4 it does survive when the callback is created after the last assignment.) Copying to a{' '}
+          <code>const</code> first always works.
         </li>
       </ul>
       <Callout tone="info">

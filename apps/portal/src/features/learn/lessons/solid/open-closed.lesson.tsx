@@ -10,13 +10,14 @@
  * TRADE-OFF  A registry is indirect: you cannot read every case in one switch, and a missing
  *        registration fails at run time, so we show a clear fallback.
  * SAY IT "New behaviour comes in by registering a new piece, not by editing a switch in the core."
- * SEE    apps/portal/src/app/features/registry.ts, learn/patterns/factory-registry
+ * SEE    apps/portal/src/app/features/registry.ts, packages/domain/src/pipelines/catalogue.ts,
+ *        apps/portal/src/features/segments/field-registry.ts, learn/patterns/factory-registry
  */
 /* eslint-disable react-refresh/only-export-components -- a lesson file exports a lesson object by design; HMR does a full reload here. */
 import { Badge, Button, Input, Switch, Label } from '@atlas/ui';
 import { useId, useState, type ComponentType } from 'react';
 import { defineLesson } from '../../types.ts';
-import { Compare, DemoFrame, Prose, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { Compare, DemoFrame, Prose, Stat, Toolbar } from '../../components/index.ts';
 
 /** What every field type plugin must provide. The core depends only on this. */
 interface FieldTypePlugin {
@@ -106,7 +107,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Register a field type"
-      hint="Register the yes/no and date types. The filter editor gains new editors, and the core file is never edited. Switch to the switch-statement design to compare."
+      instructions="Register the yes/no and date types. The filter editor gains new editors, and the core file is never edited. Switch to the switch-statement design to compare."
     >
       <Toolbar label="Plugins">
         <Button size="sm" disabled={'boolean' in registry} onClick={() => register('boolean')}>
@@ -165,10 +166,24 @@ function Explanation() {
           <strong>Lessons</strong>: this page itself. A new lesson is a new <code>*.lesson.tsx</code> file.
         </li>
         <li>
-          <strong>Pipeline node kinds</strong> and <strong>segment field types</strong>: one file per kind,
-          registered in a map.
+          <strong>Pipeline node kinds</strong>: a new kind is one entry in <code>catalogue.ts</code> plus an icon in{' '}
+          <code>registry/presentation.ts</code> and its labels in the locale files. The canvas, the node component, the config form and the validator
+          are not edited, because they all read the catalogue.
+        </li>
+        <li>
+          <strong>Segment field types</strong>: one entry in <code>FIELD_TYPE_REGISTRY</code> holds the operators, icon
+          and value editor of a type.
+        </li>
+        <li>
+          <strong>Identity graph layouts</strong>: a new layout is one new file and one line in{' '}
+          <code>layout/registry.ts</code>.
         </li>
       </ul>
+      <p>
+        Be honest about the limit: adding a node kind still edits one list file. Open/closed does not mean
+        &quot;zero edits&quot;; it means the edit is an addition in one known place, and no working logic is
+        changed.
+      </p>
       <Compare
         beforeNote="Every new field type edits the core component. The switch grows and every case is at risk."
         before={`function FilterEditor({ field }) {
@@ -209,8 +224,9 @@ export default defineLesson({
     { path: 'apps/portal/src/app/features/registry.ts', note: 'Features are discovered by glob; the shell is never edited.' },
     { path: 'apps/portal/src/shared/feature/manifest.ts', note: 'The FeatureManifest contract every feature fills in.' },
     { path: 'apps/portal/src/features/learn/registry.ts', note: 'Lessons self-register the same way.' },
-    { path: 'apps/portal/src/features/pipelines/', note: 'Planned (2D): node type registry, one file per kind.' },
-    { path: 'apps/portal/src/features/segments/', note: 'Planned (2C): field-type registry for value editors.' },
+    { path: 'packages/domain/src/pipelines/catalogue.ts', note: 'Node kinds as data: add an entry, no canvas or form code changes.' },
+    { path: 'apps/portal/src/features/segments/field-registry.ts', note: 'Field-type registry: operators and value editor per type.' },
+    { path: 'apps/portal/src/features/identity-graph/layout/registry.ts', note: 'A new layout is one file plus one registry line.' },
   ],
   questions: [
     {

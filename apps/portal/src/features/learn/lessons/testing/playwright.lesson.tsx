@@ -15,7 +15,7 @@
 import { Badge, Button, Label, Select } from '@atlas/ui';
 import { useEffect, useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, LogView, Prose, Stat, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, LogView, Prose, Stat, Toolbar } from '../../components/index.ts';
 
 const POLL_MS = 100;
 
@@ -142,7 +142,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Check once, or wait"
-      hint='Press "Save", then at once press "Check once now". Press Save again and use "Auto-waiting expect". Try a short timeout to see a real failure.'
+      instructions='Press "Save", then at once press "Check once now". Press Save again and use "Auto-waiting expect". Try a short timeout to see a real failure.'
     >
       <div className="grid gap-2 rounded-md border border-dashed bg-background p-3">
         <span className="text-xs font-medium text-muted-foreground">Simulated page</span>
@@ -208,9 +208,11 @@ function Explanation() {
   return (
     <Prose>
       <p>
-        <strong>Playwright</strong> drives a real browser. Atlas uses it for a few end-to-end tests, run against the{' '}
-        <strong>production build</strong> served by <code>vite preview</code> under <code>/atlas-cdp/</code>. This is
-        the only level that can test the service worker, lazy chunks, the base path and RTL together.
+        <strong>Playwright</strong> drives a real browser. Atlas has one end-to-end spec per main flow in{' '}
+        <code>apps/portal/e2e/</code> (customers, segments, pipelines, identity graph, live dashboard, Learn, co-pilot
+        and a smoke test). They run against the <strong>production build</strong> served by <code>vite preview</code>{' '}
+        under <code>/atlas-cdp/</code>, and each one also runs an axe scan on its pages. This is the only level that
+        can test the service worker, lazy chunks, the base path and RTL together.
       </p>
       <h3>Three ideas to explain</h3>
       <ul>
@@ -252,7 +254,7 @@ await expect(page.getByText('Saved')).toBeVisible();`}
         </li>
       </ul>
       <CodeBlock
-        label="From apps/portal/e2e/smoke.spec.ts"
+        title="From apps/portal/e2e/smoke.spec.ts"
         code={`const nav = page.getByRole('navigation', { name: 'Main navigation' }).first();
 await expect(nav.getByRole('link', { name: 'Customers' })).toBeVisible();
 await expect(nav.getByRole('link', { name: 'Pipelines' })).toHaveCount(0);`}
@@ -277,6 +279,8 @@ export default defineLesson({
   sourceLinks: [
     { path: 'apps/portal/e2e/smoke.spec.ts', note: 'Role locators, web-first assertions, an axe scan and a deep-link reload.' },
     { path: 'apps/portal/playwright.config.ts', note: 'webServer builds and previews the app; trace on first retry; Chromium only.' },
+    { path: 'apps/portal/e2e/live-dashboard.spec.ts', note: 'A longer flow: streaming, pause, a dropped connection that reconnects, and axe.' },
+    { path: 'apps/portal/e2e/segments.spec.ts', note: 'Waiting for slow mock requests and resolving a save conflict, with web-first assertions.' },
   ],
   questions: [
     {

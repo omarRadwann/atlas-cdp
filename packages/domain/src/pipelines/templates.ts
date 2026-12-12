@@ -35,15 +35,21 @@ export function templateEdge(source: string, target: string, sourcePort = 'out',
   return { id: `e_${source}_${sourcePort}_${target}_${targetPort}`, source, sourcePort, target, targetPort };
 }
 
-/** Web events -> filter -> identity resolution -> segment store. Valid and runnable. */
-export function starterGraph(name: string): PipelineGraph {
+/**
+ * Web events -> filter -> identity resolution -> segment store. Valid and runnable.
+ * `segmentName` names the segment the last node writes to (used by the segment -> pipeline link).
+ * @example starterGraph('Feed gold fans', 'Gold fans')
+ */
+export function starterGraph(name: string, segmentName?: string): PipelineGraph {
   return {
     name,
     nodes: [
       templateNode('n_web', 'web-events', 'Website events', 0, 80),
       templateNode('n_filter', 'filter', 'Only UAE visitors', 280, 80),
       templateNode('n_identity', 'identity-resolution', 'Match people', 560, 80),
-      templateNode('n_segment', 'segment-store', 'UAE shoppers', 840, 80),
+      segmentName === undefined
+        ? templateNode('n_segment', 'segment-store', 'UAE shoppers', 840, 80)
+        : templateNode('n_segment', 'segment-store', segmentName, 840, 80, { segmentName }),
     ],
     edges: [templateEdge('n_web', 'n_filter'), templateEdge('n_filter', 'n_identity'), templateEdge('n_identity', 'n_segment')],
   };

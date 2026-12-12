@@ -15,7 +15,7 @@
  * SEE    apps/portal/src/features/live-dashboard/store.ts, learn/patterns/provider-di
  */
 import { createContext, use } from 'react';
-import { createPerfMeter, type PerfMeter } from './lib/perf-meter.ts';
+import { createPerfMeter, type PerfMeter } from '@/shared/perf/perf-meter.ts';
 import { createLiveStore, type LiveStore } from './store.ts';
 
 export interface LiveRuntime {

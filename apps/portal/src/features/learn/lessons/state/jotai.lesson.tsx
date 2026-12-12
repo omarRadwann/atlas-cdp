@@ -16,7 +16,7 @@ import { Button, Input, Label } from '@atlas/ui';
 import { Provider, atom, createStore, useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { useState, type ReactNode } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, Prose, RenderCounter, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, Prose, RenderCounter, Toolbar } from '../../components/index.ts';
 
 // Atoms are only descriptions. They hold no value. The value lives in a store.
 const priceAtom = atom(20);
@@ -111,7 +111,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Four components, three atoms"
-      hint="Type a new price: PriceField and TotalView re-render, QuantityField does not. Press Add 1: QuantityField and TotalView re-render, PriceField does not, and Actions never does."
+      instructions="Type a new price: PriceField and TotalView re-render, QuantityField does not. Press Add 1: QuantityField and TotalView re-render, PriceField does not, and Actions never does."
     >
       <Provider store={store}>
         <div className="grid gap-2 md:grid-cols-2">
@@ -168,7 +168,7 @@ const totalAtom = atom((get) => get(priceAtom) * get(qtyAtom));
 const total = useAtomValue(totalAtom);`}
       />
       <CodeBlock
-        label="Own store and Provider"
+        title="Own store and Provider"
         code={`// Without a Provider, atoms use a shared default store.
 // A Provider with createStore() gives an isolated copy, which is good for tests and demos.
 const store = createStore();
@@ -194,7 +194,7 @@ export default defineLesson({
   sourceLinks: [
     { path: 'docs/ARCHITECTURE.md', note: 'Section 6: which kind of state lives where (Jotai is a comparison here).' },
     { path: 'apps/portal/src/features/learn/lessons/state/zustand.lesson.tsx', note: 'The top-down counterpart: the same re-render idea with a store.' },
-    { path: 'apps/portal/src/features/pipelines/store.ts', note: 'Planned (2D): Zustand store, the top-down choice for the canvas.' },
+    { path: 'apps/portal/src/features/pipelines/store.ts', note: 'The pipeline editor store: the top-down Zustand choice for the canvas.' },
   ],
   questions: [
     {

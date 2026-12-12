@@ -1,7 +1,7 @@
 /**
  * WHAT   Lesson: list virtualization. Render only the rows you can see, not all 10,000.
  * WHY    Every DOM node costs memory, style work and layout. A table with 100,000 rows
- *        cannot be a plain `map`. Atlas lists customers, events and audit rows at that size.
+ *        cannot be a plain `map`. The Atlas customer list can scroll through 100,000 customers.
  * TOPIC  Virtualization with `@tanstack/react-virtual` (`useVirtualizer`); windowing.
  * HOW    A scroll box has a fixed height. The virtualizer knows the row height and the scroll
  *        offset, so it computes which indexes are visible. We render those rows (plus a few
@@ -17,7 +17,7 @@ import { Badge, Label, Switch } from '@atlas/ui';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useEffect, useRef, useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, Prose, Stat } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, Prose, Stat } from '../../components/index.ts';
 
 const ROW_COUNT = 10_000;
 const ROW_HEIGHT = 32;
@@ -87,7 +87,7 @@ function Demo() {
   return (
     <DemoFrame
       title="10,000 rows: plain or virtualized"
-      hint="Scroll the box and watch the DOM row count. Plain mode creates 10,000 elements, so switching to it can pause the page for a moment."
+      instructions="Scroll the box and watch the DOM row count. Plain mode creates 10,000 elements, so switching to it can pause the page for a moment."
     >
       <div className="flex flex-wrap items-center gap-3">
         <Switch id="virt-switch" checked={virtualized} onCheckedChange={setVirtualized} />
@@ -142,7 +142,7 @@ function Explanation() {
         </li>
       </ol>
       <CodeBlock
-        label="useVirtualizer in this demo"
+        title="useVirtualizer in this demo"
         code={`const virtualizer = useVirtualizer({
   count: 10_000,
   getScrollElement: () => scrollRef.current, // the box that scrolls
@@ -170,9 +170,10 @@ virtualizer.getVirtualItems().map((item) => (
       <h3>Where Atlas uses it</h3>
       <p>
         <code>DataTableGrid</code> in the design system takes a <code>virtual</code> option. With it on, the table
-        renders the visible rows plus two spacer rows, so the table keeps its native layout and ARIA row counts. The
-        customers table (stage 2A) will combine this with infinite loading: fetch the next page when the user
-        scrolls near the end.
+        renders the visible rows plus two spacer rows, so the table keeps its native layout, and it sets{' '}
+        <code>aria-rowcount</code> and <code>aria-rowindex</code> so screen readers know the real size. The
+        customers list in infinite mode combines this with <code>useInfiniteQuery</code>: it fetches the next cursor
+        page when the user scrolls near the end, and a &quot;Load more&quot; button does the same for keyboard users.
       </p>
       <h3>Things to remember</h3>
       <ul>
@@ -198,7 +199,7 @@ export default defineLesson({
   demo: Demo,
   sourceLinks: [
     { path: 'packages/ui/src/data-table/data-table.tsx', note: 'DataTableGrid with the `virtual` option: spacer rows and useVirtualizer.' },
-    { path: 'apps/portal/src/features/customers/', note: 'Planned (2A): the customers table with infinite loading on top of virtual rows.' },
+    { path: 'apps/portal/src/features/customers/components/InfiniteCustomerList.tsx', note: 'Infinite cursor loading on top of virtual rows, with a Load more button.' },
   ],
   questions: [
     {

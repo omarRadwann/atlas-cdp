@@ -49,8 +49,8 @@ export const handlers: AnyHandler[] = [
     '*/api/pipelines',
     apiRoute({ permission: 'pipelines:write' }, async ({ request }) => {
       const body = CreatePipelineBodySchema.safeParse(await request.json().catch(() => null));
-      if (!body.success) return errorResponse(400, 'bad_request', 'Body must be { name, template? }.');
-      return HttpResponse.json(createPipeline(body.data.name, body.data.template), { status: 201 });
+      if (!body.success) return errorResponse(400, 'bad_request', 'Body must be { name, template?, segmentName? }.');
+      return HttpResponse.json(createPipeline(body.data.name, body.data.template, body.data.segmentName), { status: 201 });
     }),
   ),
 

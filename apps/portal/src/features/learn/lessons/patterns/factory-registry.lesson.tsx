@@ -7,16 +7,18 @@
  *        is the factory: it looks the kind up and builds a node from its defaults. The palette and
  *        the node cards read only the registry. A button registers a new kind and it shows up
  *        in the palette, with no change to `createNode`, the palette or the cards.
- * TRADE-OFF  Look-ups by string are less checked than a `switch` on a closed union. A registry is
- *        for open sets (plugins, user-added kinds). For a small closed set, a union and a switch are safer.
+ * TRADE-OFF  Look-ups by string are less checked than a `switch` on a closed union. Run-time
+ *        registration (this demo) is for open sets such as plugins. Atlas's own registries are closed
+ *        sets keyed by a union (`Record<NodeKind, ...>`), so the compiler still finds a missing entry.
  * SAY IT "A registry turns 'add a type' from editing the core into adding one entry."
- * SEE    apps/portal/src/app/features/registry.ts, learn/solid/open-closed
+ * SEE    packages/domain/src/pipelines/catalogue.ts, apps/portal/src/features/segments/field-registry.ts,
+ *        apps/portal/src/app/features/registry.ts, learn/solid/open-closed
  */
 /* eslint-disable react-refresh/only-export-components -- a lesson file exports a lesson object by design; HMR does a full reload here. */
 import { Badge, Button } from '@atlas/ui';
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, Prose, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, Prose, Toolbar } from '../../components/index.ts';
 
 // ---- The pattern: a registry of kinds and a factory ----------------------------------------
 
@@ -144,7 +146,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Register a node kind at run time"
-      hint="Click a palette button to create a node. Then install the Delay or Webhook kind and watch the palette grow. createNode and the cards do not change."
+      instructions="Click a palette button to create a node. Then install the Delay or Webhook kind and watch the palette grow. createNode and the cards do not change."
     >
       <Toolbar label="Install kinds (registers an entry)">
         {Object.entries(EXTRA_KINDS).map(([kindId, kind]) => (
@@ -192,15 +194,28 @@ function Explanation() {
       <h3>How Atlas uses it</h3>
       <ul>
         <li>
-          <code>app/features/registry.ts</code> finds every feature folder with a glob and validates its{' '}
-          <code>FeatureManifest</code> (<code>shared/feature/manifest.ts</code>). Adding a feature is adding a folder.
+          <strong>Pipeline node kinds</strong>: <code>catalogue.ts</code> in <code>@atlas/domain/pipelines</code> is a
+          list of node kind specs (ports, a zod config schema with defaults). <code>createCatalogue</code> is a factory
+          that builds a lookup object from that list. <code>defaultConfig(kind)</code> builds the settings of a new
+          node, and the canvas store calls it when you add a node.
         </li>
         <li>
-          The Learn hub does the same: <code>features/learn/registry.ts</code> collects every{' '}
-          <code>*.lesson.tsx</code> file. This lesson is registered by existing.
+          <code>registry/presentation.ts</code> maps each kind to an icon with a{' '}
+          <code>Record&lt;NodeKind, LucideIcon&gt;</code>. A new kind without an icon is a compile error.
         </li>
-        <li>Planned: a pipeline node-kind registry (2D) and a segment field-type registry (2C).</li>
+        <li>
+          <strong>Segment field types</strong>: <code>FIELD_TYPE_REGISTRY</code> in{' '}
+          <code>segments/field-registry.ts</code> maps each field type to its operators, icon and value editor.
+        </li>
+        <li>
+          <code>app/features/registry.ts</code> finds every feature folder with a glob and validates its{' '}
+          <code>FeatureManifest</code>. The Learn hub does the same for every <code>*.lesson.tsx</code> file.
+        </li>
       </ul>
+      <p>
+        One difference from the demo: Atlas&apos;s node kinds and field types are a <em>closed</em> set, fixed at
+        build time and typed as a union. The demo registers kinds at run time, which is what a plugin system needs.
+      </p>
       <Compare
         beforeNote="Every new kind edits the factory, the palette and the renderer. Easy to forget one."
         before={`function createNode(kind: string) {
@@ -221,7 +236,7 @@ kinds.set('delay', {
 const node = createNode(kinds, 'delay', 1);`}
       />
       <CodeBlock
-        label="The factory only reads the registry"
+        title="The factory only reads the registry"
         code={`function createNode(kinds: KindMap, kindId: string, id: number) {
   const kind = kinds.get(kindId);
   if (!kind) throw new Error(\`Unknown node kind "\${kindId}"\`);
@@ -246,11 +261,11 @@ export default defineLesson({
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
+    { path: 'packages/domain/src/pipelines/catalogue.ts', note: 'The node kind registry, createCatalogue and defaultConfig.' },
+    { path: 'apps/portal/src/features/pipelines/registry/presentation.ts', note: 'Icons per node kind: a Record keyed by the NodeKind union.' },
+    { path: 'apps/portal/src/features/segments/field-registry.ts', note: 'FIELD_TYPE_REGISTRY: operators and value editor per field type.' },
     { path: 'apps/portal/src/app/features/registry.ts', note: 'A glob-based registry of feature manifests, validated at start-up.' },
-    { path: 'apps/portal/src/shared/feature/manifest.ts', note: 'FeatureManifest and defineFeature: the entry every feature registers.' },
     { path: 'apps/portal/src/features/learn/registry.ts', note: 'The Learn hub finds every lesson file the same way.' },
-    { path: 'apps/portal/src/features/pipelines/', note: 'Planned (2D): pipeline node-kind registry.' },
-    { path: 'apps/portal/src/features/segments/', note: 'Planned (2C): segment field-type registry.' },
   ],
   questions: [
     {
@@ -265,8 +280,8 @@ export default defineLesson({
     },
     {
       q: 'When would you choose a switch on a union instead of a registry?',
-      a: 'When the set of kinds is closed and known at compile time. A switch with assertNever makes TypeScript fail the build if I forget a case, which a string-keyed registry cannot do. I choose a registry when the set is open, for example plugins or user-defined kinds. It is a trade between compile-time safety and run-time extension.',
-      pocket: 'Closed set: union and switch. Open set: registry.',
+      a: 'When the set of kinds is small, closed and known at compile time. A switch with assertNever fails the build if I forget a case, which a string-keyed registry cannot do. For an open set, like plugins, I use a registry with run-time checks. There is also a middle way that Atlas uses: a registry typed as a Record keyed by the union. Then the compiler still reports a missing entry, and the core code does not grow a long switch.',
+      pocket: 'Closed set: switch or a Record keyed by the union. Open set: run-time registry.',
     },
   ],
 });

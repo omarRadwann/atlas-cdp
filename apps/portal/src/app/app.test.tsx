@@ -55,7 +55,7 @@ describe('shell', () => {
 
   it('flips the layout to right-to-left in Arabic', async () => {
     const { user } = await renderWithProviders({ role: 'admin' });
-    await user.click(await screen.findByRole('button', { name: 'Language' }));
+    await user.click(await screen.findByRole('button', { name: /^Language/ }));
     expect(document.documentElement).toHaveAttribute('dir', 'rtl');
     expect(document.documentElement).toHaveAttribute('lang', 'ar');
     expect(await screen.findByRole('navigation', { name: 'التنقل الرئيسي' })).toBeInTheDocument();

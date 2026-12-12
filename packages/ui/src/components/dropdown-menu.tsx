@@ -4,7 +4,7 @@
  * TOPIC  Compound components; the ARIA menu pattern.
  * HOW    Re-export Radix parts with styles. Items call `onSelect`, not `onClick`, so keyboard
  *        selection (Enter, Space) works the same as a click.
- * SEE    apps/portal/src/shell/UserMenu.tsx
+ * SEE    apps/portal/src/shell/SettingsMenus.tsx
  * TRADE-OFF  Menus are for actions; for choosing a value, a Select is the better pattern.
  * SAY IT "Use onSelect for menu items so the keyboard and the mouse behave the same."
  */

@@ -37,9 +37,12 @@ test('create a segment with the wizard, see its estimate, and resolve a save con
   await page.getByRole('button', { name: 'Add rule' }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('combobox', { name: 'Field for rule 1' })).toBeFocused();
-  await page.getByRole('button', { name: 'Values for City: Choose values' }).click();
+  const firstValues = page.getByRole('button', { name: 'Values for City: Choose values' });
+  await firstValues.click();
   await page.getByRole('checkbox', { name: 'Dubai' }).check();
   await page.keyboard.press('Escape');
+  // Wait for the popover to close; otherwise the next Enter can land inside it.
+  await expect(page.getByRole('button', { name: 'Values for City: Dubai' })).toHaveAttribute('aria-expanded', 'false');
 
   await page.getByRole('button', { name: 'Add group' }).last().focus();
   await page.keyboard.press('Enter');
@@ -48,6 +51,14 @@ test('create a segment with the wizard, see its estimate, and resolve a save con
   await nested.getByRole('button', { name: /Values for City/ }).click();
   await page.getByRole('checkbox', { name: 'Abu Dhabi' }).check();
   await page.keyboard.press('Escape');
+  await expect(nested.getByRole('button', { name: 'Values for City: Abu Dhabi' })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
+  // WHY: a customer lives in one city, so "Dubai AND Abu Dhabi" matches nobody. Switch the top
+  // group to OR so the review step has a real audience and a non-empty preview list.
+  await page.getByRole('combobox', { name: 'Match (Rule group, level 1)' }).click();
+  await page.getByRole('option', { name: 'Any of these rules (OR)' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
 
   // --- Wizard: schedule, then review --------------------------------------------------------
@@ -61,13 +72,14 @@ test('create a segment with the wizard, see its estimate, and resolve a save con
 
   await page.getByRole('button', { name: 'Create segment' }).click();
   await expect(page).toHaveURL(/\/segments\/seg_\d+/);
-  await expect(page.getByText('Segment "E2E gold fans" created')).toBeVisible();
+  // WHY exact: Radix Toast also copies the text into a hidden live region, so a loose match finds two.
+  await expect(page.getByText('Segment "E2E gold fans" created', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'E2E gold fans' })).toBeVisible();
 
   // --- Conflict: a teammate saves first, our save gets a 409 --------------------------------
   await page.getByRole('switch', { name: 'Autosave' }).click();
   await page.getByRole('button', { name: "Simulate a teammate's edit" }).click();
-  await expect(page.getByText(/A teammate saved version 2/)).toBeVisible();
+  await expect(page.getByText('A teammate saved version 2.', { exact: true })).toBeVisible();
   await page.getByRole('textbox', { name: 'Name' }).fill('E2E gold fans (mine)');
   await page.getByRole('button', { name: 'Save' }).click();
   const dialog = page.getByRole('dialog', { name: 'Someone else saved this segment' });

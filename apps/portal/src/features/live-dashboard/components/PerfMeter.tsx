@@ -14,7 +14,7 @@
  *        long frame and a lower FPS, not as a precise timeline. Use the browser's
  *        Performance panel for that level of detail.
  * SAY IT "A meter must read mutable counters on its own clock, or measuring changes the result."
- * SEE    apps/portal/src/features/live-dashboard/lib/perf-meter.ts, learn/performance/profiling
+ * SEE    apps/portal/src/shared/perf/perf-meter.ts, learn/performance/profiling
  */
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@atlas/ui';
 import { Gauge } from 'lucide-react';

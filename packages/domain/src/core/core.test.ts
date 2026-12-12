@@ -16,6 +16,8 @@ describe('branded ids', () => {
     expect(() => makeCustomerId('seg_1')).toThrow(TypeError);
     expect(CustomerIdSchema.safeParse('cus_9').success).toBe(true);
     expect(CustomerIdSchema.safeParse('pip_9').success).toBe(false);
+    // A bare prefix fails as a normal parse error; it must not throw from inside the transform.
+    expect(CustomerIdSchema.safeParse('cus_').success).toBe(false);
   });
 });
 

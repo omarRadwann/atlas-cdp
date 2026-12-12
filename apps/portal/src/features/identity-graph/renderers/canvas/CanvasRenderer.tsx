@@ -17,7 +17,7 @@
  * TRADE-OFF  We re-implement what the DOM gives for free (hit testing, focus, text). For
  *        200 nodes React Flow is the better choice; for 5,000 the canvas is the only one that stays smooth.
  * SAY IT "Per-frame state lives in refs, and a rAF flag makes many updates cost one draw."
- * SEE    apps/portal/src/features/identity-graph/renderers/canvas/draw.ts, learn/performance/canvas-vs-svg-vs-dom
+ * SEE    apps/portal/src/features/identity-graph/renderers/canvas/draw.ts, learn/performance/canvas-svg-dom
  */
 import { IconButton } from '@atlas/ui';
 import { Maximize, Minus, Plus } from 'lucide-react';

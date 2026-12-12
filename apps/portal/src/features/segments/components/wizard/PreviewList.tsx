@@ -15,6 +15,7 @@ import type { SampleCustomer } from '@atlas/domain/segments';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { numberFormat } from '@/shared/lib/intl.ts';
 
 const ROW_HEIGHT = 44;
 
@@ -30,7 +31,7 @@ export interface PreviewListProps {
 export function PreviewList({ customers, label }: PreviewListProps) {
   const { i18n } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const format = new Intl.NumberFormat(i18n.language);
+  const format = numberFormat(i18n.language);
   const virtualizer = useVirtualizer({
     count: customers.length,
     getScrollElement: () => scrollRef.current,

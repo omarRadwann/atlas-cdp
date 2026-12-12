@@ -14,7 +14,7 @@
  * TRADE-OFF  A focusable button per node is great for accessibility but is still a DOM node;
  *        that is part of why this renderer stops scaling around a few thousand nodes.
  * SAY IT "Custom nodes are memoized components; only the active node is a tab stop, arrows do the rest."
- * SEE    apps/portal/src/features/identity-graph/renderers/flow/flow-model.ts, learn/react-flow/custom-nodes
+ * SEE    apps/portal/src/features/identity-graph/renderers/flow/flow-model.ts, learn/react-flow/custom-nodes-and-handles
  */
 import { cn } from '@atlas/ui';
 import { Handle, Position, type NodeProps } from '@xyflow/react';
@@ -51,10 +51,13 @@ function NodeBody({ id, data, round }: { id: string; data: IdentityFlowNode['dat
   };
 
   return (
+    // PITFALL: with nodesDraggable, nodesConnectable and elementsSelectable all false, React Flow
+    // gives the node wrapper `pointer-events: none`, so mouse clicks fall through to the pane.
+    // `pointer-events-auto` here turns them back on for our own buttons.
     <div
       dir={actions.text.dir}
       className={cn(
-        'relative flex w-[180px] items-center gap-1 border bg-surface py-1.5 ps-2 pe-1 text-surface-foreground shadow-sm',
+        'pointer-events-auto relative flex w-[180px] items-center gap-1 border bg-surface py-1.5 ps-2 pe-1 text-surface-foreground shadow-sm',
         round ? 'rounded-full' : 'rounded-md',
         data.isSelected && 'ring-2 ring-ring ring-offset-1 ring-offset-background',
       )}
@@ -67,12 +70,14 @@ function NodeBody({ id, data, round }: { id: string; data: IdentityFlowNode['dat
         type="button"
         tabIndex={data.active ? 0 : -1}
         aria-pressed={data.isSelected}
-        aria-label={actions.text.node(data.label, typeName)}
         className="nodrag nopan flex min-w-0 flex-1 items-center gap-2 rounded-sm text-start focus-visible:outline-2 focus-visible:outline-ring"
         onClick={() => actions.select(id)}
         onKeyDown={onKeyDown}
       >
         <Icon aria-hidden className="size-4 shrink-0" style={{ color: style.color }} />
+        {/* WHY no aria-label: the visible text IS the name ("Rashid Fernandes Person"; the browser puts a
+            space between the two blocks). An aria-label that differs from the visible text fails
+            WCAG 2.5.3 (axe: label-content-name-mismatch): voice-control users must be able to say what they see. */}
         <span className="min-w-0 flex-1">
           <span className="block truncate text-xs font-medium" dir="auto">
             {data.label}

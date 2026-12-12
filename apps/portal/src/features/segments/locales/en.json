@@ -195,13 +195,22 @@
     "conflictDescription": "A newer version is on the server. Keep your changes and overwrite it, or take their version and lose your changes.",
     "keepMine": "Keep mine",
     "takeTheirs": "Take theirs",
-    "conflictClose": "Close and take their version",
     "keptMine": "Your version was saved over theirs.",
     "tookTheirs": "Loaded their version.",
     "leaveTitle": "Leave without saving?",
     "leaveDescription": "You have unsaved changes. They will be lost if you leave now.",
     "stay": "Stay on this page",
-    "leave": "Leave and discard"
+    "leave": "Leave and discard",
+    "copilot": {
+      "open": "Co-pilot",
+      "close": "Close the co-pilot",
+      "title": "Co-pilot",
+      "description": "Describe the audience in a sentence. Accepting replaces the rules of this segment; Undo brings them back.",
+      "replace": "Replace the rules",
+      "undoLabel": "Co-pilot rules",
+      "replaced": "Rules replaced by the co-pilot. Press Undo to go back."
+    },
+    "feedPipeline": "Feed from a pipeline"
   },
   "wizard": {
     "title": "Create segment",

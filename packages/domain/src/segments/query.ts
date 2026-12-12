@@ -10,7 +10,7 @@
  * TRADE-OFF  The SQL is illustrative (Postgres flavour) and never executed in this app.
  *        Numbering at the end keeps the fold simple; the cost is one extra string pass.
  * SAY IT "Values go into params, never into the SQL text, so a quote in a name cannot break the query."
- * SEE    packages/domain/src/segments/visitor.ts, packages/domain/src/segments/text.test.ts
+ * SEE    packages/domain/src/segments/visitor.ts, packages/domain/src/segments/text-query.test.ts
  */
 import { assertNever } from '../core/assert-never.ts';
 import { EVENT_FIELD_PREFIX } from './fields.ts';

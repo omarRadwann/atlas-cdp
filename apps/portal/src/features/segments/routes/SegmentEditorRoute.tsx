@@ -11,20 +11,40 @@
  *        `useBlocker` stops in-app navigation while there are unsaved changes and shows our
  *        dialog; `useBeforeUnload` asks the browser to warn on reload or tab close.
  *        Viewers (no `segments:write`) get a read-only summary instead of the editor.
+ *        The co-pilot (another feature) opens in a Sheet; its panel is `React.lazy`, so its code
+ *        loads only when the sheet opens. Accepting replaces the tree as ONE undoable edit.
  * TRADE-OFF  The store is seeded from the query once; later refetches do not overwrite local
  *        edits. Fresh server data comes in only through "take theirs" (explicit).
  * SAY IT "Server state seeds the editor once; after that the editor owns the draft until it saves."
  * SEE    apps/portal/src/features/segments/hooks/useAutosave.ts, apps/portal/src/features/segments/store.ts
  */
 import type { Segment } from '@atlas/domain/segments';
-import { Badge, Button, EmptyState, ErrorState, Input, Label, Select, Skeleton, Switch, Textarea } from '@atlas/ui';
+import {
+  Badge,
+  Button,
+  EmptyState,
+  ErrorState,
+  Input,
+  Label,
+  Select,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+  Skeleton,
+  Switch,
+  Textarea,
+} from '@atlas/ui';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Save } from 'lucide-react';
-import { useCallback, useId, useState } from 'react';
+import { ArrowLeft, Save, Sparkles, Workflow } from 'lucide-react';
+import { Suspense, useCallback, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useBeforeUnload, useBlocker, useParams } from 'react-router';
 import { addToast } from '@/app/store/notifications-slice.ts';
 import { useAppDispatch, useHasPermission } from '@/app/store/hooks.ts';
+import { CopilotPanelLazy, useCopilotAvailable } from '@/features/copilot/index.ts';
+import { newPipelineForSegmentPath } from '@/features/pipelines/index.ts';
 import { toApiError } from '@/shared/api/api-exception.ts';
 import { useHttpClient } from '@/shared/api/clients-context.ts';
 import { segmentDetailQuery, simulateTeammateEdit } from '../api.ts';
@@ -109,6 +129,7 @@ function ReadOnlyBody({ segment }: { segment: Segment }) {
         {segment.name}
       </h1>
       <p className="rounded-md border bg-muted p-3 text-sm">{t('editor.readOnly')}</p>
+      <FeedPipelineLink segmentName={segment.name} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <SegmentSummaryPanel root={segment.root} fields={fields} readOnly />
         <AudienceEstimate result={estimate} valid />
@@ -173,6 +194,8 @@ function EditorBody({ segment }: { segment: Segment }) {
             <Switch id={ids.autosave} checked={autosaveOn} onCheckedChange={setAutosaveOn} />
             <Label htmlFor={ids.autosave}>{t('editor.autosave')}</Label>
           </span>
+          <FeedPipelineLink segmentName={details.name || segment.name} />
+          <CopilotSheet />
           <Button onClick={save} disabled={!dirty || !valid} loading={status.kind === 'saving'}>
             <Save aria-hidden />
             {t('editor.save')}
@@ -249,5 +272,67 @@ function EditorBody({ segment }: { segment: Segment }) {
         onLeave={() => blocker.proceed?.()}
       />
     </section>
+  );
+}
+
+/**
+ * Cross-link: start a pipeline that writes into this segment. Shown to roles that may create
+ * pipelines; the pipelines feature owns the route, we only use its public path helper.
+ * @example <FeedPipelineLink segmentName="Gold fans" />
+ */
+function FeedPipelineLink({ segmentName }: { readonly segmentName: string }) {
+  const { t } = useTranslation('segments');
+  const canCreate = useHasPermission('pipelines:write');
+  if (!canCreate) return null;
+  return (
+    <Button asChild variant="outline" className="w-fit">
+      <Link to={newPipelineForSegmentPath(segmentName)}>
+        <Workflow aria-hidden />
+        {t('editor.feedPipeline')}
+      </Link>
+    </Button>
+  );
+}
+
+/**
+ * The co-pilot in a side sheet. Accept replaces the whole rule tree as one undo step.
+ * Shown only when the `copilot` flag is on and the user has `copilot:use`.
+ * @example <CopilotSheet />
+ */
+function CopilotSheet() {
+  const { t } = useTranslation('segments');
+  const available = useCopilotAvailable();
+  const actions = useBuilderActions();
+  const root = useBuilder((s) => s.root);
+  const dispatch = useAppDispatch();
+  const [open, setOpen] = useState(false);
+  if (!available) return null;
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button variant="outline">
+          <Sparkles aria-hidden />
+          {t('editor.copilot.open')}
+        </Button>
+      </SheetTrigger>
+      <SheetContent className="w-[34rem] overflow-y-auto" closeLabel={t('editor.copilot.close')}>
+        <SheetTitle className="text-lg font-semibold">{t('editor.copilot.title')}</SheetTitle>
+        <SheetDescription className="text-sm text-muted-foreground">{t('editor.copilot.description')}</SheetDescription>
+        {/* WHY Suspense here: the panel chunk downloads the first time the sheet opens. */}
+        <Suspense fallback={<Skeleton className="h-40 w-full" />}>
+          <CopilotPanelLazy
+            current={root}
+            headingLevel={3}
+            acceptLabel={t('editor.copilot.replace')}
+            onAccept={(proposed) => {
+              // One labelled, undoable step: Undo brings the old rules back.
+              actions.edit(t('editor.copilot.undoLabel'), () => proposed);
+              dispatch(addToast({ title: t('editor.copilot.replaced'), tone: 'success' }));
+              setOpen(false);
+            }}
+          />
+        </Suspense>
+      </SheetContent>
+    </Sheet>
   );
 }

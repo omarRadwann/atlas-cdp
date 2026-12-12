@@ -10,13 +10,14 @@
  * TRADE-OFF  An interface adds a small layer. It pays off when there are two or more real
  *        variants, or when you want to test each variant alone.
  * SAY IT "Strategy puts each algorithm behind one interface, so callers swap behaviour without an if/else."
- * SEE    packages/domain/src/graph/graph.ts, learn/patterns/factory-registry, learn/solid/liskov
+ * SEE    apps/portal/src/features/identity-graph/layout/types.ts, packages/domain/src/pipelines/layout.ts,
+ *        apps/portal/src/features/copilot/engine/types.ts, learn/patterns/state-machine, learn/solid/liskov
  */
 /* eslint-disable react-refresh/only-export-components -- a lesson file exports a lesson object by design; HMR does a full reload here. */
 import { Select } from '@atlas/ui';
 import { useState } from 'react';
 import { defineLesson } from '../../types.ts';
-import { CodeBlock, Compare, DemoFrame, Prose, Stat as KitStat, Toolbar } from '../_shared-2g/kit.tsx';
+import { CodeBlock, Compare, DemoFrame, Prose, Stat as KitStat, Toolbar } from '../../components/index.ts';
 
 // ---- The pattern: one interface, three implementations -------------------------------------
 
@@ -179,7 +180,7 @@ function Demo() {
   return (
     <DemoFrame
       title="Swap the layout strategy"
-      hint="Pick a strategy. The same graph and the same SVG component redraw. Only the strategy object changes."
+      instructions="Pick a strategy. The same graph and the same SVG component redraw. Only the strategy object changes."
     >
       <Toolbar label="Layout">
         <div className="grid w-56 gap-1">
@@ -217,18 +218,30 @@ function Explanation() {
       <h3>How Atlas uses it</h3>
       <ul>
         <li>
-          ARCHITECTURE.md section 8: graph layout sits behind one <code>LayoutStrategy</code> interface, with
-          dagre (layered) and a force layout as two strategies.
+          The identity graph explorer has a <code>LayoutStrategy</code> interface in{' '}
+          <code>identity-graph/layout/types.ts</code> with three strategies: force, radial and dagre. The page looks
+          one up by id in <code>layout/registry.ts</code> and calls <code>strategy.layout(input)</code>.
+        </li>
+        <li>
+          The pipeline canvas has its own <code>LayoutStrategy</code> in <code>@atlas/domain/pipelines</code>: a
+          pure <code>layeredLayout</code> (built on <code>topologicalSort</code> from the graph helpers) and a{' '}
+          <code>dagreLayout</code> in the portal. The &quot;Tidy up&quot; menu lists both.
+        </li>
+        <li>
+          The co-pilot depends on a <code>CopilotEngine</code> interface. Today the strategy is a local parser; a
+          server-side model could be another one behind the same <code>ask</code> method.
         </li>
         <li>
           Every strategy must work anywhere the interface is used. That is the Liskov rule: if one needs a special
           case in the caller, the interface is wrong.
         </li>
-        <li>
-          Graph helpers such as <code>buildAdjacency</code> and <code>topologicalSort</code> in{' '}
-          <code>packages/domain/src/graph</code> are plain functions a layered strategy can reuse.
-        </li>
       </ul>
+      <p>
+        <strong>Strategy vs State.</strong> They look the same in code: an object behind an interface. The
+        difference is who chooses. In Strategy, the <em>caller</em> (or the user, or the config) picks the algorithm,
+        and the strategies do not know each other. In the State pattern, the object changes its own behaviour when its
+        state changes, and each state usually decides which state comes next.
+      </p>
       <Compare
         beforeNote="The caller knows every algorithm. A new layout means editing this function again."
         before={`function layout(kind: string, nodes, edges) {
@@ -247,7 +260,7 @@ const strategies: Record<Id, LayoutStrategy> = {
 const positions = strategies[id].layout(nodes, edges);`}
       />
       <CodeBlock
-        label="The caller never branches on the kind of strategy"
+        title="The caller never branches on the kind of strategy"
         code={`function GraphSvg({ positions }: { positions: Positions }) {
   // draws circles and lines; no idea how the positions were made
 }`}
@@ -270,10 +283,11 @@ export default defineLesson({
   explanation: Explanation,
   demo: Demo,
   sourceLinks: [
-    { path: 'packages/domain/src/graph/graph.ts', note: 'Graph helpers (adjacency, topological order) a layered layout can reuse.' },
-    { path: 'docs/ARCHITECTURE.md', note: 'Section 8: LayoutStrategy, with dagre and force behind one interface.' },
-    { path: 'packages/domain/src/identity-graph/', note: 'Planned (2B): identity-graph layout strategies.' },
-    { path: 'apps/portal/src/features/pipelines/', note: 'Planned (2D): pipeline canvas with a dagre layout strategy.' },
+    { path: 'apps/portal/src/features/identity-graph/layout/types.ts', note: 'The LayoutStrategy interface for the identity graph.' },
+    { path: 'apps/portal/src/features/identity-graph/layout/registry.ts', note: 'force, radial and dagre strategies looked up by id.' },
+    { path: 'packages/domain/src/pipelines/layout.ts', note: 'The pipeline LayoutStrategy and the pure layeredLayout strategy.' },
+    { path: 'apps/portal/src/features/pipelines/layout/dagre-strategy.ts', note: 'dagreLayout and the list of strategies the toolbar offers.' },
+    { path: 'apps/portal/src/features/copilot/engine/types.ts', note: 'CopilotEngine: the answer strategy the co-pilot UI depends on.' },
   ],
   questions: [
     {
@@ -290,6 +304,11 @@ export default defineLesson({
       q: 'How does Strategy connect to the Liskov substitution principle?',
       a: 'Liskov says any implementation must be usable wherever the interface is expected, without surprises. For layouts this means every strategy returns a position for every node and never throws on valid input. If the caller needs to check which strategy it has, the contract is too weak or one strategy breaks it. Swappable means the caller code has no special cases.',
       pocket: 'Every strategy must be a safe drop-in; no special cases in the caller.',
+    },
+    {
+      q: 'What is the difference between Strategy and State?',
+      a: 'The code shape is the same: an interface with several implementations. In Strategy, the client chooses the implementation, and the implementations do not know each other. In State, the object switches its own behaviour as its state changes, and states often choose the next state. A layout picker is Strategy. A connection that moves from connecting to open to reconnecting is State.',
+      pocket: 'Strategy: the caller picks. State: the object switches itself.',
     },
   ],
 });

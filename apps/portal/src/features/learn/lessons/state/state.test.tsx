@@ -4,7 +4,7 @@
  * TOPIC  Testing: user events, waitFor, simulated timers in demos.
  * HOW    Each test renders one lesson demo bare and checks the visible result.
  * SAY IT "A demo that teaches a behaviour should have a test for that behaviour."
- * SEE    apps/portal/src/features/learn/lessons/_shared-2g/lessons-2g.test.tsx
+ * SEE    apps/portal/src/features/learn/__tests__/lessons-2g.test.tsx
  */
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
