@@ -1,4 +1,393 @@
 {
   "title": "Pipelines",
-  "description": "Wire sources, transforms and destinations on a canvas."
+  "description": "Wire sources, transforms and destinations on a canvas.",
+  "kinds": {
+    "web-events": {
+      "name": "Web events",
+      "description": "Page views and clicks from the website."
+    },
+    "mobile-app": {
+      "name": "Mobile app",
+      "description": "Events sent by the shopping app."
+    },
+    "crm-file": {
+      "name": "CRM file",
+      "description": "A contact file exported from the CRM."
+    },
+    "streaming-topic": {
+      "name": "Streaming topic",
+      "description": "A live stream of events, such as orders."
+    },
+    "filter": {
+      "name": "Filter",
+      "description": "Keeps only the rows that match a rule."
+    },
+    "map-fields": {
+      "name": "Map fields",
+      "description": "Renames and reshapes columns into records."
+    },
+    "join": {
+      "name": "Join",
+      "description": "Combines two inputs on a shared key."
+    },
+    "deduplicate": {
+      "name": "Deduplicate",
+      "description": "Keeps one row per key."
+    },
+    "identity-resolution": {
+      "name": "Identity resolution",
+      "description": "Merges events and records into one profile per person."
+    },
+    "aggregate-window": {
+      "name": "Aggregate window",
+      "description": "Counts or sums events per time window."
+    },
+    "segment-store": {
+      "name": "Segment store",
+      "description": "Saves profiles as an audience segment."
+    },
+    "email-tool": {
+      "name": "Email tool",
+      "description": "Sends profiles to a mailing list."
+    },
+    "ad-audience": {
+      "name": "Ad audience",
+      "description": "Sends profiles to an advertising audience."
+    },
+    "webhook": {
+      "name": "Webhook",
+      "description": "Posts rows to an HTTP endpoint."
+    },
+    "warehouse": {
+      "name": "Warehouse",
+      "description": "Writes rows to a warehouse table."
+    }
+  },
+  "categories": {
+    "source": "Sources",
+    "transform": "Transforms",
+    "destination": "Destinations"
+  },
+  "ports": {
+    "events": "events",
+    "records": "records",
+    "profiles": "profiles",
+    "any": "same as input"
+  },
+  "portNames": {
+    "in": "input",
+    "out": "output",
+    "left": "left input",
+    "right": "right input"
+  },
+  "fields": {
+    "siteName": "Site name",
+    "sampleRate": "Sample rate (%)",
+    "appName": "App name",
+    "platform": "Platform",
+    "fileName": "File name",
+    "delimiter": "Column separator",
+    "hasHeader": "First row is a header",
+    "topic": "Topic",
+    "startFrom": "Start from",
+    "field": "Field",
+    "operator": "Operator",
+    "value": "Value",
+    "mappings": "Mappings",
+    "dropUnmapped": "Drop unmapped fields",
+    "key": "Join key",
+    "joinType": "Join type",
+    "keyField": "Key field",
+    "keep": "Keep",
+    "matchOn": "Match on",
+    "strategy": "Strategy",
+    "threshold": "Match threshold",
+    "windowMinutes": "Window (minutes)",
+    "groupBy": "Group by",
+    "metric": "Metric",
+    "segmentName": "Segment name",
+    "listName": "List name",
+    "doubleOptIn": "Double opt-in",
+    "audienceName": "Audience name",
+    "refreshHours": "Refresh every (hours)",
+    "url": "URL",
+    "batchSize": "Batch size",
+    "table": "Table",
+    "mode": "Write mode"
+  },
+  "options": {
+    "ios": "iOS",
+    "android": "Android",
+    "both": "Both",
+    "comma": "Comma",
+    "semicolon": "Semicolon",
+    "tab": "Tab",
+    "latest": "Latest",
+    "earliest": "Earliest",
+    "equals": "equals",
+    "not-equals": "does not equal",
+    "contains": "contains",
+    "greater-than": "is greater than",
+    "inner": "Inner",
+    "left": "Left",
+    "first": "First",
+    "last": "Last",
+    "deterministic": "Deterministic",
+    "probabilistic": "Probabilistic",
+    "count": "Count",
+    "sum": "Sum",
+    "average": "Average",
+    "append": "Append",
+    "overwrite": "Overwrite"
+  },
+  "form": {
+    "range": "From {{min}} to {{max}}",
+    "listHint": "Separate items with commas.",
+    "errors": {
+      "too_small": "This value is too small or too short.",
+      "too_big": "This value is too large or too long.",
+      "invalid_type": "Enter a value of the right type.",
+      "invalid_format": "This value is not in the right format.",
+      "invalid_value": "Pick one of the listed options.",
+      "invalid": "This value is not valid."
+    }
+  },
+  "node": {
+    "hasProblems": "This node has problems",
+    "rows": "{{rowsIn}} in, {{rowsOut}} out"
+  },
+  "runStatus": {
+    "pending": "Waiting",
+    "running": "Running",
+    "done": "Done"
+  },
+  "handle": {
+    "input": "Input {{port}}: accepts {{types}}",
+    "output": "Output: {{types}}"
+  },
+  "edge": {
+    "delete": "Delete connection"
+  },
+  "connection": {
+    "sameNode": "A node cannot connect to itself.",
+    "unknownPort": "That port does not exist.",
+    "typeMismatch": "This input accepts {{accepts}}, not {{from}}.",
+    "inputOccupied": "This input already has a connection.",
+    "duplicate": "These ports are already connected.",
+    "cycle": "This would create a loop. Data must flow one way.",
+    "refused": "Connection refused: {{reason}}",
+    "dismiss": "Dismiss"
+  },
+  "canvas": {
+    "label": "Pipeline canvas"
+  },
+  "a11y": {
+    "nodeDescription": "Press Enter or Space to select a node. Then use the arrow keys to move it, Delete to remove it, and Escape to cancel. Use the side panel to edit settings and connect it.",
+    "nodeDescriptionReadOnly": "Press Enter or Space to select a node and see its settings in the side panel.",
+    "nodeMoved": "Moved the selected node {{direction}}. New position: x {{x}}, y {{y}}.",
+    "directions": {
+      "left": "left",
+      "right": "right",
+      "up": "up",
+      "down": "down"
+    },
+    "edgeDescription": "Press Enter or Space to select a connection. Then press Delete to remove it, or Escape to cancel.",
+    "controls": "Canvas controls",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fitView": "Fit the pipeline to the view",
+    "interactive": "Lock or unlock the canvas",
+    "minimap": "Mini map",
+    "handle": "Port"
+  },
+  "palette": {
+    "label": "Node palette",
+    "hint": "Drag a node onto the canvas, or press it to add it in the middle.",
+    "add": "Add {{name}}"
+  },
+  "issues": {
+    "emptyPipeline": "The pipeline is empty. Add a source to start.",
+    "noDestination": "Add a destination, so the data goes somewhere.",
+    "cycle": "There is a loop between: {{nodes}}.",
+    "danglingEdge": "A connection points to a node that no longer exists.",
+    "typeMismatch": "{{node}} accepts {{accepts}}, but receives {{from}}.",
+    "missingInput": "{{node}} needs a connection on its {{port}}.",
+    "tooManyInputs": "{{node}} has more than one connection on its {{port}}.",
+    "invalidConfig": "{{node}} has invalid settings: {{fields}}.",
+    "deadEnd": "Data from {{node}} never reaches a destination.",
+    "duplicatePath": "{{node}} reaches {{destination}} by {{paths}} paths, so its rows arrive more than once."
+  },
+  "problems": {
+    "errors": "Errors: {{count}}",
+    "warnings": "Warnings: {{count}}",
+    "noneTitle": "No problems",
+    "noneDescription": "The pipeline is valid and ready to run.",
+    "error": "Error",
+    "warning": "Warning",
+    "focus": "Show {{node}} on the canvas"
+  },
+  "connect": {
+    "noOutputs": "Destinations have no output. Connect other nodes into this one from their panel.",
+    "title": "Connect to another node",
+    "output": "From output",
+    "target": "To node",
+    "chooseNode": "Choose a node",
+    "input": "To input",
+    "submit": "Connect",
+    "done": "Connected."
+  },
+  "config": {
+    "label": "Name",
+    "settings": "Settings",
+    "connections": "Connections",
+    "noConnections": "No connections yet.",
+    "to": "To {{node}}",
+    "from": "From {{node}}",
+    "removeConnection": "Remove connection: {{text}}",
+    "deleteNode": "Delete node",
+    "manySelected": "Selected nodes: {{count}}",
+    "deleteSelected": "Delete selected",
+    "emptyTitle": "Nothing selected",
+    "emptyDescription": "Select a node to edit it, or add one from the palette.",
+    "emptyReadOnly": "Select a node to see its settings. Your role can view pipelines but not change them."
+  },
+  "help": {
+    "title": "Keyboard",
+    "tab": "Move between nodes and connections",
+    "enter": "Select the focused node or connection",
+    "arrows": "Move the selected nodes (hold Shift for bigger steps)",
+    "delete": "Delete the selection",
+    "undoRedo": "Undo and redo",
+    "copyPaste": "Copy and paste nodes",
+    "selectAll": "Select all nodes"
+  },
+  "toolbar": {
+    "label": "Pipeline tools",
+    "back": "All pipelines",
+    "name": "Pipeline name",
+    "readOnly": "Read only",
+    "history": "History",
+    "undo": "Undo",
+    "undoWhat": "Undo: {{action}}",
+    "redo": "Redo",
+    "edit": "Edit",
+    "copy": "Copy",
+    "paste": "Paste",
+    "delete": "Delete selection",
+    "tidy": "Tidy up",
+    "layoutWith": "Arrange with",
+    "file": "File",
+    "export": "Export as JSON",
+    "import": "Import JSON",
+    "save": "Save",
+    "run": "Run",
+    "runOff": "Runs are switched off by a feature flag.",
+    "runBlocked": "Fix the errors before running. Errors: {{count}}.",
+    "more": "More actions",
+    "simulateEdit": "Simulate a teammate's edit (creates a conflict)",
+    "align": "Align",
+    "alignLeft": "Align left",
+    "alignTop": "Align top",
+    "distribute": "Spread out"
+  },
+  "layout": {
+    "dagre": "dagre (fewer crossings)",
+    "layered": "Simple columns"
+  },
+  "save": {
+    "saved": "Saved",
+    "dirty": "Unsaved changes",
+    "saving": "Saving…",
+    "error": "Save failed",
+    "conflict": "Conflict",
+    "read-only": "Read only"
+  },
+  "history": {
+    "move": "move",
+    "align": "align",
+    "layout": "tidy up",
+    "addNode": "add node",
+    "paste": "paste",
+    "delete": "delete",
+    "connect": "connect",
+    "rename": "rename node",
+    "settings": "change settings",
+    "renamePipeline": "rename pipeline",
+    "import": "import",
+    "redo": "redo"
+  },
+  "run": {
+    "saveFirst": "The pipeline could not be saved, so it cannot run yet.",
+    "failedToStart": "The run could not start.",
+    "emptyTitle": "No runs yet",
+    "emptyDescription": "Press Run to process the saved pipeline with sample data.",
+    "status": {
+      "running": "Running",
+      "succeeded": "Finished",
+      "failed": "Failed"
+    },
+    "delivered": "Rows delivered: {{rows}}",
+    "tableCaption": "Rows in and out for each node in the latest run",
+    "node": "Node",
+    "rowsIn": "In",
+    "rowsOut": "Out"
+  },
+  "conflict": {
+    "close": "Close",
+    "title": "Someone else saved this pipeline",
+    "description": "A newer version exists on the server. Load it (your unsaved changes are lost), or keep your changes and overwrite it.",
+    "theirs": "Load the newer version",
+    "mine": "Keep my changes",
+    "simulated": "A teammate saved a change. Your next save will show the conflict."
+  },
+  "announce": {
+    "copied": "Copied nodes: {{count}}",
+    "pasted": "Pasted nodes: {{count}}",
+    "added": "Added {{name}}",
+    "imported": "Pipeline imported. Press Ctrl+Z to undo."
+  },
+  "import": {
+    "failed": "This file is not a valid pipeline.",
+    "problems": {
+      "not-json": "It is not JSON.",
+      "schema": "Its shape does not match a pipeline file.",
+      "duplicate-id": "Two items share the same id.",
+      "missing-node": "A connection points to a missing node.",
+      "unknown-port": "A connection uses a port that does not exist."
+    }
+  },
+  "panel": {
+    "label": "Pipeline details",
+    "selection": "Selection",
+    "problems": "Problems",
+    "run": "Run"
+  },
+  "editor": {
+    "loading": "Loading the pipeline",
+    "notFound": "This pipeline does not exist.",
+    "loadFailed": "The pipeline could not be loaded.",
+    "backToList": "Back to all pipelines",
+    "title": "Pipeline: {{name}}"
+  },
+  "list": {
+    "new": "New pipeline",
+    "newTitle": "New pipeline",
+    "newDescription": "Start from the starter template (a valid four-node pipeline) or from an empty canvas.",
+    "name": "Name",
+    "nameRequired": "Please enter a name.",
+    "template": "Start from",
+    "templates": {
+      "starter": "Starter template",
+      "blank": "Empty canvas"
+    },
+    "cancel": "Cancel",
+    "create": "Create",
+    "readOnly": "Read only for your role",
+    "loading": "Loading pipelines",
+    "loadFailed": "The pipelines could not be loaded.",
+    "emptyTitle": "No pipelines yet",
+    "emptyDescription": "Create one to wire sources to destinations.",
+    "counts": "Nodes: {{nodes}}, connections: {{edges}}",
+    "version": "Version {{version}}"
+  }
 }

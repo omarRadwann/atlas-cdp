@@ -141,7 +141,7 @@ features/<name>/
 sequenceDiagram
   participant WS as WebSocket (mocked by MSW)
   participant T as RealtimeClient (adapter)
-  participant B as Batcher (rAF, 250 ms)
+  participant B as Batcher (one flush per animation frame, about 16 ms)
   participant S as Zustand store (ring buffer)
   participant C as Chart (canvas)
   WS->>T: event { seq, type, payload }

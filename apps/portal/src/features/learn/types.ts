@@ -64,6 +64,11 @@ export interface Lesson<T extends Track = Track> {
   readonly questions: readonly LessonQuestion[];
   /** Sort order inside the track (lower first). Default 100. */
   readonly order?: number;
+  /**
+   * Optional (added in 2F): the one sentence to say in an interview. The lesson page shows it
+   * in a "Say it in the interview" box under the explanation.
+   */
+  readonly sayIt?: string;
 }
 
 /**

@@ -1,4 +1,124 @@
 {
   "title": "Live dashboard",
-  "description": "Watch customer events arrive in real time."
+  "description": "Watch customer events arrive in real time.",
+  "kpi": {
+    "title": "Key numbers",
+    "live": "Live",
+    "noDelta": "No earlier value",
+    "deltaUp": "Up {{value}} compared with the previous period",
+    "deltaDown": "Down {{value}} compared with the previous period",
+    "deltaFlat": "No change compared with the previous period",
+    "vsPrevious10s": "vs previous 10 s",
+    "vsPreviousRange": "vs previous {{range}}"
+  },
+  "metric": {
+    "eventsPerSecond": "Events per second",
+    "events": "Events per second",
+    "activeProfiles": "Active profiles",
+    "matchRate": "Match rate",
+    "errorRate": "Error rate"
+  },
+  "range": {
+    "15m": "15 minutes",
+    "1h": "1 hour",
+    "24h": "24 hours",
+    "7d": "7 days"
+  },
+  "states": {
+    "loading": "Loading…",
+    "noValue": "No value",
+    "summaryError": "Could not load the summary",
+    "historyError": "Could not load the history",
+    "retry": "Try again",
+    "waiting": "Waiting for the first events…"
+  },
+  "lineChart": {
+    "title": "Events per second",
+    "description": "Sliding window of the last {{seconds}} seconds, straight from the socket.",
+    "label": "Line chart of events per second over the last 60 seconds. The current rate is in the Events per second tile."
+  },
+  "bars": {
+    "title": "Events by channel",
+    "description": "Totals from the last snapshot plus every live event since."
+  },
+  "channel": {
+    "web": "Web",
+    "mobile": "Mobile",
+    "email": "Email",
+    "store": "Store"
+  },
+  "eventType": {
+    "page_view": "Page view",
+    "add_to_cart": "Add to cart",
+    "purchase": "Purchase",
+    "email_open": "Email open",
+    "app_open": "App open",
+    "sign_up": "Sign-up"
+  },
+  "feed": {
+    "title": "Live events",
+    "description": "Newest first. Showing {{value}} events.",
+    "pause": "Pause feed",
+    "resume": "Resume feed",
+    "newEvents": "New events: {{value}}. Show them",
+    "empty": "Events appear here as soon as the socket delivers them."
+  },
+  "cities": {
+    "title": "Top cities",
+    "description": "Server totals for the range, and live events seen on this page.",
+    "caption": "Top cities by events in the last {{range}}",
+    "city": "City",
+    "events": "Events",
+    "purchases": "Purchases",
+    "revenue": "Revenue",
+    "live": "Live (this page)",
+    "empty": "No city data for this range."
+  },
+  "history": {
+    "title": "History",
+    "description": "Last {{range}}, downsampled with LTTB to the chart width.",
+    "metric": "Metric",
+    "label": "Line chart of {{metric}} over the last {{range}}.",
+    "empty": "No data points for this range.",
+    "points": "Points in: {{in}} · points drawn: {{drawn}}"
+  },
+  "controls": {
+    "rate": "Event rate",
+    "rateValue": "{{value}} / s",
+    "rateError": "Could not load the event rate.",
+    "rateSaveError": "The new rate was not saved.",
+    "range": "Time range",
+    "pause": "Pause dashboard",
+    "resume": "Resume dashboard",
+    "naive": "Naive mode",
+    "naiveHelp": "Updates state and renders once per message, with no batching. Watch the meter.",
+    "disconnect": "Drop connection"
+  },
+  "connection": {
+    "reconnecting": "Connection lost. Reconnecting… Data will resync from a snapshot.",
+    "connecting": "Connecting to the live stream…",
+    "closed": "Live updates are off. Sign in again to reconnect.",
+    "paused": "Dashboard paused. Events are still collected and will appear when you resume.",
+    "caughtUp": "Caught up on {{value}} events that arrived while paused or hidden.",
+    "dismiss": "Dismiss",
+    "resynced": "Resynced from a server snapshot after a gap or reconnect ({{value}} so far, last at {{time}})."
+  },
+  "meter": {
+    "title": "Performance meter",
+    "description": "Measured in this browser, refreshed twice a second.",
+    "modeNaive": "Naive",
+    "modeBatched": "Batched",
+    "fps": "Frames per second",
+    "longFrames": "Long frames (> 50 ms)",
+    "worst": "worst {{ms}} ms",
+    "renders": "Widget renders per second",
+    "updates": "Store updates per second",
+    "messages": "Messages per second",
+    "perUpdate": "Events per store update",
+    "gaps": "Sequence gaps (total)",
+    "reconnects": "Reconnects (total)",
+    "invalid": "Invalid payloads skipped",
+    "starting": "Measuring…",
+    "note": "Try 300 events per second, then switch naive mode on and off."
+  }
 }

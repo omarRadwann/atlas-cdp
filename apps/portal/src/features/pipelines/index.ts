@@ -1,10 +1,15 @@
 /**
- * WHAT   Public surface of the Pipelines feature: its manifest.
+ * WHAT   Public surface of the Pipelines feature: its manifest (nav entry + lazy routes).
  * WHY    The shell discovers this file by glob and builds the nav entry and routes from it.
- * TOPIC  Feature manifest (open/closed principle); lazy routes. Feature topic: React Flow, custom nodes, validation, undo/redo.
- * HOW    `routes` use React Router's `lazy`, so this feature's code is a separate chunk that
- *        loads on first visit. Stage 1 ships a placeholder page; Stage 2 replaces it.
- * SEE    apps/portal/src/shared/feature/manifest.ts, docs/FOUNDATION-GUIDE.md
+ *        Other features may import only this file.
+ * TOPIC  Feature manifest (open/closed principle); route-level code splitting. Feature topic:
+ *        React Flow (controlled flow, custom nodes and handles, validation, undo/redo).
+ * HOW    Two lazy routes: the list (`/pipelines`, light) and the editor (`/pipelines/:id`, which
+ *        pulls in React Flow and dagre). Each `lazy` import becomes its own chunk.
+ * TRADE-OFF  Two chunks mean one more request when opening the editor, but the list page and
+ *        the rest of the app never pay for the canvas library.
+ * SAY IT "Routes are lazy, so the heavy canvas library loads only on the page that draws a canvas."
+ * SEE    apps/portal/src/shared/feature/manifest.ts, apps/portal/src/features/pipelines/README.md
  */
 import { Workflow } from 'lucide-react';
 import { defineFeature } from '@/shared/feature/manifest.ts';
@@ -17,5 +22,13 @@ export const feature = defineFeature({
   path: '/pipelines',
   requiredPermission: 'pipelines:read',
   navOrder: 40,
-  routes: [{ path: 'pipelines/*', lazy: () => import('./pages/PipelinesPage.tsx') }],
+  routes: [
+    {
+      path: 'pipelines',
+      children: [
+        { index: true, lazy: () => import('./routes/PipelineListRoute.tsx') },
+        { path: ':pipelineId', lazy: () => import('./routes/PipelineEditorRoute.tsx') },
+      ],
+    },
+  ],
 });

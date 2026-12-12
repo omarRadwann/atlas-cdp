@@ -1,4 +1,97 @@
 {
   "title": "Learn",
-  "description": "Read a lesson and play with a live demo for each topic."
+  "description": "Read a lesson and play with a live demo for each topic.",
+  "hub": {
+    "intro": "Short lessons for a senior React and TypeScript interview. Each lesson has a live demo you can change, a line to say in the interview, practice questions, and a link to the real file in Atlas that uses the idea.",
+    "mockNote": "All data in Atlas is invented. The back end is a mock that runs in your browser.",
+    "searchLabel": "Search lessons",
+    "searchPlaceholder": "Search by title, topic or track",
+    "clearSearch": "Clear search",
+    "noResults": "No lessons match \"{{query}}\"",
+    "noResultsHint": "Try a shorter word, for example \"memo\" or \"infer\".",
+    "noLessons": "No lessons in this track yet",
+    "noLessonsHint": "Lessons for this track are being written.",
+    "progress": "{{done}} of {{total}} lessons done",
+    "tracksNav": "Lesson tracks",
+    "toggleNav": "Tracks and lessons",
+    "done": "Done",
+    "home": "All lessons",
+    "lessonCount": "Lessons: {{count}}",
+    "resultsCount": "Lessons found: {{count}}"
+  },
+  "tracks": {
+    "react-internals": "React internals",
+    "typescript": "Advanced TypeScript",
+    "state": "State",
+    "performance": "Performance",
+    "patterns": "Design patterns",
+    "solid": "SOLID in React",
+    "react-flow": "React Flow",
+    "design-system": "Design system",
+    "testing": "Testing",
+    "realtime": "Real-time"
+  },
+  "trackDescriptions": {
+    "react-internals": "Fiber, render and commit, reconciliation, concurrent features and Suspense.",
+    "typescript": "Generics, conditional types with infer, mapped types, guards and unions.",
+    "state": "Where each kind of state lives and why.",
+    "performance": "Measure first, then virtualize, split, defer and cancel.",
+    "patterns": "Classic patterns as they appear in a React code base.",
+    "solid": "The five SOLID principles with before and after code.",
+    "react-flow": "Node canvases: controlled flows, custom nodes, validation, layout, undo.",
+    "design-system": "Tokens, variants, accessible primitives, RTL and theming.",
+    "testing": "The test pyramid with RTL, MSW, Playwright and axe.",
+    "realtime": "Sockets, batching, ordering, reconnects and conflicts."
+  },
+  "lesson": {
+    "notFound": "Lesson not found",
+    "notFoundHint": "The link may be old. Pick a lesson from the list.",
+    "explanation": "Explanation",
+    "sayIt": "Say it in the interview",
+    "sources": "View source in Atlas",
+    "previous": "Previous lesson",
+    "next": "Next lesson",
+    "markDone": "Mark as done",
+    "markedDone": "Done",
+    "demoError": "The demo crashed",
+    "demoErrorHint": "Something in this demo threw an error. The rest of the lesson still works.",
+    "demoRetry": "Restart the demo",
+    "englishOnly": "Lesson text and demos are in English.",
+    "trackLabel": "Track",
+    "loadingDemo": "Loading demo",
+    "pager": "Previous and next lesson"
+  },
+  "components": {
+    "renderCounter": {
+      "label": "Renders"
+    },
+    "codeBlock": {
+      "copy": "Copy code",
+      "copied": "Copied"
+    },
+    "compare": {
+      "label": "Before and after",
+      "choose": "Choose a side",
+      "before": "Before",
+      "after": "After"
+    },
+    "sourceLink": {
+      "newTab": "(opens in a new tab)"
+    },
+    "quiz": {
+      "title": "Interview questions",
+      "hint": "Answer out loud first, then open the model answer and grade yourself.",
+      "show": "Show answer",
+      "hide": "Hide answer",
+      "pocket": "Pocket version:",
+      "knew": "I knew it",
+      "review": "Review again",
+      "gradeLabel": "Grade your answer",
+      "score": "{{knew}} of {{total}} known",
+      "empty": "No questions for this lesson yet."
+    },
+    "demo": {
+      "title": "Try it"
+    }
+  }
 }

@@ -1,4 +1,187 @@
 {
   "title": "Customers",
-  "description": "Search 100,000 customers and open a Customer 360 profile."
+  "description": "Search 100,000 customers and open a Customer 360 profile.",
+  "tiers": {
+    "bronze": "Bronze",
+    "silver": "Silver",
+    "gold": "Gold",
+    "platinum": "Platinum"
+  },
+  "channels": {
+    "web": "Web",
+    "mobile": "Mobile app",
+    "email": "Email",
+    "store": "Store"
+  },
+  "eventTypes": {
+    "page_view": "Viewed a page",
+    "add_to_cart": "Added to cart",
+    "purchase": "Purchase",
+    "email_open": "Opened an email",
+    "app_open": "Opened the app",
+    "sign_up": "Signed up"
+  },
+  "view": {
+    "label": "List mode",
+    "pages": "Pages",
+    "infinite": "Infinite scroll",
+    "pagesHint": "Server pagination: one page at a time, with a total and page numbers in the URL.",
+    "infiniteHint": "Infinite scroll: cursor pages load as you scroll; only the visible rows are in the page (virtualized)."
+  },
+  "filters": {
+    "search": "Search",
+    "searchPlaceholder": "Name or customer id (cus_…)",
+    "searchHint": "Searches names and customer ids. The first name search builds an index, so it takes a moment.",
+    "city": "City",
+    "tier": "Tier",
+    "allCities": "All cities",
+    "allTiers": "All tiers",
+    "clear": "Clear filters"
+  },
+  "columns": {
+    "name": "Name",
+    "id": "Customer id",
+    "email": "Email",
+    "city": "City",
+    "tier": "Tier",
+    "tags": "Tags",
+    "lifetimeValue": "Lifetime value",
+    "lastSeenAt": "Last seen"
+  },
+  "table": {
+    "label": "Customers",
+    "columns": "Columns",
+    "selectAll": "Select all rows on screen",
+    "selectRow": "Select row",
+    "selected": "Selected: {{n}}",
+    "clearSelection": "Clear selection"
+  },
+  "states": {
+    "loading": "Loading customers",
+    "errorTitle": "Could not load customers",
+    "retry": "Try again",
+    "total": "Customers found: {{n}}",
+    "updating": "Updating…",
+    "refreshing": "Refreshing…",
+    "staleError": "Could not refresh, so you are seeing older data. {{message}}",
+    "emptyTitle": "No customers match",
+    "emptyBody": "Try another search or clear the filters.",
+    "outOfRangeTitle": "This page is past the end of the results",
+    "firstPage": "Go to page 1",
+    "panelError": "Could not load {{panel}}",
+    "panelLoading": "Loading {{panel}}"
+  },
+  "pagination": {
+    "label": "Customer pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "status": "Page {{page}} of {{pages}}",
+    "pageSize": "Rows per page",
+    "perPage": "{{n}} per page"
+  },
+  "infinite": {
+    "loaded": "Loaded so far: {{n}}. Scroll for more.",
+    "allLoaded": "All loaded: {{n}}",
+    "loadingMore": "Loading more customers",
+    "loadMore": "Load more",
+    "pageFailed": "The next page did not load. {{message}}"
+  },
+  "bulk": {
+    "open": "Add tags",
+    "title": "Add tags to selected customers ({{n}})",
+    "description": "The tags are added to every selected customer. Existing tags stay.",
+    "label": "Tags",
+    "hint": "Separate tags with commas. Tags are saved in lower case with dashes, as shown below.",
+    "preview": "Tags that will be added",
+    "cancel": "Cancel",
+    "submit": "Add tags",
+    "errorEmpty": "Enter at least one tag.",
+    "errorTooMany": "Add at most {{max}} tags at once.",
+    "done": "Tags added. Customers updated: {{n}}",
+    "notFound": "Customers not found: {{n}}",
+    "failed": "Could not add the tags"
+  },
+  "pii": {
+    "maskedBadge": "Personal data masked",
+    "masked": "Masked",
+    "explain": "Your role does not have the \"pii:read\" permission, so the server hides emails and phone numbers."
+  },
+  "errors": {
+    "network": "The network request failed. Check the connection and try again.",
+    "forbidden": "Your role is not allowed to do this.",
+    "notFound": "This customer does not exist.",
+    "http": "The server answered {{status}}: {{message}}",
+    "validation": "The server sent data in an unexpected shape.",
+    "aborted": "The request was cancelled."
+  },
+  "panels": {
+    "profile": "Profile",
+    "identifiers": "Identifiers",
+    "consent": "Consent",
+    "tags": "Tags",
+    "activity": "Activity",
+    "timeline": "Event timeline"
+  },
+  "profile": {
+    "pageLabel": "Customer 360",
+    "breadcrumb": "Breadcrumb",
+    "city": "City",
+    "lifetimeValue": "Lifetime value",
+    "customerSince": "Customer since",
+    "lastSeen": "Last seen",
+    "identityGraph": "Open identity graph"
+  },
+  "identifiers": {
+    "email": "Email",
+    "phone": "Phone",
+    "device": "Device",
+    "cookie": "Cookie",
+    "loyaltyId": "Loyalty id",
+    "platforms": {
+      "ios": "iOS",
+      "android": "Android",
+      "web": "Web"
+    },
+    "firstSeen": "First seen {{date}}"
+  },
+  "consent": {
+    "channels": {
+      "email": "Email marketing",
+      "sms": "SMS messages",
+      "ads": "Personalised ads"
+    },
+    "hints": {
+      "email": "Newsletters and offers by email.",
+      "sms": "Short text messages to the phone number.",
+      "ads": "Use activity to choose the ads this person sees."
+    },
+    "readOnly": "Your role can view consent but not change it.",
+    "failed": "Could not save \"{{channel}}\". The switch was put back."
+  },
+  "tags": {
+    "none": "No tags yet.",
+    "remove": "Remove tag {{tag}}",
+    "newLabel": "New tag",
+    "newPlaceholder": "e.g. high-value",
+    "add": "Add",
+    "invalid": "Use letters, digits or dashes (up to 24).",
+    "failed": "Could not save the tags"
+  },
+  "activity": {
+    "weeklyTitle": "Events per week",
+    "weeklyLabel": "Bar chart of events per week over {{weeks}} weeks, oldest first. Total {{total}}, busiest week {{peak}}.",
+    "barTitle": "{{weeksAgo}} weeks before the last event: {{n}} events",
+    "weekEnding": "Last week ends {{date}}",
+    "none": "No events yet.",
+    "channelsTitle": "Events by channel",
+    "channelsLabel": "Donut chart of events by channel: {{summary}}",
+    "events": "Events",
+    "purchases": "Purchases",
+    "spent": "Spent"
+  },
+  "timeline": {
+    "empty": "No events yet.",
+    "more": "Show more events",
+    "end": "All events shown: {{n}}"
+  }
 }

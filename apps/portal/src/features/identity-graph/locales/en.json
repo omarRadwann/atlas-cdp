@@ -1,4 +1,186 @@
 {
   "title": "Identity graph",
-  "description": "See how emails, phones and devices link to one person."
+  "description": "See how emails, phones and devices link to one person.",
+  "mockNote": "Mock data: the graph comes from the mock back end in your browser.",
+  "views": {
+    "label": "Identity graph views",
+    "person": "One person",
+    "sample": "Large sample"
+  },
+  "picker": {
+    "title": "Open a person",
+    "description": "Type a customer id to see the identifiers linked to that person, and the other people who share them.",
+    "label": "Customer id",
+    "open": "Open graph",
+    "invalid": "Use the form cus_ and six digits, for example cus_000004.",
+    "examples": "Try one of these. They share a home tablet or a family loyalty card with other people:"
+  },
+  "nodeType": {
+    "person": "Person",
+    "email": "Email",
+    "phone": "Phone",
+    "device": "Device",
+    "cookie": "Cookie",
+    "loyaltyId": "Loyalty card"
+  },
+  "source": {
+    "login": "Login",
+    "crm-import": "CRM import",
+    "device-graph": "Device graph",
+    "web-cookie": "Web cookie",
+    "loyalty-program": "Loyalty program",
+    "manual": "Manual"
+  },
+  "layout": {
+    "force": "Force",
+    "radial": "Radial",
+    "dagre": "Layered"
+  },
+  "renderer": {
+    "react-flow": "React Flow (DOM)",
+    "canvas": "Canvas"
+  },
+  "toolbar": {
+    "label": "Graph options",
+    "depth": "Depth",
+    "depthValue": "{{count}} hops",
+    "layout": "Layout",
+    "renderer": "Renderer",
+    "reload": "Reload from server"
+  },
+  "history": {
+    "undo": "Undo",
+    "redo": "Redo",
+    "undoWhat": "Undo: {{label}}",
+    "redoWhat": "Redo: {{label}}",
+    "merge": "Merge {{merge}} into {{keep}}",
+    "split": "Split {{count}} identifiers from {{name}}"
+  },
+  "neighbourhood": {
+    "heading": "{{name}} ({{customerId}})",
+    "truncated": "Showing the first {{count}} nodes. Lower the depth or expand nodes one by one.",
+    "masked": "Emails and phones are masked because your role cannot read personal data.",
+    "graphLabel": "Identity graph of {{name}}"
+  },
+  "state": {
+    "loading": "Loading the graph…",
+    "loadingRenderer": "Loading the renderer…",
+    "mergedTitle": "This person was merged into another profile.",
+    "notFoundTitle": "No customer with this id.",
+    "pickAnother": "Pick another customer",
+    "errorTitle": "The graph could not be loaded."
+  },
+  "actions": {
+    "retry": "Try again",
+    "expand": "Expand",
+    "expanding": "Expanding…",
+    "merge": "Merge…",
+    "split": "Split…",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "node": {
+    "expand": "Expand {{label}}",
+    "label": "{{type}}: {{label}}"
+  },
+  "controls": {
+    "label": "Graph controls",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit the graph to the view",
+    "minimap": "Mini map"
+  },
+  "canvas": {
+    "roleDescription": "graph canvas",
+    "help": "Arrow keys move between nodes. Shift and arrows pan. Plus and minus zoom. 0 fits the graph. Enter expands. Escape clears the selection.",
+    "selected": "Selected {{type}}: {{label}}"
+  },
+  "search": {
+    "label": "Find a node",
+    "placeholder": "Name, email, phone…",
+    "results": "Matching nodes",
+    "empty": "No node matches."
+  },
+  "details": {
+    "title": "Details",
+    "emptyTitle": "Nothing selected",
+    "emptyHint": "Click a node, or use the arrow keys, to see its details.",
+    "links": "Links: {{count}}",
+    "noLinks": "This node has no links in view.",
+    "more": "And {{count}} more",
+    "customerId": "Customer id",
+    "noCustomer": "None (new profile)",
+    "nodeId": "Node id",
+    "firstSeen": "First seen",
+    "shared": "Shared by more than one person",
+    "yes": "Yes",
+    "no": "No",
+    "readOnly": "Your role can look but not merge or split."
+  },
+  "merge": {
+    "title": "Merge into {{name}}",
+    "description": "All links of the other person move to this person. The other profile is removed. You can undo this.",
+    "pick": "Person to merge in",
+    "summary": "{{merge}} will be merged into {{keep}}.",
+    "confirm": "Merge"
+  },
+  "split": {
+    "title": "Split {{name}}",
+    "description": "The chosen identifiers move to a new profile. You can undo this.",
+    "pick": "Identifiers to move",
+    "summary": "Identifiers to move: {{count}}",
+    "confirm": "Split"
+  },
+  "legend": {
+    "title": "Legend",
+    "sure": "Strong link (60% or more)",
+    "weak": "Weak link (under 60%)"
+  },
+  "perf": {
+    "title": "Performance",
+    "fps": "Frames per second",
+    "nodes": "Nodes",
+    "links": "Links",
+    "drawn": "Drawn this frame",
+    "drawMs": "Draw time (ms)",
+    "layout": "Layout runs in",
+    "tick": "Layout step",
+    "mode": {
+      "worker": "Web Worker",
+      "main-thread": "Main thread (fallback)"
+    }
+  },
+  "sample": {
+    "heading": "Large sample graph",
+    "intro": "A random slice of the whole identity graph. Use it to compare the two renderers at scale.",
+    "size": "Sample size",
+    "sizeValue": "{{count}} nodes",
+    "virtualize": "Draw only what is on screen",
+    "showStats": "Show performance",
+    "stop": "Stop layout",
+    "reheat": "Restart layout",
+    "layoutError": "The layout failed: {{message}}",
+    "status": {
+      "idle": "Layout not started.",
+      "running": "Layout running, step {{tick}}.",
+      "done": "Layout finished after {{tick}} steps.",
+      "error": "The layout failed."
+    },
+    "cut": "React Flow shows {{shown}} of {{total}} nodes. Switch to Canvas to see all of them.",
+    "emptyTitle": "The sample is empty.",
+    "graphLabel": "Sample identity graph with {{count}} nodes",
+    "flagOffTitle": "The large sample is turned off.",
+    "flagOffHint": "Turn on the identity-canvas feature flag to use this page."
+  },
+  "toast": {
+    "merged": "Profiles merged",
+    "mergeFailed": "The merge failed",
+    "split": "Profile split",
+    "splitFailed": "The split failed",
+    "undoFailed": "Undo failed and was rolled back",
+    "redoFailed": "Redo failed and was rolled back",
+    "tooMany": "The view is full ({{max}} nodes). Open that person on their own page instead.",
+    "expanded": "Nodes added: {{count}}",
+    "expandFailed": "Could not load the neighbours"
+  }
 }
