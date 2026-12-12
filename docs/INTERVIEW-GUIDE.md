@@ -5,6 +5,9 @@ short spoken tour, the interview questions from every feature README in one plac
 the architecture questions that come up most often. All data in Atlas is invented, and the back end
 is a mock that runs inside the browser with MSW (Mock Service Worker).
 
+To learn the app page by page with it open next to you, start with the
+[walkthrough](walkthrough/00-START-HERE.md). Use this guide for the final revision.
+
 ## 1. 60-second tour
 
 Say this out loud until it feels natural. Every claim in it is backed by code in this repo.
@@ -578,13 +581,16 @@ Every feature route is lazy, so a page's code loads only when you open it. In `v
 Vite 8 bundles with Rolldown, and `codeSplitting.groups` puts React Flow, ECharts and the d3 code
 into named chunks that load only with the features that use them. React, React DOM, the scheduler
 and Zustand go into their own `react-vendor` chunk with the highest priority; without it, React
-landed inside the React Flow chunk and the first page had to download React Flow. The mock server is
-also a dynamic import in `main.tsx`.
+landed inside the React Flow chunk and the first page had to download React Flow. A `vendor` group
+collects the small shared libraries (Radix, lucide icons, TanStack Query, Redux, zod, i18next,
+React Router). Before it, Rolldown made one tiny file per icon and per Radix part, and the first
+page loaded 49 files; with it, 9 files, and slightly fewer bytes. The lesson: code splitting is a
+balance; too many tiny chunks cost requests. The mock server is also a dynamic import in `main.tsx`.
 
 **How do you stop the bundle from growing?**
 `apps/portal/scripts/check-bundle.mjs` reads the built `index.html`, gzips every file the first page
-loads, and adds them up. On the last measured build the first load was 291.5 kB gzip of JS and
-9.6 kB gzip of CSS, against a budget of 300 kB and 12 kB (run `pnpm size` for today's numbers). It also fails if a heavy chunk (React Flow, ECharts, d3, MSW,
+loads, and adds them up. On the last measured build the first load was 9 files, 286.9 kB gzip of
+JS and 9.6 kB gzip of CSS, against a budget of 300 kB and 12 kB (run `pnpm size` for today's numbers). It also fails if a heavy chunk (React Flow, ECharts, d3, MSW,
 the lesson registry, dagre) appears on the first load. CI runs it after every build.
 
 **How does real-time work?**

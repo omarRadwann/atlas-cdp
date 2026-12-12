@@ -96,7 +96,7 @@ export function NodeSearch({ nodes, onChoose }: { nodes: readonly RenderNode[]; 
         role="listbox"
         aria-label={t('search.results')}
         hidden={!showList || hits.length === 0}
-        className="absolute inset-x-0 top-full z-(--z-dropdown) mt-1 max-h-72 overflow-auto rounded-md border bg-surface p-1 shadow-md"
+        className="absolute inset-x-0 top-full z-(--z-popover) mt-1 max-h-72 overflow-auto rounded-md border bg-surface p-1 shadow-md"
       >
         {hits.map((hit) => {
           const Icon = NODE_STYLE[hit.node.type].icon;

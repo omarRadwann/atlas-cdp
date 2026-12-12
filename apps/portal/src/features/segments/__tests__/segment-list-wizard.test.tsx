@@ -121,6 +121,50 @@ describe('create wizard', () => {
     expect(getSegment(id)?.root.children).toHaveLength(1);
   });
 
+  /** Walks to step 2 with a name, presses Next on the empty group, then adds City = Dubai. */
+  async function emptyRulesThenDubai(user: Awaited<ReturnType<typeof renderWithProviders>>['user']) {
+    await user.type(await screen.findByRole('textbox', { name: /Name/ }), 'Dubai fans');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await screen.findByRole('heading', { level: 2, name: /Step 2 of 4/ });
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByText('Fix the highlighted rules before you continue.')).toBeInTheDocument();
+    // Add a rule (City with no value: still invalid), then pick a value: now valid.
+    await user.click(screen.getByRole('button', { name: 'Add rule' }));
+    await user.click(await screen.findByRole('button', { name: 'Values for City: Choose values' }));
+    await user.click(await screen.findByRole('checkbox', { name: 'Dubai' }));
+    await user.keyboard('{Escape}');
+  }
+
+  it('hides the rules alert as soon as the rules become valid', async () => {
+    const { user } = await renderWithProviders({ route: '/segments/new', role: 'marketer', features });
+    await emptyRulesThenDubai(user);
+    // The alert goes away without pressing Next again (it is derived from the tree).
+    await waitFor(() => {
+      expect(screen.queryByText('Fix the highlighted rules before you continue.')).not.toBeInTheDocument();
+    });
+  });
+
+  it('never sends an estimate request for an invalid (debounced) tree', async () => {
+    // Listen to every estimate answer; the real mock handler still answers.
+    const estimateStatuses: number[] = [];
+    const listener = ({ request, response }: { request: Request; response: Response }) => {
+      if (request.url.endsWith('/api/segments/estimate')) estimateStatuses.push(response.status);
+    };
+    server.events.on('response:mocked', listener);
+    try {
+      const { user } = await renderWithProviders({ route: '/segments/new', role: 'marketer', features });
+      await emptyRulesThenDubai(user);
+      await waitFor(() => {
+        expect(screen.getByTestId('estimate-value')).toHaveTextContent(/customers/);
+      });
+      expect(estimateStatuses.length).toBeGreaterThan(0);
+      // Before the fix, a 422 (segment_emptyValue) came first: the old invalid tree was sent.
+      expect(estimateStatuses.filter((status) => status !== 200)).toEqual([]);
+    } finally {
+      server.events.removeListener('response:mocked', listener);
+    }
+  });
+
   it('is forbidden for viewers', async () => {
     await renderWithProviders({ route: '/segments/new', role: 'viewer', features });
     await waitFor(() => {

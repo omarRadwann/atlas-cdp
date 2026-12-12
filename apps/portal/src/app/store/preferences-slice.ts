@@ -6,12 +6,15 @@
  *        untrusted: an old version or a manual edit could break the app). Saving is done by
  *        a listener (see listeners.ts), so reducers stay pure.
  * SAY IT "Persisted state is input like any other: validate it when you read it back."
+ *        The brand colour is applied only while the `brand-theming` flag is on
+ *        (`selectEffectiveBrandColor`); the saved choice is kept either way.
  * SEE    apps/portal/src/app/theme/ThemeSync.tsx
  * TRADE-OFF  Saving the whole slice on every change is simple; for large state you would debounce or save only changed keys.
  */
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { DEFAULT_BRAND_COLOR, isHexColor } from '@atlas/ui';
 import { z } from 'zod';
+import { selectFlagEnabled } from './flags-slice.ts';
 import type { RootState } from './store.ts';
 
 export const PREFERENCES_STORAGE_KEY = 'atlas.preferences';
@@ -69,3 +72,14 @@ export const preferencesSlice = createSlice({
 export const { setTheme, setLanguage, setDensity, setBrandColor, resetPreferences } = preferencesSlice.actions;
 /** All preferences. @example useAppSelector(selectPreferences) */
 export const selectPreferences = (state: RootState) => state.preferences;
+
+/**
+ * The brand colour to APPLY: the saved one only while the `brand-theming` flag is on, else the default.
+ * @example const color = useAppSelector(selectEffectiveBrandColor); applyBrandColor(color);
+ * WHY derived, not stored: the saved choice and the flag are two facts. Turning the flag off must
+ * not erase the user's choice (it comes back when the flag is on again), so we compute the
+ * result instead of copying it into state. Until the flags have loaded the flag reads as off,
+ * so a switched-off brand colour never flashes on screen.
+ */
+export const selectEffectiveBrandColor = (state: RootState): string =>
+  selectFlagEnabled(state, 'brand-theming') ? state.preferences.brandColor : DEFAULT_BRAND_COLOR;

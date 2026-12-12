@@ -64,13 +64,14 @@ export function ThemeMenu() {
           ))}
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel>Density</DropdownMenuLabel>
+        {/* PITFALL: hard-coded English here stayed English in Arabic. Every visible word goes through t(). */}
+        <DropdownMenuLabel>{t('density.label')}</DropdownMenuLabel>
         <DropdownMenuRadioGroup
           value={density}
           onValueChange={(v) => dispatch(setDensity(v === 'compact' ? 'compact' : 'comfortable'))}
         >
-          <DropdownMenuRadioItem value="comfortable">Comfortable</DropdownMenuRadioItem>
-          <DropdownMenuRadioItem value="compact">Compact</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="comfortable">{t('density.comfortable')}</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="compact">{t('density.compact')}</DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>

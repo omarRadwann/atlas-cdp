@@ -78,7 +78,7 @@ export function Select<V extends string>({
         <RadixSelect.Content
           position="popper"
           sideOffset={4}
-          className="z-(--z-dropdown) max-h-72 min-w-(--radix-select-trigger-width) overflow-hidden rounded-md border bg-surface text-surface-foreground shadow-md"
+          className="z-(--z-popover) max-h-72 min-w-(--radix-select-trigger-width) overflow-hidden rounded-md border bg-surface text-surface-foreground shadow-md"
         >
           <RadixSelect.Viewport className="p-1">
             {options.map((option) => (

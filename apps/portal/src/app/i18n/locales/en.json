@@ -74,7 +74,8 @@
     "reset": "Reset to defaults",
     "flags": "Feature flags",
     "flagsAdminOnly": "Only admins can change flags.",
-    "stats": "Messages: {{messages}}, gaps: {{gaps}}, reconnects: {{reconnects}}"
+    "stats": "Messages: {{messages}}, gaps: {{gaps}}, reconnects: {{reconnects}}",
+    "loading": "Loading the mock settings"
   },
   "command": {
     "placeholder": "Type a command or a product name…",
@@ -95,7 +96,8 @@
     "flagOffBody": "The feature flag \"{{flag}}\" is off. An admin can turn it on in the developer panel.",
     "routeTitle": "Something went wrong on this page",
     "goHome": "Go to home",
-    "retry": "Try again"
+    "retry": "Try again",
+    "toastTitle": "Something went wrong"
   },
   "placeholder": {
     "heading": "Coming soon",
@@ -104,5 +106,16 @@
   "toast": {
     "dismiss": "Dismiss",
     "region": "Notifications"
+  },
+  "session": {
+    "restoreFailedTitle": "We could not check your session",
+    "restoreFailedBody": "The server did not answer ({{message}}). You are still signed in. Try again in a moment.",
+    "retry": "Try again",
+    "signOut": "Sign out instead"
+  },
+  "density": {
+    "label": "Density",
+    "comfortable": "Comfortable",
+    "compact": "Compact"
   }
 }

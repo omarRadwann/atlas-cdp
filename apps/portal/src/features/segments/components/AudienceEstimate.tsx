@@ -25,7 +25,7 @@ export interface AudienceEstimateProps {
 
 /**
  * The estimate card.
- * @example <AudienceEstimate result={useAudienceEstimate(root, { valid })} valid={valid} />
+ * @example <AudienceEstimate result={useAudienceEstimate(root, { isValid })} valid={valid} />
  */
 export function AudienceEstimate({ result, valid }: AudienceEstimateProps) {
   const { t, i18n } = useTranslation('segments');

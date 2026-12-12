@@ -12,6 +12,7 @@ import { resetSettings, updateSettings } from './db/settings.ts';
 import { resetFlags } from './flags/store.ts';
 import { maskCustomer } from './middleware/pii.ts';
 import { server } from './node.ts';
+import { connectionCount, disconnectAll } from './realtime/simulator.ts';
 
 const API = 'http://localhost/api';
 
@@ -110,5 +111,26 @@ describe('WebSocket /ws/events', () => {
     expect(messages.some((m) => m.type === 'snapshot')).toBe(true);
     const seqs = messages.flatMap((m) => (m.type === 'event' ? [m.seq] : []));
     expect(seqs).toEqual(seqs.map((_, i) => (seqs[0] ?? 0) + i));
+  });
+
+  it('forgets a socket that closed before its connection was set up (Strict Mode mount -> unmount -> mount)', async () => {
+    // React Strict Mode in development opens a socket, closes it at once, and opens a second one.
+    const early = new WebSocket('ws://localhost/ws/events');
+    early.close();
+    const live = new WebSocket('ws://localhost/ws/events');
+    await new Promise<void>((resolve) => {
+      live.onopen = () => {
+        resolve();
+      };
+    });
+    // Let the early socket's close and any late "connection" event run.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(connectionCount()).toBe(1);
+    const closed = new Promise<CloseEvent>((resolve) => {
+      live.onclose = resolve;
+    });
+    expect(disconnectAll()).toBe(1);
+    expect((await closed).code).toBe(4000);
+    expect(connectionCount()).toBe(0);
   });
 });

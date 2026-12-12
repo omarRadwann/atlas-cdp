@@ -4,7 +4,8 @@
  * WHY    Components never use raw colours. They use roles ("primary", "muted"), so themes and
  *        brands change in one place.
  * TOPIC  Design tokens; theming; dark mode; reduced motion.
- * HOW    :root holds the light theme; `.dark` on <html> overrides colour roles.
+ * HOW    z-index is one ordered scale: sticky < overlay < modal < popover < toast < tooltip.
+ *        :root holds the light theme; `.dark` on <html> overrides colour roles.
  *        `--brand` is set at run time (white-label); shades are derived with color-mix().
  *        `.brand-scope` re-declares every brand-derived token on an element, so a `--brand` set on
  *        that element (by `applyBrandColor(color, element)`) recolours only its subtree.
@@ -42,12 +43,16 @@
   --shadow-md: 0 4px 12px rgb(15 23 42 / 0.1);
   --shadow-lg: 0 12px 32px rgb(15 23 42 / 0.16);
 
-  --z-dropdown: 40;
+  /* Layers, from low to high. Floating layers (popover, toast, tooltip) sit ABOVE the modal,
+     because a select, menu or popover is often opened from inside a dialog or sheet.
+     PITFALL: a dropdown layer below the overlay (the old order: dropdown 40, overlay 50) puts
+     a Select list opened inside a dialog behind the dialog's overlay, where nobody can click it. */
   --z-sticky: 30;
   --z-overlay: 50;
   --z-modal: 60;
-  --z-toast: 70;
-  --z-tooltip: 80;
+  --z-popover: 70;
+  --z-toast: 80;
+  --z-tooltip: 90;
 
   --duration-fast: 120ms;
   --duration-normal: 200ms;

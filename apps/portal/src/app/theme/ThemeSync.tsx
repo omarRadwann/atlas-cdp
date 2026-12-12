@@ -4,6 +4,8 @@
  *        the DOM in sync with the Redux preferences.
  * TOPIC  Effects that sync React state to an external system; RTL; `prefers-color-scheme`.
  * HOW    Effects run after render and write to `document.documentElement`.
+ *        The brand colour comes from `selectEffectiveBrandColor`, so the `brand-theming` flag
+ *        decides whether the saved colour or the default is applied.
  *        'system' theme follows the OS and listens for changes with matchMedia (cleanup removes
  *        the listener). Changing language also tells i18next, which re-renders translated text.
  *        Renders nothing.
@@ -16,10 +18,13 @@ import { applyBrandColor } from '@atlas/ui';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '../store/hooks.ts';
+import { selectEffectiveBrandColor } from '../store/preferences-slice.ts';
 
 /** Keeps <html> in sync with the preferences. @example <ThemeSync /> */
 export function ThemeSync() {
-  const { theme, language, brandColor, density } = useAppSelector((state) => state.preferences);
+  const { theme, language, density } = useAppSelector((state) => state.preferences);
+  // The flag-aware colour: the default when `brand-theming` is off (see the selector).
+  const brandColor = useAppSelector(selectEffectiveBrandColor);
   const { i18n } = useTranslation();
 
   useEffect(() => {

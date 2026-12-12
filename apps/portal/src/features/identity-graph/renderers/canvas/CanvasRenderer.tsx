@@ -133,6 +133,11 @@ export function CanvasRenderer({
     () => () => {
       // Cleanup: a frame scheduled after unmount would draw on a detached canvas.
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
+      // PITFALL: cancelling is not enough; the ref must be emptied too. `invalidate` only
+      // schedules when the ref is null. In development, Strict Mode mounts, unmounts and mounts
+      // again: the old id of the cancelled frame stayed in the ref, so no frame was ever
+      // scheduled again and the canvas stayed blank. Rule: whoever clears a timer resets its ref.
+      frameRef.current = null;
     },
     [],
   );

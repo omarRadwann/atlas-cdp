@@ -149,6 +149,8 @@ export class WebSocketRealtimeClient implements RealtimeClient {
 
   disconnect(): void {
     this.clearTimer(this.retryTimer);
+    // Reset the handle too: a cleared timer id left in the field looks like a pending retry.
+    this.retryTimer = null;
     this.stopHeartbeat();
     this.dispatch('DISCONNECT');
     const socket = this.socket;

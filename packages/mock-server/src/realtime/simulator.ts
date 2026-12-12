@@ -10,6 +10,8 @@
  *        the `events` topic. With a drop rate, some seq numbers are used but not sent, so the
  *        client sees a gap and must ask for a snapshot.
  *        Stage 2 features can publish to their own topics, e.g. `pipeline-run:<id>`.
+ *        A connection leaves the set on its "close" event, and also whenever we find its socket
+ *        already closed (see `isClosed`), so the counts never include dead sockets.
  * TRADE-OFF  Everything runs on the main thread of the page. At 500 events per second this
  *        costs some CPU that a real server would carry.
  * SAY IT "The server numbers every message per topic, so loss is detectable and a snapshot repairs it."
@@ -36,6 +38,26 @@ const totals = { events: 0, byChannel: {} as Record<string, number>, byType: {} 
 const TICK_MS = 100;
 let timer: ReturnType<typeof setInterval> | null = null;
 let carry = 0;
+
+/**
+ * True when the client's socket is closing or closed.
+ * WHY: React Strict Mode (development) opens the socket, closes it at once, then opens a new one.
+ * MSW can deliver the "connection" event of the first socket AFTER it already closed, so its
+ * "close" listener is added too late and never runs. Without this check that dead connection
+ * stayed in the set forever, and `POST /api/dev/disconnect` reported `{"closed":2}` in one tab.
+ * The handle type does not promise a `socket`, so we read it as `unknown` and narrow.
+ */
+function isClosed(client: Client): boolean {
+  const socket: unknown = Reflect.get(client, 'socket');
+  if (typeof socket !== 'object' || socket === null || !('readyState' in socket)) return false;
+  const { readyState } = socket;
+  return readyState === WebSocket.CLOSING || readyState === WebSocket.CLOSED;
+}
+
+/** Removes connections whose socket is gone. Cheap: there are only a few connections. */
+function pruneClosed(): void {
+  for (const connection of connections) if (isClosed(connection.client)) connections.delete(connection);
+}
 
 function send(connection: Connection, message: ServerMessage): void {
   connection.client.send(JSON.stringify(message));
@@ -102,6 +124,9 @@ onSettingsChange(() => {
  * link.addEventListener('connection', ({ client }) => acceptConnection(client));
  */
 export function acceptConnection(client: Client): void {
+  // PITFALL: a socket can be closed before we see its "connection" event (Strict Mode closes it
+  // at once). Its "close" event has already fired, so registering it would leak it forever.
+  if (isClosed(client)) return;
   const connection: Connection = { client, topics: new Set(), seqs: new Map() };
   connections.add(connection);
   send(connection, { type: 'welcome', connectionId: client.id });
@@ -155,12 +180,19 @@ function handleClientMessage(connection: Connection, raw: unknown): void {
  * @example disconnectAll(); // clients see close code 4000
  */
 export function disconnectAll(): number {
-  const count = connections.size;
-  for (const connection of [...connections]) connection.client.close(4000, 'Simulated disconnect');
-  return count;
+  pruneClosed();
+  const open = [...connections];
+  for (const connection of open) {
+    connection.client.close(4000, 'Simulated disconnect');
+    // Do not wait for the "close" event: the count must be right even if it never comes.
+    connections.delete(connection);
+  }
+  updateTimer();
+  return open.length;
 }
 
 /** Number of open connections (dev panel and tests). @example connectionCount() */
 export function connectionCount(): number {
+  pruneClosed();
   return connections.size;
 }

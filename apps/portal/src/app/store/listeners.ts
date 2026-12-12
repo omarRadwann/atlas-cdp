@@ -4,18 +4,22 @@
  *        reducers (which must be pure) and should not be repeated in every component.
  * TOPIC  Redux Toolkit listener middleware; the Observer pattern for actions.
  * HOW    1. Any preferences action -> save preferences to localStorage.
- *        2. Sign-in / restore / sign-out -> save or remove the token.
+ *        2. Sign-in / restore -> save the token. Sign-out, or a restore the server answers
+ *           with 401 -> remove it. A restore that fails with a network error or a 5xx KEEPS
+ *           the token: the guard shows a full-page error with Retry instead.
  *        3. Any thunk rejected with an ApiError -> show an error toast (but not for
- *           cancelled requests or an expired session on start-up).
+ *           cancelled requests or a failed session restore, which has its own page).
  * TRADE-OFF  Effects are less visible than inline code; the devtools action log helps.
  * SAY IT "Listeners keep side effects out of reducers and out of components."
  * SEE    apps/portal/src/app/store/store.ts, learn/state/redux-toolkit
  */
 import { createListenerMiddleware, isAnyOf, isFulfilled, isRejectedWithValue } from '@reduxjs/toolkit';
 import { apiErrorMessage, isApiError } from '@atlas/domain';
+import arCommon from '../i18n/locales/ar.json';
+import enCommon from '../i18n/locales/en.json';
 import { addToast } from './notifications-slice.ts';
 import { PREFERENCES_STORAGE_KEY, preferencesSlice } from './preferences-slice.ts';
-import { restoreSession, signIn, signOut, TOKEN_STORAGE_KEY } from './session-slice.ts';
+import { isSessionRejected, restoreSession, signIn, signOut, TOKEN_STORAGE_KEY } from './session-slice.ts';
 import type { AppDispatch, RootState } from './store.ts';
 
 /** The listener middleware instance (added to the store in store.ts). @example getDefault().prepend(listenerMiddleware.middleware) */
@@ -49,7 +53,10 @@ startAppListening({
 
 startAppListening({
   matcher: isAnyOf(signOut.pending, restoreSession.rejected),
-  effect: () => {
+  effect: (action) => {
+    // PITFALL: removing the token on EVERY failed restore signs the user out after a single
+    // server error. Only a 401 proves the token is dead.
+    if (restoreSession.rejected.match(action) && !isSessionRejected(action.payload)) return;
     safeStorage()?.removeItem(TOKEN_STORAGE_KEY);
   },
 });
@@ -61,8 +68,12 @@ startAppListening({
     if (!isRejectedWithValue(action)) return;
     const error = action.payload;
     if (!isApiError(error) || error.kind === 'aborted') return;
-    // An expired token on start-up is normal: the user just sees the sign-in page.
+    // A failed restore needs no toast: a 401 just shows the sign-in page, and any other
+    // failure shows the full-page "could not check your session" error in RequireSession.
     if (restoreSession.rejected.match(action)) return;
-    api.dispatch(addToast({ title: 'Something went wrong', description: apiErrorMessage(error), tone: 'error' }));
+    // WHY read the bundle directly: a listener runs outside React and has no `t()`. The current
+    // language is in the store, and the text lives in the shell's locale files like every other.
+    const common = api.getState().preferences.language === 'ar' ? arCommon : enCommon;
+    api.dispatch(addToast({ title: common.errors.toastTitle, description: apiErrorMessage(error), tone: 'error' }));
   },
 });

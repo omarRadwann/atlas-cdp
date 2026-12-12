@@ -2,12 +2,21 @@
  * WHAT   Tests for the Redux slices, thunks and listeners, with the real mock API.
  * TOPIC  Testing Redux Toolkit: real store, injected HttpClient, MSW.
  */
+import { server } from '@atlas/mock-server/node';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { createTestContext } from '@/shared/test/render.tsx';
 import { fetchFlags, selectFlagEnabled, updateFlag } from './flags-slice.ts';
 import { addToast, dismissToast, notificationsSlice } from './notifications-slice.ts';
 import { loadPreferences, PREFERENCES_STORAGE_KEY, setLanguage, setTheme } from './preferences-slice.ts';
-import { restoreSession, selectHasPermission, signIn, signOut, TOKEN_STORAGE_KEY } from './session-slice.ts';
+import {
+  isSessionRejected,
+  restoreSession,
+  selectHasPermission,
+  signIn,
+  signOut,
+  TOKEN_STORAGE_KEY,
+} from './session-slice.ts';
 
 describe('session slice', () => {
   it('signs in, stores the token and exposes permissions', async () => {
@@ -36,6 +45,58 @@ describe('session slice', () => {
     await store.dispatch(restoreSession());
     expect(store.getState().session.status).toBe('anonymous');
     expect(store.getState().notifications.toasts).toEqual([]);
+  });
+
+  it('keeps the token and goes to restore-failed when the server answers 500', async () => {
+    const { store } = createTestContext();
+    await store.dispatch(signIn('analyst'));
+    const token = localStorage.getItem(TOKEN_STORAGE_KEY);
+    server.use(
+      http.get('*/api/session', () => HttpResponse.json({ code: 'injected', message: 'Boom' }, { status: 500 }), {
+        once: true,
+      }),
+    );
+    await store.dispatch(restoreSession());
+    expect(store.getState().session.status).toBe('restore-failed');
+    expect(store.getState().session.error).toMatch(/500/);
+    expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBe(token);
+    expect(store.getState().notifications.toasts).toEqual([]);
+
+    // Retry: the server is fine again, so the same token restores the session.
+    const retry = store.dispatch(restoreSession());
+    expect(store.getState().session.status).toBe('restoring');
+    await retry;
+    expect(store.getState().session.status).toBe('authenticated');
+    expect(store.getState().session.error).toBeNull();
+  });
+
+  it('keeps the token on a network error', async () => {
+    const { store } = createTestContext();
+    await store.dispatch(signIn('viewer'));
+    server.use(http.get('*/api/session', () => HttpResponse.error(), { once: true }));
+    await store.dispatch(restoreSession());
+    expect(store.getState().session.status).toBe('restore-failed');
+    expect(localStorage.getItem(TOKEN_STORAGE_KEY)).not.toBeNull();
+  });
+
+  it('signs out and removes the token only on a 401', async () => {
+    const { store } = createTestContext();
+    await store.dispatch(signIn('viewer'));
+    server.use(
+      http.get('*/api/session', () => HttpResponse.json({ code: 'unauthenticated', message: 'No' }, { status: 401 }), {
+        once: true,
+      }),
+    );
+    await store.dispatch(restoreSession());
+    expect(store.getState().session.status).toBe('anonymous');
+    expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBeNull();
+  });
+
+  it('isSessionRejected is true only for a 401', () => {
+    expect(isSessionRejected({ kind: 'http', status: 401, code: 'unauthenticated', message: '' })).toBe(true);
+    expect(isSessionRejected({ kind: 'http', status: 500, code: 'injected', message: '' })).toBe(false);
+    expect(isSessionRejected({ kind: 'network', message: 'Failed to fetch' })).toBe(false);
+    expect(isSessionRejected('not an error')).toBe(false);
   });
 });
 

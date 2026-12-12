@@ -7,6 +7,7 @@
  *        - The live connection opens when the shell mounts and closes when it unmounts
  *          (sign-out), via an effect with cleanup.
  *        - On small screens the nav moves into a Sheet.
+ *        - The brand colour picker shows only while the `brand-theming` feature flag is on.
  * SEE    apps/portal/src/app/router.tsx, apps/portal/src/shell/Sidebar.tsx
  * TRADE-OFF  One layout for all pages is simple; pages that need a different frame need another layout route.
  * SAY IT "A layout route owns the frame; pages only fill the Outlet."
@@ -17,7 +18,7 @@ import { Command as CommandIcon, LogOut, Menu, Settings2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet, useNavigate } from 'react-router';
-import { useAppDispatch, useAppSelector } from '@/app/store/hooks.ts';
+import { useAppDispatch, useAppSelector, useFlag } from '@/app/store/hooks.ts';
 import { dismissToast } from '@/app/store/notifications-slice.ts';
 import { signOut } from '@/app/store/session-slice.ts';
 import { useRealtimeClient } from '@/shared/api/clients-context.ts';
@@ -39,6 +40,7 @@ export function AppLayout() {
   const realtime = useRealtimeClient();
   const toasts = useAppSelector((state) => state.notifications.toasts);
   const user = useAppSelector((state) => state.session.user);
+  const brandTheming = useFlag('brand-theming');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [devOpen, setDevOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
@@ -102,7 +104,8 @@ export function AppLayout() {
           <ConnectionStatus />
           <LanguageSwitcher />
           <ThemeMenu />
-          <BrandColorPicker />
+          {/* Feature flag: the picker exists only while `brand-theming` is on. */}
+          {brandTheming ? <BrandColorPicker /> : null}
           <IconButton label={t('shell.devPanel')} icon={<Settings2 />} onClick={openDevPanel} />
           <RoleSwitcher />
           <IconButton label={t('shell.signOut')} icon={<LogOut />} mirrorInRtl onClick={onSignOut} />

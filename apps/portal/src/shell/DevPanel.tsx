@@ -162,7 +162,7 @@ export function DevPanel({ open, onOpenChange }: { open: boolean; onOpenChange: 
             <p className="text-xs text-muted-foreground">{t('dev.stats', { ...stats })}</p>
           </div>
         ) : (
-          <Spinner />
+          <Spinner label={t('dev.loading')} />
         )}
         <Separator />
         <section aria-labelledby="dev-flags" className="grid gap-2">

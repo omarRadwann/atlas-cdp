@@ -5,7 +5,8 @@
  *        large sample runs its layout in a worker.
  * TOPIC  Playwright: user-facing locators, keyboard testing, URL state, a canvas page, axe scan.
  * HOW    Sign in as an admin -> open Identity graph -> pick cus_000004 -> select the person with
- *        the search box -> arrow key to a neighbour (URL `node=` changes) -> axe on the page ->
+ *        the search box -> arrow key to a neighbour (URL `node=` changes) -> open Merge and pick
+ *        the second person in its Select -> axe on the page ->
  *        switch to the canvas renderer -> open the large sample with the canvas -> wait for the
  *        layout to finish -> click the canvas -> axe again.
  * SEE    apps/portal/src/features/identity-graph/README.md, apps/portal/e2e/smoke.spec.ts
@@ -56,6 +57,18 @@ test('explore an identity graph with both renderers', async ({ page }) => {
   await expect(page).toHaveURL(/node=idn_person_000004/);
   await graph.getByRole('button', { name: `Expand ${personName}` }).click();
   await expect(page.getByText(/^Nodes added: \d+$/)).toBeVisible();
+
+  // Merge dialog: the Select list must open ABOVE the dialog overlay. (This caught a real bug:
+  // the list used a z-index below the overlay, so "overlay intercepts pointer events".)
+  await page.getByRole('button', { name: 'Merge…' }).click();
+  const mergeDialog = page.getByRole('dialog');
+  await mergeDialog.getByRole('combobox', { name: 'Person to merge in' }).click();
+  const second = page.getByRole('option').nth(1);
+  const secondName = (await second.textContent()) ?? '';
+  await second.click();
+  await expect(mergeDialog.getByRole('note')).toContainText(`${secondName} will be merged into ${personName}`);
+  await mergeDialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(mergeDialog).toBeHidden();
 
   const axe = await new AxeBuilder({ page }).include('main').analyze();
   expect(axe.violations.map((v) => v.id)).toEqual([]);

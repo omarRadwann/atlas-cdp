@@ -94,6 +94,7 @@ React Flow, ECharts, d3, the mock back end and the Learn lessons load only when 
 
 Read more:
 
+- [docs/walkthrough/00-START-HERE.md](docs/walkthrough/00-START-HERE.md): a page-by-page walkthrough to read next to the running app: screens, components, every request and response, state, patterns, roles and what to test.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): stack choices, layers, state, real-time, patterns, performance, accessibility.
 - [docs/INTERVIEW-GUIDE.md](docs/INTERVIEW-GUIDE.md): a 60-second tour and every interview question from the feature READMEs.
 - [docs/TEACHING-STANDARD.md](docs/TEACHING-STANDARD.md): the comment and lesson format every file follows.

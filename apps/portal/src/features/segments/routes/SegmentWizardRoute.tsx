@@ -9,7 +9,9 @@
  *          by one zod schema. "Next" calls `trigger([...this step's fields])` and only then
  *          sends NEXT to the machine (`wizardReducer`).
  *        - The rule tree lives in its own builder store (it is too dynamic for a form library);
- *          the rules step checks it with `validateSegment`.
+ *          the rules step checks it with `validateSegment`. The rules alert is DERIVED:
+ *          "Next was pressed on this step" AND "the tree is invalid now", so it hides itself the
+ *          moment the tree becomes valid.
  *        - When the step changes, focus moves to the new step's heading, so keyboard and screen
  *          reader users start at the top of the new content.
  *        - Submit: POST, then navigate to the new segment with `replace` (Back does not return
@@ -30,7 +32,7 @@ import {
 import { Button, FormField, Input, Label, RadioGroup, RadioGroupItem, Skeleton, Textarea, cn } from '@atlas/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useId, useReducer, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useBlocker, useNavigate } from 'react-router';
@@ -81,7 +83,11 @@ export function Component() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const [machine, send] = useReducer(wizardReducer, initialWizardState);
-  const [rulesError, setRulesError] = useState(false);
+  // Only "did the user try Next on the rules step?" is state. Whether the rules are wrong is
+  // computed from the live tree on every render.
+  // PITFALL: storing `rulesError` as state (set on Next) left the alert on screen after the user
+  // fixed the rules, until the next press of Next: the stored copy went stale.
+  const [rulesChecked, setRulesChecked] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const finished = useRef(false);
   const [store] = useState<BuilderStore>(() =>
@@ -92,17 +98,21 @@ export function Component() {
     }),
   );
   const rulesDirty = useStore(store, selectIsDirty);
+  const root = useStore(store, (s) => s.root);
+  const rulesValid = useMemo(() => validateSegment(root).length === 0, [root]);
+  const rulesError = rulesChecked && !rulesValid;
 
   const form = useForm({ resolver: zodResolver(WizardFormSchema), defaultValues: DEFAULTS, mode: 'onTouched' });
   const { register, control, trigger, handleSubmit, formState } = form;
 
   // Move focus to the new step's heading after the step changes (not on the first render).
-  const firstRender = useRef(true);
+  // PITFALL: a "first render" flag ref breaks under Strict Mode: the effect runs twice on mount,
+  // the first run clears the flag and the second run steals focus on page load. Comparing with
+  // the last step we focused is safe to run twice.
+  const focusedStep = useRef(machine.step);
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
+    if (focusedStep.current === machine.step) return;
+    focusedStep.current = machine.step;
     headingRef.current?.focus();
   }, [machine.step]);
 
@@ -130,9 +140,8 @@ export function Component() {
 
   const next = async () => {
     if (machine.step === 'rules') {
-      const ok = validateSegment(store.getState().root).length === 0;
-      setRulesError(!ok);
-      if (!ok) return;
+      setRulesChecked(true);
+      if (!rulesValid) return;
     } else {
       const fields = STEP_FIELDS[machine.step];
       if (fields.length > 0 && !(await trigger([...fields]))) return;
@@ -327,7 +336,7 @@ function ReviewStep({ store, values }: { store: BuilderStore; values: WizardForm
   const locale = useLocale();
   const fields = useFieldCatalog();
   const root = useStore(store, (s) => s.root);
-  const estimate = useAudienceEstimate(root, { valid: true, sampleLimit: PREVIEW_LIMIT });
+  const estimate = useAudienceEstimate(root, { sampleLimit: PREVIEW_LIMIT });
   const sample = estimate.estimate?.sample;
 
   return (

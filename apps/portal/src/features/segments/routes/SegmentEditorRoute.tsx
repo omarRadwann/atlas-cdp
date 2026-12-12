@@ -86,6 +86,7 @@ export function Component() {
             title={t('editor.loadError')}
             description={query.error.message}
             onRetry={() => void query.refetch()}
+            retryLabel={t('errors.retry', { ns: 'common' })}
           />
         )}
       </section>
@@ -121,7 +122,7 @@ function SegmentEditor({ segment }: { segment: Segment }) {
 function ReadOnlyBody({ segment }: { segment: Segment }) {
   const { t } = useTranslation('segments');
   const fields = useFieldCatalog();
-  const estimate = useAudienceEstimate(segment.root, { valid: true });
+  const estimate = useAudienceEstimate(segment.root, {});
   return (
     <section aria-labelledby="page-title" className="grid gap-4">
       <BackLink />

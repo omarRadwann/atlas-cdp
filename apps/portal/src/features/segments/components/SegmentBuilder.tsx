@@ -12,6 +12,7 @@
  * SAY IT "The page composes small providers; each row reads only what it needs."
  * SEE    apps/portal/src/features/segments/components/RuleGroupEditor.tsx, apps/portal/src/features/segments/store.ts
  */
+import { validateSegment, type SegmentGroup } from '@atlas/domain/segments';
 import { Button, Kbd } from '@atlas/ui';
 import { Redo2, Undo2 } from 'lucide-react';
 import { useCallback, useId, useRef, type KeyboardEvent } from 'react';
@@ -55,7 +56,9 @@ function BuilderBody({ segmentId }: { segmentId: string | null }) {
   const fields = useFieldCatalog();
   const { issues, byId } = useTreeIssues(root, fields);
   const valid = issues.length === 0;
-  const estimate = useAudienceEstimate(root, { valid, segmentId });
+  // The estimate checks validity on its own debounced tree (see useAudienceEstimate).
+  const isValid = useCallback((tree: SegmentGroup) => validateSegment(tree, { fields }).length === 0, [fields]);
+  const estimate = useAudienceEstimate(root, { isValid, segmentId });
   const helpId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
 

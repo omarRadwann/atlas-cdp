@@ -7,25 +7,50 @@
  *        allowed, or something else when not. `FeatureGuard` combines the permission and flag
  *        checks for a manifest and wraps that feature's routes.
  *        UI guards are for experience only: the mock server still answers 403.
+ *        `RequireSession` follows the session machine: 'restoring' -> spinner, 'anonymous' ->
+ *        sign-in, 'restore-failed' -> a full-page error with Retry (the token is kept).
  * TRADE-OFF  Guards in components run after the route matched; a loader-based guard could
  *        redirect before rendering, but cannot read the Redux store as simply.
  * SAY IT "Guards are layout routes that render the Outlet only when the user may see it."
  * SEE    apps/portal/src/app/router.tsx, learn/state/redux-toolkit
  */
 import type { FlagKey, Permission } from '@atlas/domain';
-import { Spinner } from '@atlas/ui';
+import { Button, ErrorState, Spinner } from '@atlas/ui';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import type { FeatureManifest } from '@/shared/feature/manifest.ts';
 import { ForbiddenPage, NotFoundPage } from '@/shell/pages/StatusPages.tsx';
 import { selectFlagEnabled } from '../store/flags-slice.ts';
-import { useAppSelector, useFlag, useHasPermission } from '../store/hooks.ts';
+import { restoreSession, signOut } from '../store/session-slice.ts';
+import { useAppDispatch, useAppSelector, useFlag, useHasPermission } from '../store/hooks.ts';
 
 /** Renders children routes only for signed-in users. @example { element: <RequireSession />, children } */
 export function RequireSession() {
   const status = useAppSelector((state) => state.session.status);
+  const error = useAppSelector((state) => state.session.error);
+  const dispatch = useAppDispatch();
   const location = useLocation();
   const { t } = useTranslation();
+  if (status === 'restore-failed') {
+    // WHY a full page and not a redirect: the server could not answer, so we do not know if the
+    // user is signed in. Sending them to /sign-in would hide the real problem and lose the token.
+    return (
+      <main className="grid min-h-dvh place-items-center p-4">
+        <div className="grid w-full max-w-md gap-3">
+          <h1 className="sr-only">{t('session.restoreFailedTitle')}</h1>
+          <ErrorState
+            title={t('session.restoreFailedTitle')}
+            description={t('session.restoreFailedBody', { message: error ?? '' })}
+            retryLabel={t('session.retry')}
+            onRetry={() => void dispatch(restoreSession())}
+          />
+          <Button variant="ghost" className="justify-self-center" onClick={() => void dispatch(signOut())}>
+            {t('session.signOut')}
+          </Button>
+        </div>
+      </main>
+    );
+  }
   if (status === 'restoring') {
     return (
       <div className="grid min-h-dvh place-items-center">

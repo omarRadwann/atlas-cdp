@@ -3,8 +3,14 @@
  * WHY    These are the Stage 1 acceptance checks, automated.
  * TOPIC  Integration testing with the real router, store and mock back end.
  */
-import { screen, within } from '@testing-library/react';
+import { server } from '@atlas/mock-server/node';
+import { act, screen, within } from '@testing-library/react';
+import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_BRAND_COLOR } from '@atlas/ui';
+import { updateFlag } from './store/flags-slice.ts';
+import { setBrandColor } from './store/preferences-slice.ts';
+import { restoreSession, TOKEN_STORAGE_KEY } from './store/session-slice.ts';
 import { renderWithProviders } from '@/shared/test/render.tsx';
 import { collectFeatures, features } from './features/registry.ts';
 import { buildResources } from './i18n/i18n.ts';
@@ -59,6 +65,70 @@ describe('shell', () => {
     expect(document.documentElement).toHaveAttribute('dir', 'rtl');
     expect(document.documentElement).toHaveAttribute('lang', 'ar');
     expect(await screen.findByRole('navigation', { name: 'التنقل الرئيسي' })).toBeInTheDocument();
+  });
+
+  it('shows a full-page error with Retry when the session check fails with a 500', async () => {
+    const { user, context } = await renderWithProviders({ role: 'analyst', route: '/' });
+    await screen.findByRole('navigation', { name: 'Main navigation' });
+    server.use(
+      http.get('*/api/session', () => HttpResponse.json({ code: 'injected', message: 'Boom' }, { status: 500 }), {
+        once: true,
+      }),
+    );
+    await act(async () => {
+      await context.store.dispatch(restoreSession());
+    });
+    expect(await screen.findByRole('alert')).toHaveTextContent('We could not check your session');
+    expect(screen.queryByRole('heading', { name: 'Sign in to Atlas' })).not.toBeInTheDocument();
+    expect(localStorage.getItem(TOKEN_STORAGE_KEY)).not.toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
+    expect(context.store.getState().session.status).toBe('authenticated');
+  });
+
+  it('the brand-theming flag shows the picker and applies the saved colour only while on', async () => {
+    const { context } = await renderWithProviders({ role: 'admin' });
+    expect(await screen.findByRole('button', { name: 'Brand colour' })).toBeInTheDocument();
+    act(() => {
+      context.store.dispatch(setBrandColor('#be123c'));
+    });
+    const brand = () => document.documentElement.style.getPropertyValue('--brand');
+    expect(brand()).toBe('#be123c');
+
+    await act(async () => {
+      await context.store.dispatch(updateFlag({ key: 'brand-theming', enabled: false }));
+    });
+    expect(screen.queryByRole('button', { name: 'Brand colour' })).not.toBeInTheDocument();
+    expect(brand()).toBe(DEFAULT_BRAND_COLOR);
+    // The saved choice is kept, so turning the flag on again brings it back.
+    expect(context.store.getState().preferences.brandColor).toBe('#be123c');
+
+    await act(async () => {
+      await context.store.dispatch(updateFlag({ key: 'brand-theming', enabled: true }));
+    });
+    expect(await screen.findByRole('button', { name: 'Brand colour' })).toBeInTheDocument();
+    expect(brand()).toBe('#be123c');
+  });
+
+  it('translates the theme menu, density included, in Arabic', async () => {
+    const { user } = await renderWithProviders({ role: 'admin', language: 'ar' });
+    await user.click(await screen.findByRole('button', { name: 'المظهر' }));
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getByText('الكثافة')).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitemradio', { name: 'مريحة' })).toBeInTheDocument();
+    expect(within(menu).getByRole('menuitemradio', { name: 'مضغوطة' })).toBeInTheDocument();
+    expect(within(menu).queryByText('Density')).not.toBeInTheDocument();
+  });
+
+  it('shows the generic error toast title in the current language', async () => {
+    const { context } = await renderWithProviders({ role: 'marketer', language: 'ar' });
+    await screen.findByRole('navigation', { name: 'التنقل الرئيسي' });
+    await act(async () => {
+      // A marketer may not change flags: the server answers 403 and the listener shows a toast.
+      await context.store.dispatch(updateFlag({ key: 'copilot', enabled: false }));
+    });
+    expect(context.store.getState().notifications.toasts[0]?.title).toBe('حدث خطأ ما');
   });
 
   it('shows the mock data badge', async () => {

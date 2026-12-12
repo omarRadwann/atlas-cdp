@@ -25,7 +25,7 @@ export function DropdownMenuContent({ className, sideOffset = 4, ...props }: Com
       <RadixMenu.Content
         sideOffset={sideOffset}
         className={cn(
-          'z-(--z-dropdown) min-w-40 rounded-md border bg-surface p-1 text-surface-foreground shadow-md',
+          'z-(--z-popover) min-w-40 rounded-md border bg-surface p-1 text-surface-foreground shadow-md',
           className,
         )}
         {...props}

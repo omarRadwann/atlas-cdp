@@ -140,7 +140,12 @@ export function Component() {
     );
   } else if (list.isError) {
     content = (
-      <ErrorState title={t('list.errorTitle')} description={list.error.message} onRetry={() => void list.refetch()} />
+      <ErrorState
+        title={t('list.errorTitle')}
+        description={list.error.message}
+        onRetry={() => void list.refetch()}
+        retryLabel={t('errors.retry', { ns: 'common' })}
+      />
     );
   } else if (list.data.items.length === 0) {
     content = deferredQ ? (

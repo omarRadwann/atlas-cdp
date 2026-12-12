@@ -19,11 +19,43 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { defineConfig } from 'vitest/config';
+import type { Connect, Plugin } from 'vite';
 import { lessonMetaPlugin } from './scripts/lesson-meta-plugin.ts';
+
+/**
+ * Redirects `/atlas-cdp` to `/atlas-cdp/` on the dev and preview servers.
+ * PITFALL: the router's Home URL is `/atlas-cdp` (no trailing slash). Vite only serves the app
+ * under the base WITH the slash, so reloading Home in dev showed Vite's "did you mean" page.
+ * GitHub Pages already adds the slash itself, so this only changes local servers.
+ * @example GET /atlas-cdp?x=1  ->  302 Location: /atlas-cdp/?x=1
+ */
+function baseSlashRedirect(base: string): Plugin {
+  const bare = base.replace(/\/$/, '');
+  const redirect: Connect.NextHandleFunction = (req, res, next) => {
+    const [path = '', query] = (req.url ?? '').split('?');
+    if (path !== bare) {
+      next();
+      return;
+    }
+    res.statusCode = 302;
+    res.setHeader('Location', `${base}${query === undefined ? '' : `?${query}`}`);
+    res.end();
+  };
+  return {
+    name: 'atlas:base-slash-redirect',
+    configureServer(server) {
+      server.middlewares.use(redirect);
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(redirect);
+    },
+  };
+}
 
 export default defineConfig(({ mode }) => ({
   base: '/atlas-cdp/',
   plugins: [
+    baseSlashRedirect('/atlas-cdp/'),
     // `x.lesson.tsx?lesson-meta` -> only the lesson's id, title, summary... (light Learn index).
     lessonMetaPlugin(),
     react(),
@@ -56,6 +88,13 @@ export default defineConfig(({ mode }) => ({
             { name: 'react-flow', test: /node_modules[\\/]@xyflow[\\/]/, priority: 30 },
             { name: 'echarts', test: /node_modules[\\/](echarts|zrender)[\\/]/, priority: 20 },
             { name: 'd3-force', test: /node_modules[\\/]d3-/, priority: 10 },
+            // Small UI and data libraries that the shell needs on every page. Without this group,
+            // Rolldown made one tiny file per icon and per Radix part (about 40 extra requests).
+            {
+              name: 'vendor',
+              test: /node_modules[\\/](radix-ui|@radix-ui|lucide-react|cmdk|class-variance-authority|clsx|tailwind-merge|@tanstack[\\/]query|@tanstack[\\/]react-query|@reduxjs|redux|react-redux|immer|reselect|zod|i18next|react-i18next|react-router)[\\/]/,
+              priority: 5,
+            },
           ],
         },
       },
